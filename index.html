@@ -437,7 +437,7 @@
             { name: 'ร้านอุปกรณ์อิเล็กทรอนิกส์', tag: 'Shop', url: 'https://images.unsplash.com/photo-1531297484001-80022131f5a1?auto=format&fit=crop&w=800&q=80' },
             { name: 'ร้านจำหน่ายอาวุธ & ยุทธภัณฑ์', tag: 'Shop', url: 'https://images.unsplash.com/photo-1595590424283-b8f17842773f?auto=format&fit=crop&w=800&q=80' },
             { name: 'คอนโดหรูใจกลางเมือง', tag: 'Condo', url: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80' },
-            { name: 'คอนโดตึกสูงวิวเมือง', tag: 'Condo', url: 'https://images.unsplash.com/photo-1460317442991-06093a39303b?auto=format&fit=crop&w=800&q=80' },
+            { name: 'คอนโดตึกสูงวิวเมือง', tag: 'Condo', url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=80' },
             { name: 'คอนโดโมเดิร์นกลางเมือง', tag: 'Condo', url: 'https://images.unsplash.com/photo-1515263487990-61b07816b324?auto=format&fit=crop&w=800&q=80' },
             { name: 'บ้านเดี่ยวริมทะเล', tag: 'House', url: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=80' },
             { name: 'บ้านเดี่ยวสไตล์โมเดิร์น', tag: 'House', url: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80' },
@@ -448,9 +448,9 @@
             { name: 'คาเฟ่และร้านอาหาร', tag: 'Food', url: 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&q=80' },
             { name: 'ร้านอาหารฟาสต์ฟู้ด & เบอร์เกอร์', tag: 'Food', url: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80' },
             { name: 'ร้านอาหารหรูยามค่ำคืน', tag: 'Food', url: 'https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=800&q=80' },
-            { name: 'ปั๊มน้ำมันและจุดบริการรถ', tag: 'Gas Station', url: 'https://images.unsplash.com/photo-1545262810-77515b7fe7f8?auto=format&fit=crop&w=800&q=80' },
-            { name: 'สถานีบริการเชื้อเพลิงทางหลวง', tag: 'Gas Station', url: 'https://images.unsplash.com/photo-1527018678449-c52c08531d53?auto=format&fit=crop&w=800&q=80' },
-            { name: 'สถานีตำรวจและศูนย์บัญชาการ', tag: 'Police', url: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80' },
+            { name: 'ปั๊มน้ำมันและจุดบริการรถ', tag: 'Gas Station', url: 'https://images.unsplash.com/photo-1565793298595-6a879b1d9492?auto=format&fit=crop&w=800&q=80' },
+            { name: 'สถานีบริการเชื้อเพลิงทางหลวง', tag: 'Gas Station', url: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=800&q=80' },
+            { name: 'สถานีตำรวจและศูนย์บัญชาการ', tag: 'Police', url: 'https://images.unsplash.com/photo-1453928522474-79730734a7a0?auto=format&fit=crop&w=800&q=80' },
             { name: 'โรงพยาบาลและศูนย์การแพทย์', tag: 'Hospital', url: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=800&q=80' },
             { name: 'อาคารโรงพยาบาลประจำเมือง', tag: 'Hospital', url: 'https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=800&q=80' },
             { name: 'สนามกีฬาและลานแข่งขัน', tag: 'Stadium', url: 'https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=800&q=80' },
@@ -476,21 +476,21 @@
                 taxEndsAt: Date.now() + 38 * 3600 * 1000,
                 alertedProdZero: false,
                 alertedTaxZero: false
-            },
-            {
-                id: 'biz-2',
-                name: 'คอนโดมิเนียม ดาวน์ทาวน์',
-                category: 'realty',
-                image: ONE_STATE_PRESETS[5].url,
-                rent: 25000,
-                tenant: 'Alex_Glendale',
-                balance: 320000,
-                profit: 95000,
-                taxAmount: 8000,
-                taxEndsAt: Date.now() + 52 * 3600 * 1000,
-                alertedTaxZero: false
             }
         ];
+
+        function getFallbackPresetSvg(labelText = 'One State RP') {
+            const safeText = String(labelText || 'One State RP').slice(0, 24);
+            return 'data:image/svg+xml;utf8,' + encodeURIComponent(
+                `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">` +
+                `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1E293B"/><stop offset="100%" stop-color="#0F172A"/></linearGradient></defs>` +
+                `<rect width="800" height="450" fill="url(#g)"/>` +
+                `<rect x="24" y="24" width="752" height="402" rx="24" fill="none" stroke="#F59E0B" stroke-width="3" stroke-opacity="0.45"/>` +
+                `<text x="400" y="210" text-anchor="middle" fill="#FBBF24" font-family="sans-serif" font-size="34" font-weight="bold">ONE STATE RP</text>` +
+                `<text x="400" y="260" text-anchor="middle" fill="#E2E8F0" font-family="sans-serif" font-size="24">${escapeHtml(safeText)}</text>` +
+                `</svg>`
+            );
+        }
 
         let settings = {
             isMuted: false,
@@ -1156,11 +1156,14 @@
             const currentUrl = document.getElementById('biz-image')?.value || '';
             gallery.innerHTML = ONE_STATE_PRESETS.map((p, idx) => {
                 const selected = currentUrl === p.url;
+                const fallbackSrc = getFallbackPresetSvg(p.name);
                 return `
                     <button type="button" onclick="selectPresetImage(${idx})"
                         class="group relative rounded-lg overflow-hidden border ${selected ? 'border-amber-400 ring-2 ring-amber-400/50' : 'border-[#2D3545]'} bg-[#131720] text-left">
-                        <img src="${p.url}" alt="${p.name}" class="w-full h-12 object-cover group-hover:scale-105 transition">
-                        <div class="p-1 text-[10px] text-gray-300 truncate">${p.name}</div>
+                        <img src="${p.url}" alt="${escapeHtml(p.name)}"
+                            onerror="this.onerror=null; this.src='${fallbackSrc}';"
+                            class="w-full h-12 object-cover group-hover:scale-105 transition">
+                        <div class="p-1 text-[10px] text-gray-300 truncate">${escapeHtml(p.name)}</div>
                     </button>
                 `;
             }).join('');
@@ -1182,6 +1185,11 @@
             const preview = document.getElementById('biz-image-preview');
             if (!input || !preview) return;
             const val = input.value.trim() || ONE_STATE_PRESETS[0].url;
+            const matched = ONE_STATE_PRESETS.find(p => p.url === val);
+            preview.onerror = function () {
+                this.onerror = null;
+                this.src = getFallbackPresetSvg(matched ? matched.name : 'ตัวอย่างรูปภาพ');
+            };
             preview.src = val;
         }
 
