@@ -156,15 +156,15 @@
     <header class="sticky top-0 z-30 bg-[#12151B]/90 backdrop-blur-xl border-b border-[#2D3545]">
         <div class="max-w-7xl mx-auto px-3.5 sm:px-6 py-3 flex items-center justify-between gap-2">
             <!-- ภาพตัวละครมุมซ้ายบน + ชื่อตัวละครที่แก้ไขได้ + โลโก้แอป -->
-            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                <div class="relative w-11 h-11 sm:w-12 sm:h-12 rounded-2xl overflow-hidden border-2 border-yellow-400/80 shadow-lg shadow-amber-500/20 shrink-0 bg-[#1A1F29]">
-                    <img id="character-avatar-img" src="character.jpg" alt="รูปตัวละคร One State RP" class="w-full h-full object-cover object-top" onerror="this.onerror=null;this.src='https://placehold.co/120x120/1A1F29/FACC15?text=1S';">
+            <div class="flex items-center gap-3 sm:gap-4 min-w-0">
+                <div class="relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden border-2 border-yellow-400 shadow-lg shadow-amber-500/25 shrink-0 bg-[#1A1F29]">
+                    <img id="character-avatar-img" src="character.jpg" alt="รูปตัวละคร One State RP" class="w-full h-full object-cover object-top" onerror="this.onerror=null;this.src='https://placehold.co/128x128/1A1F29/FACC15?text=1S';">
                 </div>
                 <div class="min-w-0">
-                    <div class="flex items-center gap-1.5 min-w-0">
+                    <div class="flex items-center gap-2 min-w-0">
                         <input type="text" id="character-name-input" maxlength="32" aria-label="ชื่อตัวละคร" placeholder="ชื่อตัวละคร" onchange="updateCharacterName()"
-                            class="bg-transparent border-b border-yellow-400/40 focus:border-yellow-300 text-sm sm:text-base font-extrabold tracking-tight text-yellow-300 focus:outline-none w-28 sm:w-44 truncate">
-                        <i class="fa-solid fa-pen text-[10px] text-yellow-400/75 shrink-0" title="คลิกเพื่อแก้ไขชื่อตัวละคร"></i>
+                            class="bg-transparent border-b-2 border-yellow-400/50 focus:border-yellow-300 text-base sm:text-xl font-extrabold tracking-tight text-yellow-300 focus:outline-none w-36 sm:w-56 truncate">
+                        <i class="fa-solid fa-pen text-xs text-yellow-400/80 shrink-0" title="คลิกเพื่อแก้ไขชื่อตัวละคร"></i>
                     </div>
                     <div class="flex items-center gap-1.5 mt-0.5">
                         <span class="text-xs sm:text-sm font-bold text-white truncate">ONE STATE RP</span>
@@ -231,23 +231,23 @@
                 </div>
 
                 <!-- กล่อง เงิน / ทอง / เลเวล (แก้ไขตัวเลขได้) -->
-                <div class="grid grid-cols-3 gap-2 bg-[#12151B] border border-[#2D3545] rounded-xl p-2">
-                    <div class="bg-[#1A1F29] border border-emerald-500/25 rounded-lg px-2.5 py-1.5">
-                        <label for="player-stat-money" class="block text-[10px] font-bold text-emerald-400">เงิน ($)</label>
+                <div class="grid grid-cols-3 gap-2.5 bg-[#12151B] border border-[#2D3545] rounded-2xl p-2.5">
+                    <div class="bg-[#1A1F29] border border-emerald-500/30 rounded-xl px-3 py-2 min-w-[100px] sm:min-w-[125px]">
+                        <label for="player-stat-money" class="block text-xs font-bold text-emerald-400">เงิน ($)</label>
                         <input type="number" id="player-stat-money" min="0" step="1" onchange="updatePlayerStats()"
-                            class="w-full bg-transparent font-mono text-xs sm:text-sm font-extrabold text-white focus:outline-none focus:text-emerald-300">
+                            class="w-full bg-transparent font-mono text-base sm:text-lg font-extrabold text-white focus:outline-none focus:text-emerald-300 mt-0.5">
                     </div>
 
-                    <div class="bg-[#1A1F29] border border-yellow-400/25 rounded-lg px-2.5 py-1.5">
-                        <label for="player-stat-gold" class="block text-[10px] font-bold text-yellow-300">ทอง</label>
+                    <div class="bg-[#1A1F29] border border-yellow-400/30 rounded-xl px-3 py-2 min-w-[85px] sm:min-w-[100px]">
+                        <label for="player-stat-gold" class="block text-xs font-bold text-yellow-300">ทอง</label>
                         <input type="number" id="player-stat-gold" min="0" step="1" onchange="updatePlayerStats()"
-                            class="w-full bg-transparent font-mono text-xs sm:text-sm font-extrabold text-yellow-300 focus:outline-none focus:text-yellow-200">
+                            class="w-full bg-transparent font-mono text-base sm:text-lg font-extrabold text-yellow-300 focus:outline-none focus:text-yellow-200 mt-0.5">
                     </div>
 
-                    <div class="bg-[#1A1F29] border border-cyan-400/25 rounded-lg px-2.5 py-1.5">
-                        <label for="player-stat-level" class="block text-[10px] font-bold text-cyan-300">เลเวล</label>
+                    <div class="bg-[#1A1F29] border border-cyan-400/30 rounded-xl px-3 py-2 min-w-[85px] sm:min-w-[100px]">
+                        <label for="player-stat-level" class="block text-xs font-bold text-cyan-300">เลเวล</label>
                         <input type="number" id="player-stat-level" min="1" step="1" onchange="updatePlayerStats()"
-                            class="w-full bg-transparent font-mono text-xs sm:text-sm font-extrabold text-cyan-300 focus:outline-none focus:text-cyan-200">
+                            class="w-full bg-transparent font-mono text-base sm:text-lg font-extrabold text-cyan-300 focus:outline-none focus:text-cyan-200 mt-0.5">
                     </div>
                 </div>
             </div>
@@ -1426,14 +1426,10 @@
                     <article class="bg-[#1A1F29] border ${isProdZero ? 'border-rose-500/80 shadow-xl shadow-rose-950/30' : 'border-[#2D3545]'} rounded-3xl overflow-hidden flex flex-col justify-between transition">
                         <div class="p-4 sm:p-5 border-b border-[#2D3545] ${isProdZero ? 'bg-rose-950/25' : 'bg-[#161B24]'} flex items-center justify-between gap-3">
                             <div class="flex items-center gap-3.5 min-w-0">
-                                <!-- กดที่รูปภาพกิจการเพื่อเลือกรูปและเปลี่ยนภาพกิจการได้ทันที -->
-                                <button type="button" onclick="openImagePickerModal('${biz.id}')" title="คลิกเพื่อเลือกรูปภาพกิจการ / สถานที่"
-                                    class="group relative w-24 h-16 sm:w-28 sm:h-18 rounded-xl overflow-hidden border ${isProdZero ? 'border-rose-500/70' : 'border-yellow-400/35 hover:border-yellow-300'} shrink-0 shadow-md transition active:scale-95">
+                                <!-- รูปภาพกิจการบนการ์ดหน้าแรก (แก้ไขรูปได้ในเมนูแก้ไขข้อมูลกิจการ) -->
+                                <div class="relative w-24 h-16 sm:w-28 sm:h-18 rounded-xl overflow-hidden border ${isProdZero ? 'border-rose-500/70' : 'border-yellow-400/35'} shrink-0 shadow-md">
                                     ${renderStoreSceneSVG(presetId, category, isProdZero, biz.id)}
-                                    <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/75 text-[9px] font-bold text-yellow-300 border border-yellow-400/30 flex items-center gap-1">
-                                        <i class="fa-solid fa-image"></i> เปลี่ยนรูป
-                                    </span>
-                                </button>
+                                </div>
 
                                 <div class="min-w-0">
                                     <div class="flex items-center gap-2">
@@ -1444,7 +1440,7 @@
                                     <p class="text-[11px] sm:text-xs ${isProdZero ? 'text-rose-300 font-bold' : 'text-gray-400'} mt-0.5 truncate">
                                         ${isProdZero
                                             ? (isRealEstate ? '⚠️ เวลาจ่ายภาษีครบกำหนดแล้ว กดรีเซ็ตเพื่อเริ่มรอบใหม่' : '⚠️ เวลาเติมสินค้าหมดเวลาแล้ว กดรีเซ็ตเพื่อเริ่มรอบใหม่')
-                                            : `${escapeHtml(presetObj.label)} • แตะรูปเพื่อเปลี่ยนภาพ`}
+                                            : escapeHtml(presetObj.label)}
                                     </p>
                                 </div>
                             </div>
