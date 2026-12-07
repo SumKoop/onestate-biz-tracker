@@ -291,7 +291,7 @@
 
                     <div>
                         <label class="block text-xs font-semibold text-gray-300 mb-1">ประเภทภาพประกอบร้าน</label>
-                        <select id="form-category" class="w-full bg-[#12151B] border border-[#2D3545] rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-yellow-400">
+                        <select id="form-category" onchange="toggleBusinessCategoryFields()" class="w-full bg-[#12151B] border border-[#2D3545] rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-yellow-400">
                             <option value="grocery">🛒 ร้านขายของชำ (24/7 Store)</option>
                             <option value="gas">⛽ ปั๊มน้ำมัน (Gas Station)</option>
                             <option value="car">🚗 ร้านขายรถ / อู่แต่งรถ (Car Shop)</option>
@@ -299,6 +299,25 @@
                             <option value="clothes">👕 ร้านเสื้อผ้า (Clothing Store)</option>
                             <option value="realestate">🏢 อสังหาริมทรัพย์ (คอนโด/บ้านเดี่ยว)</option>
                         </select>
+                    </div>
+                </div>
+
+                <!-- ข้อมูลเฉพาะหมวดอสังหาริมทรัพย์: ค่าเช่าปัจจุบัน และ ผู้เช่าปัจจุบัน -->
+                <div id="realestate-fields-box" class="hidden bg-[#12151B]/95 border border-cyan-500/40 rounded-2xl p-3.5 space-y-3">
+                    <div class="text-xs font-bold text-cyan-300 flex items-center gap-1.5">
+                        <i class="fa-solid fa-building-user"></i> ข้อมูลอสังหาริมทรัพย์ (เก็บค่าเช่าทุกวันจันทร์ 07:00 น. เวลาไทย)
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] text-gray-400 mb-1">ค่าเช่าปัจจุบัน ($)</label>
+                            <input type="number" id="form-rent-amount" min="0" step="1" value="15000"
+                                class="w-full bg-[#1A1F29] border border-[#2D3545] rounded-xl px-3 py-2 font-mono text-sm text-emerald-400 focus:outline-none focus:border-cyan-400">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-gray-400 mb-1">ผู้เช่าปัจจุบัน</label>
+                            <input type="text" id="form-tenant-name" maxlength="60" placeholder="เช่น คุณสมชาย / ว่าง"
+                                class="w-full bg-[#1A1F29] border border-[#2D3545] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
+                        </div>
                     </div>
                 </div>
 
@@ -329,13 +348,13 @@
                     </div>
                 </div>
 
-                <!-- เวลาเติมสินค้า (รอบรีเซ็ต 5 ชั่วโมง 0 นาที 0 วินาที) -->
+                <!-- เวลาเติมสินค้า (รอบรีเซ็ต 5 ชั่วโมง 0 นาที 0 วินาที) / หมวดอสังหา: เวลาจ่ายภาษี -->
                 <div class="bg-[#12151B]/90 border border-yellow-500/35 rounded-2xl p-3.5 space-y-3">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-yellow-400 flex items-center gap-1.5">
+                        <span id="modal-timer-label" class="text-xs font-bold text-yellow-400 flex items-center gap-1.5">
                             <i class="fa-solid fa-clock"></i> เวลาเติมสินค้า (เวลาที่เหลือปัจจุบัน)
                         </span>
-                        <span class="text-[11px] text-gray-400 font-mono">รอบรีเซ็ต: 5 ชม. 00 น. 00 วิ.</span>
+                        <span id="modal-timer-hint" class="text-[11px] text-gray-400 font-mono">รอบรีเซ็ต: 5 ชม. 00 น. 00 วิ.</span>
                     </div>
 
                     <div class="grid grid-cols-3 gap-2.5">
@@ -356,7 +375,7 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 border-t border-[#2D3545]/70">
+                    <div id="supply-sales-inputs-box" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 border-t border-[#2D3545]/70">
                         <div>
                             <label class="block text-[10px] text-gray-400 mb-1">สินค้าปัจจุบัน</label>
                             <input type="number" id="form-supply-cur" min="0" step="1" value="120"
@@ -622,7 +641,9 @@
             );
 
             const diffSec = Math.max(0, Math.floor((targetThaiMs - thaiNow.getTime()) / 1000));
+            const days = Math.floor(diffSec / 86400);
             const totalHours = Math.floor(diffSec / 3600);
+            const hoursInDay = Math.floor((diffSec % 86400) / 3600);
             const mins = Math.floor((diffSec % 3600) / 60);
             const secs = diffSec % 60;
 
@@ -631,14 +652,19 @@
 
             return {
                 diffSec,
+                days,
                 totalHours,
+                hoursInDay,
                 mins,
                 secs,
                 targetCycleId: targetThaiMs,
                 thaiClockStr,
                 formattedText: diffSec === 0
                     ? '00 ชม. 00 นาที 00 วินาที (ถึงรอบจ่ายภาษีแล้ว!)'
-                    : `${totalHours} ชั่วโมง ${pad(mins)} นาที ${pad(secs)} วินาที`
+                    : `${totalHours} ชั่วโมง ${pad(mins)} นาที ${pad(secs)} วินาที`,
+                rentFormattedText: diffSec === 0
+                    ? '0 วัน 00 ชม. 00 นาที 00 วินาที (ถึงรอบเก็บค่าเช่าแล้ว!)'
+                    : `${days} วัน ${pad(hoursInDay)} ชม. ${pad(mins)} นาที ${pad(secs)} วินาที`
             };
         }
 
@@ -656,6 +682,8 @@
                     balance: 18000,
                     profit: 37800,
                     taxAmount: 42000,
+                    rentAmount: 0,
+                    tenantName: '',
                     supplyCurrent: 120,
                     supplyMax: 120,
                     salesCurrent: 0,
@@ -675,6 +703,8 @@
                     balance: 45000,
                     profit: 62000,
                     taxAmount: 55000,
+                    rentAmount: 0,
+                    tenantName: '',
                     supplyCurrent: 120,
                     supplyMax: 120,
                     salesCurrent: 24,
@@ -708,6 +738,8 @@
                 const now = Date.now();
                 businesses.forEach(biz => {
                     if (!biz.category) biz.category = detectCategoryFromName(biz.name);
+                    if (typeof biz.rentAmount !== 'number') biz.rentAmount = Number(biz.rentAmount) || 0;
+                    if (typeof biz.tenantName !== 'string') biz.tenantName = biz.tenantName || '';
                     biz.prodDefault = FIVE_HOURS_SEC;
                     if (biz.prodRunning && biz.prodTargetTime) {
                         biz.prodRemaining = Math.max(0, Math.ceil((biz.prodTargetTime - now) / 1000));
@@ -905,9 +937,404 @@
             if (taxInfo.diffSec === 0 && lastTaxNotifiedCycle !== taxInfo.targetCycleId) {
                 lastTaxNotifiedCycle = taxInfo.targetCycleId;
                 playAlertTone('tax');
-                showToast('⚠️ ถึงเวลาตัดรอบภาษีกิจการ (วันจันทร์ 07:00 น. เวลาไทย) แล้ว!', 'danger');
-                sendSystemNotification('One State RP - แจ้งเตือนภาษีกิจการ', 'ถึงเวลาจ่ายภาษีกิจการรอบวันจันทร์ 07:00 น. แล้ว!');
+                showToast('⚠️ ถึงเวลาตัดรอบภาษีกิจการและเก็บค่าเช่า (วันจันทร์ 07:00 น. เวลาไทย) แล้ว!', 'danger');
+                sendSystemNotification('One State RP - แจ้งเตือนภาษีกิจการ / ค่าเช่า', 'ถึงเวลารอบวันจันทร์ 07:00 น. ตามเวลาไทยแล้ว!');
             }
+
+            // อัปเดตเวลาเติมสินค้า / เวลาจ่ายภาษีของทุกร้าน
+            businesses.forEach(biz => {
+                if (biz.prodRunning && biz.prodTargetTime) {
+                    const rem = Math.max(0, Math.ceil((biz.prodTargetTime - now) / 1000));
+                    if (rem !== biz.prodRemaining) {
+                        biz.prodRemaining = rem;
+                        stateChanged = true;
+                    }
+                    if (rem === 0) {
+                        biz.prodRunning = false;
+                        biz.prodTargetTime = null;
+                        if (!biz.prodNotified) {
+                            biz.prodNotified = true;
+                            alertTriggered = true;
+                            playAlertTone('prod');
+                            const isRealEstate = (biz.category || detectCategoryFromName(biz.name)) === 'realestate';
+                            const msg = isRealEstate
+                                ? `🔴 "${biz.name}" เวลาจ่ายภาษีครบแล้ว!`
+                                : `🔴 "${biz.name}" เวลาเติมสินค้าครบแล้ว!`;
+                            showToast(msg, 'danger');
+                            sendSystemNotification('One State RP - แจ้งเตือนเวลา', msg);
+                        }
+                    }
+                }
+            });
+
+            if (stateChanged || alertTriggered) {
+                saveData();
+                renderAlertsBanner();
+            }
+            updateLiveTimersDOM(taxInfo);
+        }
+
+        // อัปเดตตัวเลขเวลาทุกจุดบนหน้าจอแบบเรียลไทม์โดยไม่กระพริบทั้งการ์ด
+        function updateLiveTimersDOM(taxInfo = getThaiTaxCountdownInfo()) {
+            const globalTaxEl = document.getElementById('global-tax-timer');
+            const thaiClockEl = document.getElementById('thai-clock-now');
+            const globalTaxBox = document.getElementById('global-tax-box');
+
+            if (globalTaxEl) {
+                globalTaxEl.textContent = taxInfo.formattedText;
+                globalTaxEl.className = taxInfo.diffSec === 0
+                    ? 'font-mono text-sm sm:text-base font-extrabold text-rose-400'
+                    : 'font-mono text-sm sm:text-base font-extrabold text-yellow-300';
+            }
+            if (thaiClockEl) {
+                thaiClockEl.textContent = `(เวลาไทยปัจจุบัน ${taxInfo.thaiClockStr})`;
+            }
+            if (globalTaxBox) {
+                globalTaxBox.classList.toggle('tax-due-glow', taxInfo.diffSec === 0);
+            }
+
+            businesses.forEach(biz => {
+                const isRealEstate = (biz.category || detectCategoryFromName(biz.name)) === 'realestate';
+                const isProdZero = biz.prodRemaining === 0;
+                const prodEl = document.getElementById(`live-prod-timer-${biz.id}`);
+                const prodTitleEl = document.getElementById(`live-prod-title-${biz.id}`);
+                const prodSubEl = document.getElementById(`live-prod-subtitle-${biz.id}`);
+                const prodIconEl = document.getElementById(`live-prod-icon-${biz.id}`);
+                const prodRingEl = document.getElementById(`live-prod-ring-${biz.id}`);
+                const prodHeaderNameEl = document.getElementById(`live-biz-header-name-${biz.id}`);
+                const prodBox = document.getElementById(`prod-panel-box-${biz.id}`);
+                const cardTaxEl = document.getElementById(`live-card-tax-${biz.id}`);
+                const cardRentTimerEl = document.getElementById(`live-rent-timer-${biz.id}`);
+
+                if (cardTaxEl) {
+                    cardTaxEl.textContent = taxInfo.formattedText;
+                }
+                if (cardRentTimerEl) {
+                    cardRentTimerEl.textContent = taxInfo.rentFormattedText;
+                }
+
+                if (prodEl) {
+                    prodEl.textContent = formatProdTime(biz.prodRemaining, isRealEstate);
+                    prodEl.className = isProdZero
+                        ? 'font-mono text-base sm:text-lg font-extrabold text-rose-400 drop-shadow-[0_0_8px_rgba(244,63,94,0.65)]'
+                        : 'font-mono text-base sm:text-lg font-extrabold text-yellow-300';
+                }
+                if (prodTitleEl) {
+                    prodTitleEl.className = isProdZero
+                        ? 'text-sm sm:text-base font-extrabold text-rose-300 mb-0.5'
+                        : 'text-sm sm:text-base font-extrabold text-white mb-0.5';
+                }
+                if (prodSubEl) {
+                    prodSubEl.className = isProdZero
+                        ? 'text-xs font-bold text-rose-300 mb-1'
+                        : 'text-xs text-gray-300 mb-1';
+                }
+                if (prodIconEl) {
+                    prodIconEl.className = isProdZero
+                        ? 'fa-solid fa-stopwatch text-rose-400 text-base animate-pulse'
+                        : 'fa-solid fa-stopwatch text-yellow-400 text-base';
+                }
+                if (prodRingEl) {
+                    prodRingEl.setAttribute('stroke', isProdZero ? '#F43F5E' : '#FACC15');
+                }
+                if (prodHeaderNameEl) {
+                    prodHeaderNameEl.className = isProdZero
+                        ? 'text-base sm:text-lg font-extrabold text-rose-400 tracking-tight truncate'
+                        : 'text-base sm:text-lg font-extrabold text-white tracking-tight truncate';
+                }
+                if (prodBox) {
+                    prodBox.classList.toggle('ready-glow', isProdZero);
+                    prodBox.classList.toggle('red-alert-panel', isProdZero);
+                }
+            });
+        }
+
+        function formatProdTime(sec, isRealEstate = false) {
+            sec = Math.max(0, Math.floor(sec));
+            if (sec === 0) return isRealEstate ? '00:00:00 (ครบกำหนดจ่ายภาษีแล้ว!)' : '00:00:00 (พร้อมเติมสินค้าแล้ว!)';
+            const h = Math.floor(sec / 3600);
+            const m = Math.floor((sec % 3600) / 60);
+            const s = sec % 60;
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${h} ชม. ${pad(m)} นาที ${pad(s)} วิ.`;
+        }
+
+        // ==========================================
+        // 7. การเรนเดอร์ UI ทั้งหมดในหน้าเดียว (All-in-One Grid)
+        // ==========================================
+        function renderAll() {
+            renderAlertsBanner();
+            renderBusinessesGrid();
+            updateLiveTimersDOM();
+        }
+
+        function renderAlertsBanner() {
+            const banner = document.getElementById('active-alerts-banner');
+            if (!banner) return;
+
+            const alerts = [];
+            businesses.forEach(biz => {
+                if (biz.prodRemaining === 0) {
+                    const isRealEstate = (biz.category || detectCategoryFromName(biz.name)) === 'realestate';
+                    alerts.push({
+                        bizId: biz.id,
+                        text: isRealEstate
+                            ? `กิจการ "${biz.name}" เวลาจ่ายภาษีครบ 00:00:00 แล้ว!`
+                            : `กิจการ "${biz.name}" เวลาเติมสินค้าครบ 00:00:00 แล้ว!`
+                    });
+                }
+            });
+
+            if (alerts.length === 0) {
+                banner.classList.add('hidden');
+                banner.innerHTML = '';
+                return;
+            }
+
+            banner.classList.remove('hidden');
+            banner.innerHTML = alerts.map(a => `
+                <div class="rounded-2xl px-4 py-3 border flex flex-wrap items-center justify-between gap-2 bg-rose-950/90 border-rose-500/80 text-rose-100 shadow-lg shadow-rose-950/50">
+                    <div class="flex items-center gap-2.5 text-xs sm:text-sm font-bold">
+                        <i class="fa-solid fa-circle-exclamation text-rose-400 text-base animate-pulse"></i>
+                        <span>${escapeHtml(a.text)}</span>
+                    </div>
+                    <button onclick="resetProdCooldown('${a.bizId}')" class="px-3.5 py-1.5 rounded-xl btn-game-gold text-xs font-extrabold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate-right"></i> รีเซ็ต (5 ชม.)
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function renderBusinessesGrid() {
+            const gridEl = document.getElementById('businesses-grid');
+            const emptyState = document.getElementById('empty-workspace');
+            const taxInfo = getThaiTaxCountdownInfo();
+
+            if (!businesses || businesses.length === 0) {
+                gridEl.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            const radius = 40;
+            const circumference = 2 * Math.PI * radius;
+
+            gridEl.innerHTML = businesses.map(biz => {
+                const category = biz.category || detectCategoryFromName(biz.name);
+                const isRealEstate = category === 'realestate';
+                const isProdZero = biz.prodRemaining === 0;
+                const supplyPct = Math.min(100, Math.max(0, (biz.supplyCurrent / Math.max(1, biz.supplyMax)) * 100));
+                const strokeDashoffset = circumference - (supplyPct / 100) * circumference;
+
+                const mainPanelHTML = isRealEstate ? `
+                    <div id="prod-panel-box-${biz.id}" class="gold-production-panel rounded-2xl p-4 sm:p-5 space-y-4 ${isProdZero ? 'ready-glow red-alert-panel' : ''}">
+                        <!-- เวลาจ่ายภาษี -->
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 pb-3.5 border-b border-white/10">
+                            <div>
+                                <h3 id="live-prod-title-${biz.id}" class="text-sm sm:text-base font-extrabold ${isProdZero ? 'text-rose-300' : 'text-white'} mb-0.5">เวลาจ่ายภาษี</h3>
+                                <div id="live-prod-subtitle-${biz.id}" class="text-xs ${isProdZero ? 'font-bold text-rose-300' : 'text-gray-300'} mb-1">เวลาที่เหลือปัจจุบัน:</div>
+                                <div class="flex items-center gap-2">
+                                    <i id="live-prod-icon-${biz.id}" class="fa-solid fa-stopwatch ${isProdZero ? 'text-rose-400 animate-pulse' : 'text-yellow-400'} text-base"></i>
+                                    <span id="live-prod-timer-${biz.id}" class="font-mono text-base sm:text-lg font-extrabold ${isProdZero ? 'text-rose-400 drop-shadow-[0_0_8px_rgba(244,63,94,0.65)]' : 'text-yellow-300'}">
+                                        ${formatProdTime(biz.prodRemaining, true)}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="shrink-0">
+                                <button onclick="resetProdCooldown('${biz.id}')" class="w-full sm:w-auto px-4 py-2.5 rounded-xl btn-game-gold active:scale-95 text-xs font-extrabold transition flex items-center justify-center gap-1.5 shadow-lg">
+                                    <i class="fa-solid fa-rotate-right"></i>
+                                    <span>รีเซ็ต (5 ชม.)</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- เก็บค่าเช่าทุกวันจันทร์ 07:00 น. ตามเวลาไทย + ค่าเช่าปัจจุบัน & ผู้เช่าปัจจุบัน -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="bg-black/35 border border-cyan-400/35 rounded-xl p-3">
+                                <div class="text-[11px] font-bold text-cyan-300 mb-0.5">
+                                    <i class="fa-solid fa-calendar-check mr-1"></i> เก็บค่าเช่า (ทุกวันจันทร์ 07:00 น. เวลาไทย)
+                                </div>
+                                <div class="text-[10px] text-gray-400 mb-1">เวลาที่เหลือจริง:</div>
+                                <div id="live-rent-timer-${biz.id}" class="font-mono text-xs sm:text-sm font-extrabold text-cyan-200">
+                                    ${taxInfo.rentFormattedText}
+                                </div>
+                            </div>
+
+                            <div class="bg-black/35 border border-yellow-400/25 rounded-xl p-3 flex flex-col justify-between gap-1.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[11px] text-gray-300">ค่าเช่าปัจจุบัน:</span>
+                                    <span class="font-mono text-xs sm:text-sm font-extrabold text-emerald-400">$ ${formatMoney(biz.rentAmount || 0)}</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-2 pt-1 border-t border-white/10">
+                                    <span class="text-[11px] text-gray-300">ผู้เช่าปัจจุบัน:</span>
+                                    <span class="text-xs sm:text-sm font-bold text-white truncate max-w-[160px]" title="${escapeHtml(biz.tenantName || 'ว่าง')}">${escapeHtml(biz.tenantName || 'ว่าง')}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                ` : `
+                    <div id="prod-panel-box-${biz.id}" class="gold-production-panel rounded-2xl p-4 sm:p-5 space-y-4 ${isProdZero ? 'ready-glow red-alert-panel' : ''}">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div class="flex items-center gap-3.5">
+                                <!-- วงแหวนแสดงจำนวนสินค้า -->
+                                <div class="relative w-20 h-20 shrink-0 flex items-center justify-center">
+                                    <svg class="w-20 h-20 -rotate-90" viewBox="0 0 100 100">
+                                        <circle cx="50" cy="50" r="${radius}" stroke="rgba(255,255,255,0.12)" stroke-width="10" fill="none" />
+                                        <circle id="live-prod-ring-${biz.id}" cx="50" cy="50" r="${radius}" stroke="${isProdZero ? '#F43F5E' : '#FACC15'}" stroke-width="10" stroke-linecap="round" fill="none"
+                                            stroke-dasharray="${circumference}" stroke-dashoffset="${strokeDashoffset}" />
+                                    </svg>
+                                    <div class="absolute inset-0 flex flex-col items-center justify-center font-mono leading-tight">
+                                        <span class="text-sm font-extrabold ${isProdZero ? 'text-rose-200' : 'text-white'}">${biz.supplyCurrent}</span>
+                                        <span class="text-[11px] font-bold ${isProdZero ? 'text-rose-300' : 'text-gray-300'}">/${biz.supplyMax}</span>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <h3 id="live-prod-title-${biz.id}" class="text-sm sm:text-base font-extrabold ${isProdZero ? 'text-rose-300' : 'text-white'} mb-0.5">เวลาเติมสินค้า</h3>
+                                    <div id="live-prod-subtitle-${biz.id}" class="text-xs ${isProdZero ? 'font-bold text-rose-300' : 'text-gray-300'} mb-1">นับถอยหลังรอบถัดไป:</div>
+                                    <div class="flex items-center gap-2">
+                                        <i id="live-prod-icon-${biz.id}" class="fa-solid fa-stopwatch ${isProdZero ? 'text-rose-400 animate-pulse' : 'text-yellow-400'} text-base"></i>
+                                        <span id="live-prod-timer-${biz.id}" class="font-mono text-base sm:text-lg font-extrabold ${isProdZero ? 'text-rose-400 drop-shadow-[0_0_8px_rgba(244,63,94,0.65)]' : 'text-yellow-300'}">
+                                            ${formatProdTime(biz.prodRemaining, false)}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ปุ่มรีเซ็ตเพียงปุ่มเดียว (รีเซ็ตเป็น 5 ชั่วโมง 0 นาที 0 วินาที) -->
+                            <div class="shrink-0">
+                                <button onclick="resetProdCooldown('${biz.id}')" class="w-full sm:w-auto px-5 py-3 rounded-xl btn-game-gold active:scale-95 text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-2 shadow-lg">
+                                    <i class="fa-solid fa-rotate-right"></i>
+                                    <span>รีเซ็ต (5 ชม.)</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- ส่วนล่าง: การขาย -->
+                        <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-2.5">
+                                <span class="text-xs font-extrabold text-amber-300">การขาย:</span>
+                                <span class="font-mono text-xs sm:text-sm font-extrabold text-white">${biz.salesCurrent}/${biz.salesMax} ชิ้น</span>
+                                <span class="text-xs text-gray-300">• มูลค่า: <strong class="font-mono text-emerald-400">$ ${formatMoney(biz.productValue)}</strong></span>
+                            </div>
+
+                            <button onclick="sellProducts('${biz.id}')" class="px-4 py-1.5 rounded-xl bg-black/35 hover:bg-black/55 text-yellow-300 border border-yellow-400/40 active:scale-95 text-xs font-extrabold transition">
+                                ขายผลิตภัณฑ์
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                return `
+                    <article class="bg-[#1A1F29] border ${isProdZero ? 'border-rose-500/80 shadow-xl shadow-rose-950/30' : 'border-[#2D3545]'} rounded-3xl overflow-hidden flex flex-col justify-between transition">
+                        <!-- ส่วนหัวการ์ดร้านค้าพร้อมภาพประกอบ -->
+                        <div class="p-4 sm:p-5 border-b border-[#2D3545] ${isProdZero ? 'bg-rose-950/25' : 'bg-[#161B24]'} flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3.5 min-w-0">
+                                <!-- ภาพประกอบร้านค้า (SVG Illustration) -->
+                                <div class="w-20 h-14 sm:w-24 sm:h-16 rounded-xl overflow-hidden border ${isProdZero ? 'border-rose-500/70' : 'border-yellow-400/35'} shrink-0 shadow-md">
+                                    ${getStoreIllustrationSVG(category, isProdZero)}
+                                </div>
+
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2">
+                                        <h2 id="live-biz-header-name-${biz.id}" class="text-base sm:text-lg font-extrabold ${isProdZero ? 'text-rose-400' : 'text-white'} tracking-tight truncate">
+                                            ${escapeHtml(biz.name)}
+                                        </h2>
+                                    </div>
+                                    <p class="text-[11px] sm:text-xs ${isProdZero ? 'text-rose-300 font-bold' : 'text-gray-400'} mt-0.5">
+                                        ${isProdZero
+                                            ? (isRealEstate ? '⚠️ เวลาจ่ายภาษีครบกำหนดแล้ว กดรีเซ็ตเพื่อเริ่มรอบใหม่' : '⚠️ เวลาเติมสินค้าหมดเวลาแล้ว กดรีเซ็ตเพื่อเริ่มรอบใหม่')
+                                            : 'สถานะกิจการและเวลานับถอยหลังเรียลไทม์'}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- ปุ่มแก้ไข / ลบร้าน -->
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button onclick="openEditBusinessModal('${biz.id}')" title="แก้ไขชื่อร้านและข้อมูล"
+                                    class="p-2.5 rounded-xl bg-[#222834] hover:bg-[#2C3444] text-yellow-300 border border-yellow-400/35 active:scale-95 text-xs font-bold transition">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button onclick="confirmDeleteBusiness('${biz.id}')" title="ลบร้านนี้"
+                                    class="p-2.5 rounded-xl bg-[#222834] hover:bg-rose-500/20 text-gray-400 hover:text-rose-300 border border-[#2D3545] hover:border-rose-500/40 active:scale-95 text-xs transition">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- เนื้อหาภายในการ์ด -->
+                        <div class="p-4 sm:p-5 space-y-4">
+                            <!-- แถวการเงิน: ยอดกิจการ / กำไรสุทธิ / ภาษีกิจการ (นับถึงวันจันทร์ 07:00 น. เวลาไทย) -->
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                <!-- ยอดกิจการ -->
+                                <div class="bg-[#12151B] border border-[#2D3545] rounded-2xl p-3 flex items-center justify-between sm:flex-col sm:items-start gap-2">
+                                    <div>
+                                        <div class="text-[11px] text-gray-400">ยอดกิจการ</div>
+                                        <div class="font-mono text-sm sm:text-base font-extrabold text-white mt-0.5">$ ${formatMoney(biz.balance)}</div>
+                                    </div>
+                                    <button onclick="openMoneyModal('${biz.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-[11px] font-bold transition">
+                                        + ฝากเงิน
+                                    </button>
+                                </div>
+
+                                <!-- กำไรสุทธิ -->
+                                <div class="bg-[#12151B] border border-[#2D3545] rounded-2xl p-3 flex items-center justify-between sm:flex-col sm:items-start gap-2">
+                                    <div>
+                                        <div class="text-[11px] text-gray-400">กำไรสุทธิ</div>
+                                        <div class="font-mono text-sm sm:text-base font-extrabold text-emerald-400 mt-0.5">$ ${formatMoney(biz.profit)}</div>
+                                    </div>
+                                    <button onclick="withdrawProfit('${biz.id}')" class="px-2.5 py-1 rounded-lg btn-game-gold text-[11px] font-extrabold transition">
+                                        ถอนเงิน
+                                    </button>
+                                </div>
+
+                                <!-- ภาษีกิจการ -->
+                                <div class="bg-[#12151B] border border-amber-500/30 rounded-2xl p-3 flex flex-col justify-between">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-[11px] text-gray-400">ภาษีกิจการ</span>
+                                        <span class="font-mono text-xs font-extrabold text-white">$ ${formatMoney(biz.taxAmount)}</span>
+                                    </div>
+                                    <div class="mt-1.5">
+                                        <div class="text-[10px] text-amber-300/90">ถึงวันจันทร์ 07:00 น. (ไทย):</div>
+                                        <div id="live-card-tax-${biz.id}" class="font-mono text-[11px] font-extrabold text-yellow-300 mt-0.5">
+                                            ${taxInfo.formattedText}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            ${mainPanelHTML}
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 8. การควบคุมปุ่มต่างๆ บนการ์ดร้านค้า
+        // ==========================================
+        function resetProdCooldown(id) {
+            initAudioContext();
+            const biz = businesses.find(b => b.id === id);
+            if (!biz) return;
+            const isRealEstate = (biz.category || detectCategoryFromName(biz.name)) === 'realestate';
+            biz.prodDefault = FIVE_HOURS_SEC;
+            biz.prodRemaining = FIVE_HOURS_SEC;
+            biz.prodRunning = true;
+            biz.prodTargetTime = Date.now() + (FIVE_HOURS_SEC * 1000);
+            biz.prodNotified = false;
+            saveData();
+            renderAll();
+            showToast(
+                isRealEstate
+                    ? `รีเซ็ตเวลาจ่ายภาษีของ "${biz.name}" เป็น 5 ชั่วโมง 00 นาที 00 วินาที แล้ว`
+                    : `รีเซ็ตเวลาเติมสินค้าของ "${biz.name}" เป็น 5 ชั่วโมง 00 นาที 00 วินาที แล้ว`,
+                'success'
+            );
+        }
 
             // อัปเดตเวลาเติมสินค้าของทุกร้าน
             businesses.forEach(biz => {
@@ -1280,6 +1707,30 @@
         // ==========================================
         // 9. ฟอร์มเพิ่ม / แก้ไข / ลบ / รีเซ็ตกิจการ
         // ==========================================
+        function toggleBusinessCategoryFields() {
+            const cat = document.getElementById('form-category').value;
+            const isRealEstate = cat === 'realestate';
+            const rentBox = document.getElementById('realestate-fields-box');
+            const supplySalesBox = document.getElementById('supply-sales-inputs-box');
+            const timerLabel = document.getElementById('modal-timer-label');
+            const timerHint = document.getElementById('modal-timer-hint');
+
+            if (rentBox) {
+                rentBox.classList.toggle('hidden', !isRealEstate);
+            }
+            if (supplySalesBox) {
+                supplySalesBox.classList.toggle('hidden', isRealEstate);
+            }
+            if (timerLabel) {
+                timerLabel.innerHTML = isRealEstate
+                    ? `<i class="fa-solid fa-clock"></i> เวลาจ่ายภาษี (เวลาที่เหลือปัจจุบัน)`
+                    : `<i class="fa-solid fa-clock"></i> เวลาเติมสินค้า (เวลาที่เหลือปัจจุบัน)`;
+            }
+            if (timerHint) {
+                timerHint.textContent = isRealEstate ? 'นับถอยหลังเวลาจ่ายภาษี' : 'รอบรีเซ็ต: 5 ชม. 00 น. 00 วิ.';
+            }
+        }
+
         function openAddBusinessModal() {
             document.getElementById('biz-modal-title').innerHTML = `<i class="fa-solid fa-plus-circle text-yellow-400"></i> <span>เพิ่มร้าน / กิจการใหม่</span>`;
             document.getElementById('form-biz-id').value = '';
@@ -1288,6 +1739,8 @@
             document.getElementById('form-balance').value = 0;
             document.getElementById('form-profit').value = 0;
             document.getElementById('form-tax-amount').value = 42000;
+            document.getElementById('form-rent-amount').value = 15000;
+            document.getElementById('form-tenant-name').value = '';
 
             document.getElementById('prod-rem-h').value = 5;
             document.getElementById('prod-rem-m').value = 0;
@@ -1298,6 +1751,7 @@
             document.getElementById('form-sales-cur').value = 0;
             document.getElementById('form-sales-max').value = 96;
 
+            toggleBusinessCategoryFields();
             openModal('business-modal');
         }
 
@@ -1312,6 +1766,8 @@
             document.getElementById('form-balance').value = biz.balance;
             document.getElementById('form-profit').value = biz.profit;
             document.getElementById('form-tax-amount').value = biz.taxAmount;
+            document.getElementById('form-rent-amount').value = biz.rentAmount || 0;
+            document.getElementById('form-tenant-name').value = biz.tenantName || '';
 
             const pRem = Math.max(0, biz.prodRemaining);
             document.getElementById('prod-rem-h').value = Math.floor(pRem / 3600);
@@ -1323,6 +1779,7 @@
             document.getElementById('form-sales-cur').value = biz.salesCurrent;
             document.getElementById('form-sales-max').value = biz.salesMax;
 
+            toggleBusinessCategoryFields();
             openModal('business-modal');
         }
 
@@ -1336,6 +1793,8 @@
             const balance = Math.max(0, parseInt(document.getElementById('form-balance').value) || 0);
             const profit = Math.max(0, parseInt(document.getElementById('form-profit').value) || 0);
             const taxAmount = Math.max(0, parseInt(document.getElementById('form-tax-amount').value) || 0);
+            const rentAmount = Math.max(0, parseInt(document.getElementById('form-rent-amount').value) || 0);
+            const tenantName = document.getElementById('form-tenant-name').value.trim();
 
             const supplyMax = Math.max(1, parseInt(document.getElementById('form-supply-max').value) || 120);
             const supplyCurrent = Math.max(0, Math.min(supplyMax, parseInt(document.getElementById('form-supply-cur').value) || 0));
@@ -1354,6 +1813,8 @@
                 balance,
                 profit,
                 taxAmount,
+                rentAmount,
+                tenantName,
                 supplyCurrent,
                 supplyMax,
                 salesCurrent,
