@@ -278,7 +278,7 @@
         </section>
 
         <!-- รายการการ์ดกิจการ -->
-        <section id="businesses-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5"></section>
+        <section id="businesses-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5"></section>
     </main>
 
     <!-- Modal เพิ่ม / แก้ไขกิจการ -->
@@ -858,81 +858,81 @@
                     : 'bg-amber-500/15 text-amber-400 border-amber-500/30';
 
                 const bodySection = isRealty ? `
-                    <div class="grid grid-cols-2 gap-2 bg-[#1A1F29]/70 p-2.5 rounded-xl border border-[#22283A]">
+                    <div class="grid grid-cols-2 gap-1.5 bg-[#1A1F29]/70 p-2 rounded-lg border border-[#22283A]">
                         <div>
-                            <div class="text-[11px] text-gray-400">ค่าเช่าปัจจุบัน</div>
-                            <div class="text-sm font-bold text-emerald-400 mt-0.5 tabular-nums">${formatCurrency(biz.rent || 0)}</div>
+                            <div class="text-[10px] text-gray-400 leading-none">ค่าเช่าปัจจุบัน</div>
+                            <div class="text-xs font-bold text-emerald-400 mt-0.5 tabular-nums">${formatCurrency(biz.rent || 0)}</div>
                         </div>
                         <div>
-                            <div class="text-[11px] text-gray-400">ผู้เช่าปัจจุบัน</div>
-                            <div class="text-xs font-semibold text-white mt-0.5 truncate">${escapeHtml(biz.tenant || 'ไม่มีผู้เช่า')}</div>
+                            <div class="text-[10px] text-gray-400 leading-none">ผู้เช่าปัจจุบัน</div>
+                            <div class="text-[11px] font-semibold text-white mt-0.5 truncate">${escapeHtml(biz.tenant || 'ไม่มีผู้เช่า')}</div>
                         </div>
-                        <div class="col-span-2 pt-1.5 border-t border-[#22283A]">
-                            <div class="text-[11px] text-sky-400 font-semibold">เก็บค่าเช่าทุกวันจันทร์ 07:00 น. (เวลาไทย UTC+7)</div>
-                            <div id="rent-timer-${biz.id}" class="text-xs font-bold text-white mt-0.5 tabular-nums">${formatMondayRentCountdown()}</div>
+                        <div class="col-span-2 pt-1 border-t border-[#22283A]">
+                            <div class="text-[10px] text-sky-400 font-semibold leading-none">เก็บค่าเช่าทุกวันจันทร์ 07:00 น. (เวลาไทย UTC+7)</div>
+                            <div id="rent-timer-${biz.id}" class="text-[11px] font-bold text-white mt-0.5 tabular-nums">${formatMondayRentCountdown()}</div>
                         </div>
                     </div>
                 ` : `
-                    <div class="grid grid-cols-2 gap-2 bg-[#1A1F29]/70 p-2.5 rounded-xl border border-[#22283A]">
+                    <div class="grid grid-cols-2 gap-1.5 bg-[#1A1F29]/70 p-2 rounded-lg border border-[#22283A]">
                         <div>
-                            <div class="text-[11px] text-gray-400">สินค้าปัจจุบัน</div>
-                            <div id="stock-val-${biz.id}" class="text-sm font-bold text-white mt-0.5 tabular-nums">${biz.stock ?? 0}</div>
+                            <div class="text-[10px] text-gray-400 leading-none">สินค้าปัจจุบัน</div>
+                            <div id="stock-val-${biz.id}" class="text-xs font-bold text-white mt-0.5 tabular-nums">${biz.stock ?? 0}</div>
                         </div>
                         <div>
-                            <div class="text-[11px] text-gray-400">สินค้าสูงสุด</div>
-                            <div class="text-sm font-bold text-gray-300 mt-0.5 tabular-nums">${biz.maxStock ?? 120}</div>
+                            <div class="text-[10px] text-gray-400 leading-none">สินค้าสูงสุด</div>
+                            <div class="text-xs font-bold text-gray-300 mt-0.5 tabular-nums">${biz.maxStock ?? 120}</div>
                         </div>
                         <div>
-                            <div class="text-[11px] text-gray-400">ยอดขาย (ชิ้น)</div>
-                            <div id="sold-val-${biz.id}" class="text-sm font-bold text-emerald-400 mt-0.5 tabular-nums">${biz.sold ?? 0}</div>
+                            <div class="text-[10px] text-gray-400 leading-none">ยอดขาย (ชิ้น)</div>
+                            <div id="sold-val-${biz.id}" class="text-xs font-bold text-emerald-400 mt-0.5 tabular-nums">${biz.sold ?? 0}</div>
                         </div>
                         <div>
-                            <div class="text-[11px] text-gray-400">เป้าขายสูงสุด</div>
-                            <div class="text-sm font-bold text-gray-300 mt-0.5 tabular-nums">${biz.maxSold ?? 96}</div>
+                            <div class="text-[10px] text-gray-400 leading-none">เป้าขายสูงสุด</div>
+                            <div class="text-xs font-bold text-gray-300 mt-0.5 tabular-nums">${biz.maxSold ?? 96}</div>
                         </div>
                     </div>
                 `;
 
                 const prodTimerSection = isRealty ? '' : `
-                    <div id="prod-box-${biz.id}" class="p-3 rounded-xl bg-[#1A1F29]/60 border border-[#22283A] transition-colors">
-                        <div class="flex items-center justify-between text-xs mb-1">
+                    <div id="prod-box-${biz.id}" class="p-2 rounded-lg bg-[#1A1F29]/60 border border-[#22283A] transition-colors">
+                        <div class="flex items-center justify-between text-[11px] mb-1">
                             <span class="text-gray-400">เวลาเติมสินค้า</span>
                             <span id="prod-timer-${biz.id}" class="font-bold text-amber-300 tabular-nums">${formatHMS((biz.prodEndsAt || Date.now()) - Date.now())}</span>
                         </div>
-                        <div class="w-full h-2 rounded-full bg-[#0B0E14] overflow-hidden">
+                        <div class="w-full h-1.5 rounded-full bg-[#0B0E14] overflow-hidden">
                             <div id="prod-bar-${biz.id}" class="h-full bg-amber-400 progress-striped transition-all duration-500" style="width: 50%"></div>
                         </div>
-                        <div id="prod-alert-${biz.id}" class="hidden mt-2 px-2.5 py-1.5 rounded-lg bg-red-600 text-white text-xs font-extrabold text-center urgent-glow">
+                        <div id="prod-alert-${biz.id}" class="hidden mt-1.5 px-2 py-1 rounded bg-red-600 text-white text-[11px] font-extrabold text-center urgent-glow">
                             ถึงเวลาเติมสินค้าแล้ว! (0 ชม. 0 นาที 0 วิ.)
                         </div>
                     </div>
                 `;
 
                 return `
-                    <article id="card-${biz.id}" class="glass-card rounded-2xl overflow-hidden flex flex-col justify-between transition hover:border-amber-500/40">
+                    <article id="card-${biz.id}" class="glass-card rounded-xl overflow-hidden flex flex-col justify-between transition hover:border-amber-500/40">
                         <div>
-                            <div class="relative h-40 w-full bg-[#1A1F29] overflow-hidden">
+                            <div class="relative h-24 w-full bg-[#1A1F29] overflow-hidden">
                                 <img src="${escapeHtml(biz.image || ONE_STATE_PRESETS[0].url)}" alt="${escapeHtml(biz.name)}"
                                     onerror="this.onerror=null; this.src='${ONE_STATE_PRESETS[0].url}';"
                                     class="w-full h-full object-cover">
-                                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[11px] font-bold border ${catBadgeClass} backdrop-blur-md">
+                                <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-bold border ${catBadgeClass} backdrop-blur-md">
                                     ${catLabel}
                                 </span>
                             </div>
 
-                            <div class="p-4 space-y-3">
-                                <div class="flex items-start justify-between gap-2">
-                                    <h3 class="text-lg font-bold text-white leading-snug">${escapeHtml(biz.name)}</h3>
+                            <div class="p-2.5 space-y-2">
+                                <div class="flex items-start justify-between gap-1.5">
+                                    <h3 class="text-sm font-bold text-white leading-snug truncate">${escapeHtml(biz.name)}</h3>
                                 </div>
 
-                                <div class="grid grid-cols-2 gap-2.5 text-center">
-                                    <div class="p-2.5 rounded-xl bg-[#1A1F29]/80 border border-[#22283A]">
-                                        <div class="text-[11px] text-gray-400">ยอดกิจการ</div>
-                                        <div class="text-base sm:text-lg font-extrabold text-emerald-400 mt-0.5 tabular-nums">${formatCurrency(biz.balance)}</div>
+                                <div class="grid grid-cols-2 gap-1.5 text-center">
+                                    <div class="p-1.5 rounded-lg bg-[#1A1F29]/80 border border-[#22283A]">
+                                        <div class="text-[10px] text-gray-400 leading-none">ยอดกิจการ</div>
+                                        <div class="text-xs sm:text-sm font-extrabold text-emerald-400 mt-0.5 tabular-nums">${formatCurrency(biz.balance)}</div>
                                     </div>
-                                    <div class="p-2.5 rounded-xl bg-[#1A1F29]/80 border border-[#22283A]">
-                                        <div class="text-[11px] text-gray-400">กำไรสุทธิ</div>
-                                        <div class="text-base sm:text-lg font-extrabold text-yellow-300 mt-0.5 tabular-nums">${formatCurrency(biz.profit)}</div>
+                                    <div class="p-1.5 rounded-lg bg-[#1A1F29]/80 border border-[#22283A]">
+                                        <div class="text-[10px] text-gray-400 leading-none">กำไรสุทธิ</div>
+                                        <div class="text-xs sm:text-sm font-extrabold text-yellow-300 mt-0.5 tabular-nums">${formatCurrency(biz.profit)}</div>
                                     </div>
                                 </div>
 
@@ -941,19 +941,19 @@
                             </div>
                         </div>
 
-                        <div class="px-4 pb-4 pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#22283A]/60">
-                            <div class="flex items-center gap-1.5">
-                                <button onclick="resetShopProductionTimer('${biz.id}')" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold transition flex items-center gap-1">
+                        <div class="px-2.5 pb-2.5 pt-1.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-[#22283A]/60">
+                            <div class="flex items-center gap-1">
+                                <button onclick="resetShopProductionTimer('${biz.id}')" class="px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-[11px] font-bold transition flex items-center gap-1">
                                     <i class="fa-solid fa-rotate-right"></i>
                                     <span>รีเซ็ต</span>
                                 </button>
                             </div>
 
-                            <div class="flex items-center gap-1.5">
-                                <button onclick="openEditBusinessModal('${biz.id}')" class="px-3 py-1.5 rounded-xl bg-[#1A1F29] hover:bg-[#222834] text-amber-300 border border-[#2D3545] text-xs font-semibold transition">
+                            <div class="flex items-center gap-1">
+                                <button onclick="openEditBusinessModal('${biz.id}')" class="px-2 py-1 rounded-lg bg-[#1A1F29] hover:bg-[#222834] text-amber-300 border border-[#2D3545] text-[11px] font-semibold transition">
                                     แก้ไขชื่อร้านและข้อมูล
                                 </button>
-                                <button onclick="deleteBusiness('${biz.id}')" title="ลบกิจการ" class="px-2.5 py-1.5 rounded-xl bg-[#1A1F29] hover:bg-red-500/20 text-gray-400 hover:text-red-400 border border-[#2D3545] text-xs transition">
+                                <button onclick="deleteBusiness('${biz.id}')" title="ลบกิจการ" class="px-2 py-1 rounded-lg bg-[#1A1F29] hover:bg-red-500/20 text-gray-400 hover:text-red-400 border border-[#2D3545] text-[11px] transition">
                                     <i class="fa-solid fa-trash"></i>
                                 </button>
                             </div>
@@ -1013,7 +1013,7 @@
                             cardEl.classList.add('border-2', 'border-red-500', 'bg-red-950/20', 'urgent-glow');
                         }
                         if (prodBoxEl) {
-                            prodBoxEl.className = 'p-3 rounded-xl bg-red-500/20 border-2 border-red-500 transition-colors';
+                            prodBoxEl.className = 'p-2 rounded-lg bg-red-500/20 border-2 border-red-500 transition-colors';
                         }
                         if (prodTimerEl) {
                             prodTimerEl.className = 'font-extrabold text-red-400 tabular-nums';
@@ -1037,7 +1037,7 @@
                             cardEl.classList.remove('border-2', 'border-red-500', 'bg-red-950/20', 'urgent-glow');
                         }
                         if (prodBoxEl) {
-                            prodBoxEl.className = 'p-3 rounded-xl bg-[#1A1F29]/60 border border-[#22283A] transition-colors';
+                            prodBoxEl.className = 'p-2 rounded-lg bg-[#1A1F29]/60 border border-[#22283A] transition-colors';
                         }
                         if (prodTimerEl) {
                             prodTimerEl.className = 'font-bold text-amber-300 tabular-nums';
