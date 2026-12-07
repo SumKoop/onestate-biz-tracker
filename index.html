@@ -791,6 +791,12 @@
             return nowMs + getNextMonday7AMThaiMs(nowMs) - WEEK_MS;
         }
 
+        function formatMondayRentCountdown(nowMs = Date.now()) {
+            const rem = getNextMonday7AMThaiMs(nowMs);
+            const { days, hours, minutes, seconds } = formatDurationParts(rem);
+            return `${days} วัน ${hours} ชม. ${minutes} นาที ${seconds} วิ.`;
+        }
+
         function formatMondayTaxCountdown(nowMs = Date.now()) {
             const rem = getNextMonday7AMThaiMs(nowMs);
             const { days, hours, minutes, seconds } = formatDurationParts(rem);
