@@ -170,9 +170,9 @@
 
     <!-- Navbar -->
     <nav class="sticky top-0 z-30 bg-[#0B0E14]/90 backdrop-blur-md border-b border-[#22283A] px-4 py-3">
-        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-            <!-- ซ้าย: รูปและชื่อตัวละคร + ภาษีกิจการ + กรอบสีแดงอนิเมชั่น One State RP -->
-            <div class="flex flex-wrap items-center gap-3 flex-1 min-w-0">
+        <div class="max-w-7xl mx-auto flex flex-col gap-3">
+            <!-- แถวบน: รูปและชื่อตัวละคร + ภาษีกิจการ + กรอบสีแดงอนิเมชั่น One State RP -->
+            <div class="flex flex-wrap lg:flex-nowrap items-center gap-3 w-full">
                 <div class="relative shrink-0">
                     <img id="character-avatar-img" src="character.jpg" alt="รูปตัวละคร"
                         onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22160%22 height=%22160%22 viewBox=%220 0 160 160%22><rect width=%22160%22 height=%22160%22 rx=%2224%22 fill=%22%231A1F29%22/><circle cx=%2280%22 cy=%2258%22 r=%2228%22 fill=%22%23FACC15%22/><path d=%22M30 136c6-26 26-40 50-40s44 14 50 40%22 fill=%22%23FACC15%22/></svg>';"
@@ -202,7 +202,7 @@
                 </div>
 
                 <!-- กรอบสีแดงด้านบน: แสดงอนิเมชั่น One State RP + ชื่อ Mr Boonperm + รถขับไปมา -->
-                <div class="relative overflow-hidden rounded-2xl border border-red-500/70 bg-[#111622] h-28 sm:h-32 flex-1 min-w-[260px] max-w-xl flex items-center justify-between px-3.5 py-2 shadow-lg">
+                <div class="relative overflow-hidden rounded-2xl border border-red-500/70 bg-[#111622] h-28 sm:h-32 flex-1 min-w-[260px] flex items-center justify-between px-4 py-2.5 shadow-lg">
                     <img src="กลางคืนขับรถสปอร์ตฝ่านีออนเมือง Dahlia (0.25x).gif" alt="One State RP Animation"
                         onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80';"
                         class="absolute inset-0 w-full h-full object-cover opacity-55 pointer-events-none">
@@ -243,8 +243,8 @@
                 </div>
             </div>
 
-            <!-- ขวา: เงิน ทอง เลเวล + ปุ่มโหมด/เสียง + เพิ่มร้าน/รีเซ็ต -->
-            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+            <!-- แถวล่าง: เงิน ทอง เลเวล + ปุ่มโหมด/เสียง + เพิ่มร้าน/มือถือ/รีเซ็ต -->
+            <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-3 w-full">
                 <!-- เงิน / ทอง / เลเวล -->
                 <div class="flex flex-wrap items-center gap-2 bg-[#131720] border border-[#22283A] px-3 py-2 rounded-xl">
                     <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#1A1F29] border border-emerald-500/30">
@@ -276,8 +276,9 @@
                     </div>
                 </div>
 
-                <!-- ปุ่มโหมดมืด/สว่าง + ทดสอบเสียง/เลือก 10 แบบเสียง + ปิด/เปิดเสียง -->
-                <div class="flex flex-col items-center gap-1.5">
+                <!-- ขวา: ปุ่มโหมด/เสียง + เพิ่มร้าน/มือถือ/รีเซ็ต -->
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <!-- ปุ่มโหมดมืด/สว่าง + ทดสอบเสียง/เลือก 10 แบบเสียง + ปิด/เปิดเสียง -->
                     <div class="flex items-center gap-1.5">
                         <button id="theme-toggle-btn" onclick="toggleThemeMode()" title="สลับโหมดมืด / โหมดสว่าง"
                             class="px-2.5 py-2 rounded-xl bg-[#1A1F29] hover:bg-[#222834] text-amber-300 border border-[#2D3545] transition flex items-center gap-1 text-xs font-semibold">
@@ -310,26 +311,26 @@
                             <i id="mute-icon" class="fa-solid fa-volume-high"></i>
                         </button>
                     </div>
-                </div>
 
-                <!-- ปุ่มซ้อนบนล่าง: เพิ่มร้าน/กิจการ + มือถือ และ รีเซ็ตค่าเริ่มต้น -->
-                <div class="flex flex-col gap-1.5 min-w-[148px]">
-                    <div class="flex items-center gap-1.5">
-                        <button onclick="openAddBusinessModal()"
-                            class="flex-1 px-3 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-black font-bold text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-1 whitespace-nowrap active:scale-95">
-                            <span>เพิ่มร้าน/กิจการ</span>
-                        </button>
-                        <button id="mobile-view-toggle-btn" onclick="toggleMobileCompactView()" title="สลับมุมมองพอดีจอมือถือ"
-                            class="px-2.5 py-2 rounded-xl bg-[#1A1F29] hover:bg-[#222834] text-sky-400 border border-sky-500/40 text-xs font-bold transition flex items-center justify-center gap-1 whitespace-nowrap">
-                            <i class="fa-solid fa-mobile-screen-button"></i>
-                            <span>มือถือ</span>
+                    <!-- ปุ่มซ้อนบนล่าง: เพิ่มร้าน/กิจการ + มือถือ และ รีเซ็ตค่าเริ่มต้น -->
+                    <div class="flex flex-col gap-1.5 min-w-[148px]">
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="openAddBusinessModal()"
+                                class="flex-1 px-3 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-black font-bold text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-1 whitespace-nowrap active:scale-95">
+                                <span>เพิ่มร้าน/กิจการ</span>
+                            </button>
+                            <button id="mobile-view-toggle-btn" onclick="toggleMobileCompactView()" title="สลับมุมมองพอดีจอมือถือ"
+                                class="px-2.5 py-2 rounded-xl bg-[#1A1F29] hover:bg-[#222834] text-sky-400 border border-sky-500/40 text-xs font-bold transition flex items-center justify-center gap-1 whitespace-nowrap">
+                                <i class="fa-solid fa-mobile-screen-button"></i>
+                                <span>มือถือ</span>
+                            </button>
+                        </div>
+                        <button onclick="resetAllData()" title="รีเซ็ตข้อมูลทั้งหมดกลับเป็นค่าเริ่มต้น"
+                            class="w-full px-3.5 py-1.5 rounded-xl bg-[#1A1F29] hover:bg-red-500/20 text-gray-300 hover:text-red-300 border border-[#2D3545] hover:border-red-500/40 text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span>รีเซ็ตค่าเริ่มต้น</span>
                         </button>
                     </div>
-                    <button onclick="resetAllData()" title="รีเซ็ตข้อมูลทั้งหมดกลับเป็นค่าเริ่มต้น"
-                        class="w-full px-3.5 py-1.5 rounded-xl bg-[#1A1F29] hover:bg-red-500/20 text-gray-300 hover:text-red-300 border border-[#2D3545] hover:border-red-500/40 text-xs font-semibold transition flex items-center justify-center gap-1.5">
-                        <i class="fa-solid fa-rotate-left"></i>
-                        <span>รีเซ็ตค่าเริ่มต้น</span>
-                    </button>
                 </div>
             </div>
         </div>
