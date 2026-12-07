@@ -212,18 +212,19 @@
         <section class="bg-[#1A1F29]/95 border border-[#2D3545] rounded-2xl p-3.5 sm:p-4 mb-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5 shadow-xl">
             <div class="flex flex-col xl:flex-row xl:items-center gap-3 min-w-0">
                 <!-- กล่องนับถอยหลังภาษีกิจการอัตโนมัติตามเวลาไทย -->
-                <div id="global-tax-box" class="flex flex-wrap items-center gap-3 bg-[#12151B] border border-amber-500/35 rounded-xl px-3.5 py-2.5">
-                    <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-400/35 text-yellow-300 flex items-center justify-center shrink-0">
+                <div id="global-tax-box" class="flex items-center gap-3 bg-[#12151B] border border-yellow-400/40 rounded-xl px-3.5 py-2.5 min-w-0 xl:max-w-md">
+                    <div class="w-10 h-10 rounded-xl bg-yellow-400/15 border border-yellow-400/40 text-yellow-300 flex items-center justify-center shrink-0">
                         <i class="fa-solid fa-landmark text-base"></i>
                     </div>
-                    <div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span class="text-xs font-bold text-gray-300">ภาษีกิจการ (ตัดรอบทุกวันจันทร์ 07:00 น. เวลาไทย)</span>
-                            <span id="thai-clock-now" class="text-[11px] font-mono text-gray-400"></span>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                            <span class="text-xs sm:text-sm font-extrabold text-yellow-300">ภาษีกิจการ</span>
+                            <span class="text-[11px] font-semibold text-yellow-300/90">(วันจันทร์ 07:00 น. เวลาไทย)</span>
+                            <span id="thai-clock-now" class="text-[10px] font-mono text-yellow-300/75 truncate"></span>
                         </div>
-                        <div class="flex items-center gap-2 mt-0.5">
-                            <span class="text-xs text-amber-300/90">เหลือเวลาอีก:</span>
-                            <span id="global-tax-timer" class="font-mono text-sm sm:text-base font-extrabold text-yellow-300">
+                        <div class="flex items-center gap-1.5 mt-0.5 min-w-0">
+                            <span class="text-[11px] font-semibold text-yellow-300/90 shrink-0">เหลือ:</span>
+                            <span id="global-tax-timer" class="font-mono text-xs sm:text-sm font-extrabold text-yellow-300 truncate">
                                 กำลังคำนวณ...
                             </span>
                         </div>
@@ -816,8 +817,8 @@
                 targetCycleId: targetThaiMs,
                 thaiClockStr,
                 formattedText: diffSec === 0
-                    ? '00 ชม. 00 นาที 00 วินาที (ถึงรอบจ่ายภาษีแล้ว!)'
-                    : `${totalHours} ชั่วโมง ${pad(mins)} นาที ${pad(secs)} วินาที`,
+                    ? '00 ชม. 00 น. 00 วิ.'
+                    : `${totalHours} ชม. ${pad(mins)} น. ${pad(secs)} วิ.`,
                 rentFormattedText: diffSec === 0
                     ? '0 วัน 00 ชม. 00 นาที 00 วินาที (ถึงรอบเก็บค่าเช่าแล้ว!)'
                     : `${days} วัน ${pad(hoursInDay)} ชม. ${pad(mins)} นาที ${pad(secs)} วินาที`
@@ -1215,11 +1216,11 @@
             if (globalTaxEl) {
                 globalTaxEl.textContent = taxInfo.formattedText;
                 globalTaxEl.className = taxInfo.diffSec === 0
-                    ? 'font-mono text-sm sm:text-base font-extrabold text-rose-400'
-                    : 'font-mono text-sm sm:text-base font-extrabold text-yellow-300';
+                    ? 'font-mono text-xs sm:text-sm font-extrabold text-rose-400 truncate'
+                    : 'font-mono text-xs sm:text-sm font-extrabold text-yellow-300 truncate';
             }
             if (thaiClockEl) {
-                thaiClockEl.textContent = `(เวลาไทยปัจจุบัน ${taxInfo.thaiClockStr})`;
+                thaiClockEl.textContent = `[${taxInfo.thaiClockStr}]`;
             }
             if (globalTaxBox) {
                 globalTaxBox.classList.toggle('tax-due-glow', taxInfo.diffSec === 0);
@@ -1486,17 +1487,17 @@
 
                         <div class="p-4 sm:p-5 space-y-4">
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                                <div class="bg-[#12151B] border border-[#2D3545] rounded-2xl p-3 flex flex-col justify-between">
-                                    <div class="text-[11px] text-gray-400">ยอดกิจการ</div>
-                                    <div class="font-mono text-sm sm:text-base font-extrabold text-white mt-0.5">$ ${formatMoney(biz.balance)}</div>
+                                <div class="bg-[#12151B] border border-[#2D3545] rounded-2xl p-3.5 min-h-[92px] flex flex-col items-center justify-center text-center">
+                                    <div class="text-xs text-gray-400">ยอดกิจการ</div>
+                                    <div class="font-mono text-lg sm:text-xl font-extrabold text-white mt-1">$ ${formatMoney(biz.balance)}</div>
                                 </div>
 
-                                <div class="bg-[#12151B] border border-[#2D3545] rounded-2xl p-3 flex flex-col justify-between">
-                                    <div class="text-[11px] text-gray-400">กำไรสุทธิ</div>
-                                    <div class="font-mono text-sm sm:text-base font-extrabold text-emerald-400 mt-0.5">$ ${formatMoney(biz.profit)}</div>
+                                <div class="bg-[#12151B] border border-[#2D3545] rounded-2xl p-3.5 min-h-[92px] flex flex-col items-center justify-center text-center">
+                                    <div class="text-xs text-gray-400">กำไรสุทธิ</div>
+                                    <div class="font-mono text-lg sm:text-xl font-extrabold text-emerald-400 mt-1">$ ${formatMoney(biz.profit)}</div>
                                 </div>
 
-                                <div class="bg-[#12151B] border border-amber-500/30 rounded-2xl p-3 flex flex-col justify-between">
+                                <div class="bg-[#12151B] border border-amber-500/30 rounded-2xl p-3 min-h-[92px] flex flex-col justify-between">
                                     <div class="flex items-center justify-between">
                                         <span class="text-[11px] text-gray-400">ภาษีกิจการ</span>
                                         <span class="font-mono text-xs font-extrabold text-white">$ ${formatMoney(biz.taxAmount)}</span>
