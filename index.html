@@ -65,6 +65,64 @@
             padding-bottom: calc(env(safe-area-inset-bottom) + 5rem);
             -webkit-tap-highlight-color: transparent;
             overflow-x: hidden;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        /* สไตล์โหมดสว่าง (Light Mode) */
+        html:not(.dark) body {
+            background-color: #F1F5F9;
+            background-image:
+                radial-gradient(at 15% 0%, rgba(234, 179, 8, 0.12) 0px, transparent 48%),
+                radial-gradient(at 85% 10%, rgba(16, 185, 129, 0.10) 0px, transparent 50%),
+                linear-gradient(180deg, #F8FAFC 0%, #E2E8F0 100%);
+            color: #0F172A;
+        }
+        html:not(.dark) header {
+            background-color: rgba(255, 255, 255, 0.92) !important;
+            border-bottom-color: #CBD5E1 !important;
+        }
+        html:not(.dark) section.bg-\[\#1A1F29\]\/95,
+        html:not(.dark) article.bg-\[\#1A1F29\],
+        html:not(.dark) .bg-\[\#1A1F29\] {
+            background-color: #FFFFFF !important;
+            border-color: #CBD5E1 !important;
+            color: #0F172A !important;
+        }
+        html:not(.dark) .bg-\[\#12151B\],
+        html:not(.dark) .bg-\[\#12151B\]\/90,
+        html:not(.dark) .bg-\[\#12151B\]\/95,
+        html:not(.dark) .bg-\[\#161B24\] {
+            background-color: #F8FAFC !important;
+            border-color: #CBD5E1 !important;
+            color: #0F172A !important;
+        }
+        html:not(.dark) .bg-\[\#222834\] {
+            background-color: #E2E8F0 !important;
+            border-color: #CBD5E1 !important;
+            color: #0F172A !important;
+        }
+        html:not(.dark) .text-white {
+            color: #0F172A !important;
+        }
+        html:not(.dark) .text-gray-300,
+        html:not(.dark) .text-gray-400 {
+            color: #475569 !important;
+        }
+        html:not(.dark) .gold-production-panel {
+            background: linear-gradient(125deg, rgba(254, 249, 195, 0.95) 0%, rgba(254, 240, 138, 0.75) 55%, rgba(255, 255, 255, 0.96) 100%) !important;
+            border-color: #EAB308 !important;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08) !important;
+        }
+        html:not(.dark) .gold-production-panel h3,
+        html:not(.dark) .gold-production-panel span.text-white {
+            color: #0F172A !important;
+        }
+        html:not(.dark) .gold-production-panel .text-gray-300 {
+            color: #334155 !important;
+        }
+        html:not(.dark) .gold-production-panel .bg-black\/35 {
+            background-color: rgba(255, 255, 255, 0.85) !important;
+            border-color: rgba(202, 138, 4, 0.35) !important;
         }
 
         /* กรอบทองอมน้ำตาลสไตล์แผงผลิตสินค้าในเกม One State RP */
@@ -178,11 +236,14 @@
 
             <!-- ปุ่มควบคุมระบบเสียง การแจ้งเตือน และวิธีใช้บน iOS -->
             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <!-- ปุ่มปลดล็อก / ทดสอบเสียงบน iOS Safari -->
-                <button onclick="testNotificationSound()" title="ทดสอบเสียงแจ้งเตือน" class="px-2.5 sm:px-3 py-2 rounded-xl bg-[#1A1F29] hover:bg-[#222834] active:scale-95 text-yellow-300 border border-[#2D3545] transition flex items-center gap-1.5 text-xs font-semibold">
-                    <i class="fa-solid fa-bell-concierge"></i>
-                    <span class="hidden sm:inline">ทดสอบเสียง</span>
-                </button>
+                <!-- ปุ่มปลดล็อก / ทดสอบเสียงบน iOS Safari + ข้อความเซิร์ฟเวอร์ Glendale -->
+                <div class="flex flex-col items-center">
+                    <button onclick="testNotificationSound()" title="ทดสอบเสียงแจ้งเตือน" class="px-2.5 sm:px-3 py-2 rounded-xl bg-[#1A1F29] hover:bg-[#222834] active:scale-95 text-yellow-300 border border-[#2D3545] transition flex items-center gap-1.5 text-xs font-semibold">
+                        <i class="fa-solid fa-bell-concierge"></i>
+                        <span class="hidden sm:inline">ทดสอบเสียง</span>
+                    </button>
+                    <span class="mt-1 text-sm sm:text-base font-extrabold tracking-wide text-yellow-300 whitespace-nowrap">เซิร์ฟเวอร์ Glendale</span>
+                </div>
 
                 <!-- ปุ่มเปิด/ปิดเสียง -->
                 <button id="mute-btn" onclick="toggleMute()" title="เปิด/ปิดเสียง" class="p-2.5 rounded-xl bg-[#1A1F29] hover:bg-[#222834] active:scale-95 text-gray-200 border border-[#2D3545] transition">
@@ -568,6 +629,7 @@
         let businesses = [];
         let settings = {
             isMuted: false,
+            themeMode: 'dark',
             characterName: 'ตัวละครของฉัน',
             playerMoney: 9999999,
             playerGold: 68,
@@ -923,9 +985,28 @@
                 console.error('Error loading data:', e);
                 businesses = createDefaultBusinesses();
             }
+            applyThemeMode();
             syncPlayerStatsInputs();
             syncCharacterUI();
             updateMuteUI();
+        }
+
+        function applyThemeMode() {
+            const isLight = settings.themeMode === 'light';
+            document.documentElement.classList.toggle('dark', !isLight);
+            const icon = document.getElementById('theme-toggle-icon');
+            if (icon) {
+                icon.className = isLight
+                    ? 'fa-solid fa-moon text-slate-700'
+                    : 'fa-solid fa-sun text-yellow-300';
+            }
+        }
+
+        function toggleThemeMode() {
+            settings.themeMode = settings.themeMode === 'light' ? 'dark' : 'light';
+            applyThemeMode();
+            saveData();
+            showToast(settings.themeMode === 'light' ? 'เปลี่ยนเป็นโหมดสว่างแล้ว' : 'เปลี่ยนเป็นโหมดมืดแล้ว', 'info');
         }
 
         function syncCharacterUI() {
@@ -1188,8 +1269,8 @@
                             alertTriggered = true;
                             playAlertTone('prod');
                             const msg = isRealEstate
-                                ? `🔴 "${biz.name}" เวลาจ่ายภาษีครบแล้ว!`
-                                : `🔴 "${biz.name}" เวลาเติมสินค้าครบแล้ว! การขายเป็น 64/96 ชิ้น`;
+                                ? `${biz.name} ถึงเวลาจ่ายภาษีแล้ว`
+                                : `${biz.name} ถึงเวลาเติมสินค้าแล้ว`;
                             showToast(msg, 'danger');
                             sendSystemNotification('One State RP - แจ้งเตือนเวลา', msg);
                         }
@@ -1287,6 +1368,7 @@
         // 7. การเรนเดอร์ UI ทั้งหมดในหน้าเดียว (All-in-One Grid)
         // ==========================================
         function renderAll() {
+            applyThemeMode();
             syncPlayerStatsInputs();
             syncCharacterUI();
             renderAlertsBanner();
@@ -1305,8 +1387,8 @@
                     alerts.push({
                         bizId: biz.id,
                         text: isRealEstate
-                            ? `กิจการ "${biz.name}" เวลาจ่ายภาษีครบ 0 ชม. 0 นาที 0 วิ. แล้ว!`
-                            : `กิจการ "${biz.name}" เวลาเติมสินค้าครบ 0 ชม. 0 นาที 0 วิ. แล้ว! การขาย ${biz.salesCurrent}/${biz.salesMax} ชิ้น`
+                            ? `${biz.name} ถึงเวลาจ่ายภาษีแล้ว`
+                            : `${biz.name} ถึงเวลาเติมสินค้าแล้ว`
                     });
                 }
             });
