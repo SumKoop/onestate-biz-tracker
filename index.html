@@ -919,15 +919,15 @@
                                 <div class="grid grid-cols-3 gap-1.5 text-center">
                                     <div class="p-1.5 rounded-lg bg-[#1A1F29]/80 border border-[#22283A]">
                                         <div class="text-[10px] text-gray-400 leading-none">ยอดกิจการ</div>
-                                        <div class="text-xs sm:text-sm font-extrabold text-emerald-400 mt-0.5 tabular-nums">${formatCurrency(biz.balance)}</div>
+                                        <div class="text-sm sm:text-base font-extrabold text-emerald-400 mt-0.5 tabular-nums">${formatCurrency(biz.balance)}</div>
                                     </div>
                                     <div class="p-1.5 rounded-lg bg-[#1A1F29]/80 border border-[#22283A]">
                                         <div class="text-[10px] text-gray-400 leading-none">กำไรสุทธิ</div>
-                                        <div class="text-xs sm:text-sm font-extrabold text-yellow-300 mt-0.5 tabular-nums">${formatCurrency(biz.profit)}</div>
+                                        <div class="text-sm sm:text-base font-extrabold text-yellow-300 mt-0.5 tabular-nums">${formatCurrency(biz.profit)}</div>
                                     </div>
                                     <div class="p-1.5 rounded-lg bg-[#1A1F29]/80 border border-[#22283A]">
                                         <div class="text-[10px] text-gray-400 leading-none">ค่าภาษี</div>
-                                        <div class="text-xs sm:text-sm font-extrabold text-sky-400 mt-0.5 tabular-nums">${formatCurrency(biz.taxAmount || 0)}</div>
+                                        <div class="text-sm sm:text-base font-extrabold text-sky-400 mt-0.5 tabular-nums">${formatCurrency(biz.taxAmount || 0)}</div>
                                     </div>
                                 </div>
 
@@ -1102,10 +1102,17 @@
             if (!biz) return;
             biz.prodEndsAt = Date.now() + 5 * 3600 * 1000;
             biz.alertedProdZero = false;
+            if (biz.category !== 'realty') {
+                biz.profit = (Number(biz.profit) || 0) + 18900 - 6000;
+            }
             saveData();
             renderBusinessesGrid();
             updateLiveTimersDOM();
-            showToast(`รีเซ็ตเวลาเติมสินค้า "${biz.name}" เป็น 5 ชม. 0 นาที 0 วิ. แล้ว`, 'success');
+            if (biz.category !== 'realty') {
+                showToast(`รีเซ็ตเวลาเติมสินค้า "${biz.name}" เป็น 5 ชม. 0 นาที 0 วิ. และปรับกำไรสุทธิ (+$18,900 -$6,000) แล้ว`, 'success');
+            } else {
+                showToast(`รีเซ็ตเวลา "${biz.name}" เป็น 5 ชม. 0 นาที 0 วิ. แล้ว`, 'success');
+            }
         }
 
         function restockBusiness(id) {
