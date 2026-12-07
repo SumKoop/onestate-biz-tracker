@@ -62,7 +62,7 @@
             background-attachment: fixed;
             color: #F3F4F6;
             padding-top: env(safe-area-inset-top);
-            padding-bottom: calc(env(safe-area-inset-bottom) + 5.5rem);
+            padding-bottom: calc(env(safe-area-inset-bottom) + 5rem);
             -webkit-tap-highlight-color: transparent;
             overflow-x: hidden;
         }
@@ -72,32 +72,40 @@
             background: linear-gradient(125deg, rgba(44, 39, 25, 0.92) 0%, rgba(79, 63, 21, 0.72) 52%, rgba(30, 35, 45, 0.96) 100%);
             border: 1px solid rgba(250, 204, 21, 0.45);
             box-shadow: inset 0 1px 0 rgba(250, 204, 21, 0.2), 0 12px 28px rgba(0, 0, 0, 0.35);
+            transition: all 0.35s ease;
+        }
+
+        /* กรอบสีแดงเด่นชัดเมื่อเวลาเติมสินค้าเหลือ 0 */
+        .red-alert-panel {
+            background: linear-gradient(125deg, rgba(69, 10, 10, 0.95) 0%, rgba(127, 29, 29, 0.82) 52%, rgba(35, 16, 22, 0.96) 100%) !important;
+            border: 2px solid rgba(244, 63, 94, 0.95) !important;
+            box-shadow: inset 0 1px 0 rgba(251, 113, 133, 0.35), 0 0 28px rgba(225, 29, 72, 0.48) !important;
         }
 
         /* ปุ่มสีเหลืองทองสไตล์ในเกม */
         .btn-game-gold {
             background: linear-gradient(180deg, #FDE047 0%, #EAB308 100%);
-            color: #14171F;
-            box-shadow: 0 4px 14px rgba(234, 179, 8, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+            color: #111827;
+            box-shadow: 0 4px 14px rgba(234, 179, 8, 0.25);
         }
         .btn-game-gold:hover {
             background: linear-gradient(180deg, #FEF08A 0%, #FACC15 100%);
         }
 
-        /* เอฟเฟกต์เรืองแสงเมื่อคูลดาวน์ถึง 00:00:00 พร้อมดำเนินการ */
+        /* เอฟเฟกต์เรืองแสงสีแดงเมื่อเวลาเติมสินค้าถึง 00:00:00 */
         @keyframes readyAlertPulse {
             0%, 100% {
-                box-shadow: 0 0 14px rgba(16, 185, 129, 0.28), inset 0 0 8px rgba(16, 185, 129, 0.12);
-                border-color: rgba(16, 185, 129, 0.85);
+                box-shadow: 0 0 16px rgba(244, 63, 94, 0.45), inset 0 0 10px rgba(244, 63, 94, 0.2);
+                border-color: rgba(244, 63, 94, 0.9);
             }
             50% {
-                box-shadow: 0 0 26px rgba(16, 185, 129, 0.6), inset 0 0 16px rgba(16, 185, 129, 0.22);
-                border-color: rgba(52, 211, 153, 1);
+                box-shadow: 0 0 32px rgba(251, 113, 133, 0.85), inset 0 0 18px rgba(244, 63, 94, 0.35);
+                border-color: rgba(253, 164, 175, 1);
             }
         }
 
         .ready-glow {
-            animation: readyAlertPulse 2s infinite ease-in-out;
+            animation: readyAlertPulse 1.6s infinite ease-in-out;
         }
 
         @keyframes taxAlertPulse {
@@ -113,22 +121,6 @@
 
         .tax-due-glow {
             animation: taxAlertPulse 1.8s infinite ease-in-out;
-        }
-
-        /* เอฟเฟกต์เส้นสแกนรูปภาพขณะ AI กำลังอ่านค่า */
-        @keyframes scanLaser {
-            0% { top: 0%; opacity: 0.9; }
-            50% { top: 96%; opacity: 1; }
-            100% { top: 0%; opacity: 0.9; }
-        }
-        .scan-laser-line {
-            position: absolute;
-            left: 0;
-            right: 0;
-            height: 3px;
-            background: linear-gradient(90deg, transparent, #FACC15, #10B981, #FACC15, transparent);
-            box-shadow: 0 0 14px #FACC15, 0 0 24px rgba(16, 185, 129, 0.8);
-            animation: scanLaser 2s infinite ease-in-out;
         }
 
         /* ซ่อนลูกศรใน input type="number" */
@@ -162,7 +154,7 @@
 
     <!-- Header / แถบควบคุมด้านบน -->
     <header class="sticky top-0 z-30 bg-[#12151B]/90 backdrop-blur-xl border-b border-[#2D3545]">
-        <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-3 flex items-center justify-between gap-2">
+        <div class="max-w-7xl mx-auto px-3.5 sm:px-6 py-3 flex items-center justify-between gap-2">
             <!-- โลโก้และชื่อแอป -->
             <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-yellow-400 to-amber-600 text-gray-950 flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0 font-bold">
@@ -174,10 +166,10 @@
                             ONE STATE RP
                         </h1>
                         <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-yellow-400/15 text-yellow-300 border border-yellow-400/30">
-                            Business Tracker
+                            All-In-One Tracker
                         </span>
                     </div>
-                    <p class="text-[11px] sm:text-xs text-gray-400 truncate">ติดตามคูลดาวน์ผลิตภัณฑ์ ภาษี และสถานะกิจการ</p>
+                    <p class="text-[11px] sm:text-xs text-gray-400 truncate">ติดตามเวลาเติมสินค้า (5 ชม.) และภาษีกิจการวันจันทร์ 07:00 น. (เวลาไทย)</p>
                 </div>
             </div>
 
@@ -208,64 +200,49 @@
     </header>
 
     <!-- Main Content -->
-    <main class="max-w-6xl mx-auto px-3.5 sm:px-6 pt-4 sm:pt-6">
+    <main class="max-w-7xl mx-auto px-3.5 sm:px-6 pt-4 sm:pt-6">
 
         <!-- แบนเนอร์แจ้งเตือนเมื่อมีคูลดาวน์ถึง 00:00:00 -->
         <section id="active-alerts-banner" class="hidden mb-5 space-y-2"></section>
 
-        <!-- แถบเลือกกิจการ & ปุ่มจัดการรายการ -->
-        <section class="bg-[#1A1F29]/95 border border-[#2D3545] rounded-2xl p-3 sm:p-4 mb-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-            <!-- แท็บเลือกกิจการทั้งหมด -->
-            <div class="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0" id="business-tabs">
-                <!-- สร้างปุ่มแท็บกิจการด้วย JS -->
-            </div>
-
-            <!-- ปุ่มเพิ่ม / ลบ / รีเซ็ต -->
-            <div class="flex flex-wrap items-center justify-end gap-2 shrink-0">
-                <button onclick="openScanModal()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-gray-950 active:scale-95 text-xs sm:text-sm font-extrabold shadow-lg shadow-emerald-500/20 transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-camera-retro"></i>
-                    <span>อัปโหลดรูปภาพกิจการ (Auto-Scan)</span>
-                </button>
-
-                <button onclick="openAddBusinessModal()" class="px-3.5 py-2 rounded-xl btn-game-gold active:scale-95 text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-plus"></i>
-                    <span>เพิ่มกิจการ</span>
-                </button>
-
-                <button id="delete-current-biz-btn" onclick="confirmDeleteCurrentBusiness()" class="px-3 py-2 rounded-xl bg-[#222834] hover:bg-rose-500/20 text-gray-300 hover:text-rose-300 border border-[#2D3545] hover:border-rose-500/40 active:scale-95 text-xs sm:text-sm font-medium transition flex items-center gap-1.5" title="ลบกิจการที่เลือกอยู่">
-                    <i class="fa-solid fa-trash-can text-xs"></i>
-                    <span class="hidden sm:inline">ลบกิจการ</span>
-                </button>
-
-                <button onclick="openModal('reset-confirm-modal')" class="px-3 py-2 rounded-xl bg-[#222834] hover:bg-[#2A3241] text-gray-300 border border-[#2D3545] active:scale-95 text-xs sm:text-sm font-medium transition flex items-center gap-1.5" title="รีเซ็ตข้อมูลกลับเป็นร้านขายของชำเริ่มต้น">
-                    <i class="fa-solid fa-rotate text-xs text-yellow-400"></i>
-                    <span class="hidden sm:inline">รีเซ็ตค่าเริ่มต้น</span>
-                </button>
-            </div>
-        </section>
-
-        <!-- กล่องอัปโหลด / ลากวางรูปภาพด่วนบนหน้าหลัก -->
-        <section id="quick-dropzone" onclick="triggerQuickImageInput()"
-            ondragover="handleQuickDragOver(event)" ondragleave="handleQuickDragLeave(event)" ondrop="handleQuickDrop(event)"
-            class="mb-5 rounded-2xl border border-dashed border-yellow-400/35 bg-[#1A1F29]/75 hover:bg-[#202633] hover:border-yellow-400/70 transition cursor-pointer px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div class="flex items-center gap-3 text-center sm:text-left">
-                <div class="w-10 h-10 rounded-xl bg-yellow-400/15 border border-yellow-400/30 text-yellow-300 flex items-center justify-center shrink-0">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+        <!-- แถบภาพรวม & นาฬิกาภาษีกิจการอัตโนมัติ (วันจันทร์ 07:00 น. เวลาไทย) + ปุ่มจัดการร้าน -->
+        <section class="bg-[#1A1F29]/95 border border-[#2D3545] rounded-2xl p-3.5 sm:p-4 mb-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5 shadow-xl">
+            <!-- กล่องนับถอยหลังภาษีกิจการอัตโนมัติตามเวลาไทย -->
+            <div id="global-tax-box" class="flex flex-wrap items-center gap-3 bg-[#12151B] border border-amber-500/35 rounded-xl px-3.5 py-2.5">
+                <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-400/35 text-yellow-300 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-landmark text-base"></i>
                 </div>
                 <div>
-                    <div class="text-xs sm:text-sm font-bold text-white">สแกนรูปภาพหน้าจอเกม One State RP อัตโนมัติ</div>
-                    <p class="text-[11px] sm:text-xs text-gray-400">แตะเพื่อเลือกรูปจากอัลบั้ม/กล้อง iOS, ลากวางไฟล์ หรือกด <span class="text-yellow-300 font-mono">Ctrl+V</span> / วางรูปภาพ เพื่อเริ่มนับถอยหลังทันที</p>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-bold text-gray-300">ภาษีกิจการ (ตัดรอบทุกวันจันทร์ 07:00 น. เวลาไทย)</span>
+                        <span id="thai-clock-now" class="text-[11px] font-mono text-gray-400"></span>
+                    </div>
+                    <div class="flex items-center gap-2 mt-0.5">
+                        <span class="text-xs text-amber-300/90">เหลือเวลาอีก:</span>
+                        <span id="global-tax-timer" class="font-mono text-sm sm:text-base font-extrabold text-yellow-300">
+                            กำลังคำนวณ...
+                        </span>
+                    </div>
                 </div>
             </div>
-            <span class="px-3 py-1.5 rounded-xl bg-yellow-400/15 text-yellow-300 border border-yellow-400/30 text-xs font-bold shrink-0">
-                <i class="fa-solid fa-upload mr-1"></i> เลือกรูปภาพ
-            </span>
-            <input type="file" id="quick-image-input" accept="image/*" class="hidden" onchange="handleQuickImageSelect(event)">
+
+            <!-- ปุ่มเพิ่มร้าน / รีเซ็ตทุกร้าน -->
+            <div class="flex flex-wrap items-center justify-end gap-2 shrink-0">
+                <button onclick="openAddBusinessModal()" class="px-4 py-2.5 rounded-xl btn-game-gold active:scale-95 text-xs sm:text-sm font-extrabold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>เพิ่มร้าน / กิจการ</span>
+                </button>
+
+                <button onclick="openModal('reset-confirm-modal')" class="px-3.5 py-2.5 rounded-xl bg-[#222834] hover:bg-[#2A3241] text-gray-300 border border-[#2D3545] active:scale-95 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5" title="รีเซ็ตข้อมูลกลับเป็นรายการร้านเริ่มต้น">
+                    <i class="fa-solid fa-rotate text-xs text-yellow-400"></i>
+                    <span>รีเซ็ตค่าเริ่มต้น</span>
+                </button>
+            </div>
         </section>
 
-        <!-- แผงควบคุมกิจการหลัก (อ้างอิงเลย์เอาต์จากหน้าจอ "ร้านขายของชำ" ในเกม One State RP) -->
-        <section id="business-workspace">
-            <!-- เรนเดอร์แผงกิจการด้วย JavaScript -->
+        <!-- แสดงทุกร้านค้าในหน้าเดียวแบบ Grid (ไม่ต้องคลิกสลับทีละร้าน) -->
+        <section id="businesses-grid" class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+            <!-- เรนเดอร์การ์ดกิจการทั้งหมดด้วย JavaScript -->
         </section>
 
         <!-- กรณีลบกิจการจนหมด -->
@@ -274,20 +251,20 @@
                 <i class="fa-solid fa-store-slash"></i>
             </div>
             <h3 class="text-lg font-bold text-white mb-1">ยังไม่มีกิจการในรายการ</h3>
-            <p class="text-sm text-gray-400 mb-5 max-w-md mx-auto">เพิ่มกิจการใหม่ของคุณ หรือกดรีเซ็ตเพื่อโหลดข้อมูล "ร้านขายของชำ" ตามภาพตัวอย่างของเกม One State RP</p>
+            <p class="text-sm text-gray-400 mb-5 max-w-md mx-auto">เพิ่มกิจการใหม่ของคุณ หรือกดโหลดข้อมูลร้านตัวอย่างในเกม One State RP</p>
             <div class="flex flex-wrap items-center justify-center gap-3">
                 <button onclick="openAddBusinessModal()" class="px-5 py-2.5 rounded-xl btn-game-gold font-bold text-sm transition inline-flex items-center gap-2">
                     <i class="fa-solid fa-plus"></i> เพิ่มกิจการใหม่
                 </button>
                 <button onclick="resetToDefaults()" class="px-5 py-2.5 rounded-xl bg-[#222834] hover:bg-[#2B3342] text-gray-200 border border-[#2D3545] font-semibold text-sm transition inline-flex items-center gap-2">
-                    <i class="fa-solid fa-rotate"></i> โหลด "ร้านขายของชำ"
+                    <i class="fa-solid fa-rotate"></i> โหลดร้านเริ่มต้น
                 </button>
             </div>
         </div>
     </main>
 
     <!-- ========================================== -->
-    <!-- MODAL 1: เพิ่ม / แก้ไขข้อมูลกิจการทั้งหมด -->
+    <!-- MODAL 1: เพิ่ม / แก้ไขข้อมูลกิจการ -->
     <!-- ========================================== -->
     <div id="business-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
         <div class="bg-[#1A1F29] border border-[#2D3545] rounded-3xl w-full max-w-xl p-5 sm:p-6 shadow-2xl my-auto max-h-[92vh] overflow-y-auto">
@@ -304,30 +281,23 @@
             <form id="business-form" onsubmit="saveBusinessForm(event)" class="space-y-4">
                 <input type="hidden" id="form-biz-id">
 
-                <!-- ชื่อกิจการ & สถิติรายได้ -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div class="sm:col-span-3">
+                <!-- ชื่อกิจการ & ประเภทภาพประกอบ -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
                         <label class="block text-xs font-semibold text-gray-300 mb-1">ชื่อกิจการ</label>
                         <input type="text" id="form-name" required maxlength="50" placeholder="เช่น ร้านขายของชำ"
                             class="w-full bg-[#12151B] border border-[#2D3545] rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-yellow-400">
                     </div>
 
                     <div>
-                        <label class="block text-xs text-gray-400 mb-1">รายได้ประจำวันโดยเฉลี่ย ($)</label>
-                        <input type="number" id="form-daily-avg" min="0" step="1" value="56000"
-                            class="w-full bg-[#12151B] border border-[#2D3545] rounded-xl px-3 py-2 font-mono text-sm text-emerald-400 focus:outline-none focus:border-yellow-400">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs text-gray-400 mb-1">รายได้ประจำสัปดาห์โดยเฉลี่ย ($)</label>
-                        <input type="number" id="form-weekly-avg" min="0" step="1" value="390000"
-                            class="w-full bg-[#12151B] border border-[#2D3545] rounded-xl px-3 py-2 font-mono text-sm text-emerald-400 focus:outline-none focus:border-yellow-400">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs text-gray-400 mb-1">มูลค่าต่อ 1 ชิ้นที่ขาย ($)</label>
-                        <input type="number" id="form-price-per-unit" min="0" step="1" value="500"
-                            class="w-full bg-[#12151B] border border-[#2D3545] rounded-xl px-3 py-2 font-mono text-sm text-yellow-300 focus:outline-none focus:border-yellow-400">
+                        <label class="block text-xs font-semibold text-gray-300 mb-1">ประเภทภาพประกอบร้าน</label>
+                        <select id="form-category" class="w-full bg-[#12151B] border border-[#2D3545] rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-yellow-400">
+                            <option value="grocery">🛒 ร้านขายของชำ (24/7 Store)</option>
+                            <option value="gas">⛽ ปั๊มน้ำมัน (Gas Station)</option>
+                            <option value="car">🚗 ร้านขายรถ / อู่แต่งรถ (Car Shop)</option>
+                            <option value="gun">🔫 ร้านขายปืน (Gun Shop)</option>
+                            <option value="clothes">👕 ร้านเสื้อผ้า (Clothing Store)</option>
+                        </select>
                     </div>
                 </div>
 
@@ -353,123 +323,58 @@
                                 class="w-full bg-[#1A1F29] border border-[#2D3545] rounded-xl px-3 py-2 font-mono text-sm text-amber-300 focus:outline-none focus:border-yellow-400">
                         </div>
                     </div>
+                    <div class="text-[11px] text-amber-300/85 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-2">
+                        <i class="fa-solid fa-circle-info mr-1"></i> เวลานับถอยหลังภาษีกิจการคำนวณอัตโนมัติถึง <strong>วันจันทร์ เวลา 07:00 น. (เวลาไทย)</strong>
+                    </div>
                 </div>
 
-                <!-- คูลดาวน์ "จ่ายภาษีใน:" -->
-                <div class="bg-[#12151B]/90 border border-[#2D3545] rounded-2xl p-3.5 space-y-2.5">
+                <!-- เวลาเติมสินค้า (รอบรีเซ็ต 5 ชั่วโมง 0 นาที 0 วินาที) -->
+                <div class="bg-[#12151B]/90 border border-yellow-500/35 rounded-2xl p-3.5 space-y-3">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
-                            <i class="fa-solid fa-clock"></i> คูลดาวน์ "จ่ายภาษีใน:" (เวลาที่เหลือปัจจุบัน)
+                        <span class="text-xs font-bold text-yellow-400 flex items-center gap-1.5">
+                            <i class="fa-solid fa-clock"></i> เวลาเติมสินค้า (เวลาที่เหลือปัจจุบัน)
                         </span>
-                        <label class="inline-flex items-center gap-1.5 text-xs text-gray-300 cursor-pointer">
-                            <input type="checkbox" id="form-tax-running" checked class="rounded accent-yellow-400">
-                            <span>เดินเวลา</span>
-                        </label>
+                        <span class="text-[11px] text-gray-400 font-mono">รอบรีเซ็ต: 5 ชม. 00 น. 00 วิ.</span>
                     </div>
-                    <div class="grid grid-cols-4 gap-2">
+
+                    <div class="grid grid-cols-3 gap-2.5">
                         <div>
-                            <label class="block text-[10px] text-gray-400 text-center mb-1">วัน</label>
-                            <input type="number" id="tax-rem-d" min="0" max="365" value="6"
-                                class="w-full bg-[#1A1F29] border border-[#2D3545] rounded-xl py-2 text-center font-mono text-sm font-bold text-white focus:outline-none focus:border-yellow-400">
-                        </div>
-                        <div>
-                            <label class="block text-[10px] text-gray-400 text-center mb-1">ชม.</label>
-                            <input type="number" id="tax-rem-h" min="0" max="23" value="18"
+                            <label class="block text-[10px] text-gray-400 text-center mb-1">ชั่วโมง</label>
+                            <input type="number" id="prod-rem-h" min="0" max="99" value="5"
                                 class="w-full bg-[#1A1F29] border border-[#2D3545] rounded-xl py-2 text-center font-mono text-sm font-bold text-white focus:outline-none focus:border-yellow-400">
                         </div>
                         <div>
                             <label class="block text-[10px] text-gray-400 text-center mb-1">นาที</label>
-                            <input type="number" id="tax-rem-m" min="0" max="59" value="0"
+                            <input type="number" id="prod-rem-m" min="0" max="59" value="0"
                                 class="w-full bg-[#1A1F29] border border-[#2D3545] rounded-xl py-2 text-center font-mono text-sm font-bold text-white focus:outline-none focus:border-yellow-400">
                         </div>
                         <div>
                             <label class="block text-[10px] text-gray-400 text-center mb-1">วินาที</label>
-                            <input type="number" id="tax-rem-s" min="0" max="59" value="0"
+                            <input type="number" id="prod-rem-s" min="0" max="59" value="0"
                                 class="w-full bg-[#1A1F29] border border-[#2D3545] rounded-xl py-2 text-center font-mono text-sm font-bold text-white focus:outline-none focus:border-yellow-400">
                         </div>
                     </div>
-                    <div class="flex items-center justify-between pt-1 text-[11px] text-gray-400">
-                        <span>รอบภาษีเต็ม (เมื่อกดรีเซ็ต):</span>
-                        <div class="flex items-center gap-1.5">
-                            <input type="number" id="tax-def-d" min="0" max="365" value="7" class="w-12 bg-[#1A1F29] border border-[#2D3545] rounded-lg px-1.5 py-1 text-center font-mono text-xs text-gray-200">
-                            <span>วัน</span>
-                            <input type="number" id="tax-def-h" min="0" max="23" value="0" class="w-12 bg-[#1A1F29] border border-[#2D3545] rounded-lg px-1.5 py-1 text-center font-mono text-xs text-gray-200">
-                            <span>ชม.</span>
-                        </div>
-                    </div>
-                </div>
 
-                <!-- สินค้า [ใช้เพื่อสร้างผลิตภัณฑ์] & คูลดาวน์ "ผลิตภัณฑ์ใหม่ใน:" -->
-                <div class="bg-[#12151B]/90 border border-yellow-500/35 rounded-2xl p-3.5 space-y-3">
-                    <div class="text-xs font-bold text-yellow-400 flex items-center gap-1.5">
-                        <i class="fa-solid fa-boxes-stacked"></i> สินค้า [ใช้เพื่อสร้างผลิตภัณฑ์] และการขาย
-                    </div>
-
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 border-t border-[#2D3545]/70">
                         <div>
                             <label class="block text-[10px] text-gray-400 mb-1">สินค้าปัจจุบัน</label>
                             <input type="number" id="form-supply-cur" min="0" step="1" value="120"
-                                class="w-full bg-[#1A1F29] border border-[#2D3545] rounded-xl px-2.5 py-2 font-mono text-sm text-white focus:outline-none focus:border-yellow-400">
+                                class="w-full bg-[#1A1F29] border border-[#2D3545] rounded-xl px-2.5 py-1.5 font-mono text-xs text-white focus:outline-none focus:border-yellow-400">
                         </div>
                         <div>
                             <label class="block text-[10px] text-gray-400 mb-1">สินค้าสูงสุด</label>
                             <input type="number" id="form-supply-max" min="1" step="1" value="120"
-                                class="w-full bg-[#1A1F29] border border-[#2D3545] rounded-xl px-2.5 py-2 font-mono text-sm text-white focus:outline-none focus:border-yellow-400">
+                                class="w-full bg-[#1A1F29] border border-[#2D3545] rounded-xl px-2.5 py-1.5 font-mono text-xs text-white focus:outline-none focus:border-yellow-400">
                         </div>
                         <div>
                             <label class="block text-[10px] text-gray-400 mb-1">ยอดขาย (ชิ้น)</label>
                             <input type="number" id="form-sales-cur" min="0" step="1" value="0"
-                                class="w-full bg-[#1A1F29] border border-[#2D3545] rounded-xl px-2.5 py-2 font-mono text-sm text-yellow-300 focus:outline-none focus:border-yellow-400">
+                                class="w-full bg-[#1A1F29] border border-[#2D3545] rounded-xl px-2.5 py-1.5 font-mono text-xs text-yellow-300 focus:outline-none focus:border-yellow-400">
                         </div>
                         <div>
                             <label class="block text-[10px] text-gray-400 mb-1">เป้าขายสูงสุด</label>
                             <input type="number" id="form-sales-max" min="1" step="1" value="96"
-                                class="w-full bg-[#1A1F29] border border-[#2D3545] rounded-xl px-2.5 py-2 font-mono text-sm text-yellow-300 focus:outline-none focus:border-yellow-400">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-[10px] text-gray-400 mb-1">มูลค่าผลิตภัณฑ์ปัจจุบัน ($)</label>
-                        <input type="number" id="form-product-val" min="0" step="1" value="0"
-                            class="w-full bg-[#1A1F29] border border-[#2D3545] rounded-xl px-3 py-2 font-mono text-sm text-emerald-400 focus:outline-none focus:border-yellow-400">
-                    </div>
-
-                    <div class="pt-1 border-t border-[#2D3545]/70">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-xs font-semibold text-yellow-300">คูลดาวน์ "ผลิตภัณฑ์ใหม่ใน:" (เวลาที่เหลือ)</span>
-                            <label class="inline-flex items-center gap-1.5 text-xs text-gray-300 cursor-pointer">
-                                <input type="checkbox" id="form-prod-running" checked class="rounded accent-yellow-400">
-                                <span>เดินเวลา</span>
-                            </label>
-                        </div>
-                        <div class="grid grid-cols-3 gap-2.5">
-                            <div>
-                                <label class="block text-[10px] text-gray-400 text-center mb-1">ชม.</label>
-                                <input type="number" id="prod-rem-h" min="0" max="99" value="3"
-                                    class="w-full bg-[#1A1F29] border border-[#2D3545] rounded-xl py-2 text-center font-mono text-sm font-bold text-white focus:outline-none focus:border-yellow-400">
-                            </div>
-                            <div>
-                                <label class="block text-[10px] text-gray-400 text-center mb-1">นาที</label>
-                                <input type="number" id="prod-rem-m" min="0" max="59" value="35"
-                                    class="w-full bg-[#1A1F29] border border-[#2D3545] rounded-xl py-2 text-center font-mono text-sm font-bold text-white focus:outline-none focus:border-yellow-400">
-                            </div>
-                            <div>
-                                <label class="block text-[10px] text-gray-400 text-center mb-1">วินาที</label>
-                                <input type="number" id="prod-rem-s" min="0" max="59" value="0"
-                                    class="w-full bg-[#1A1F29] border border-[#2D3545] rounded-xl py-2 text-center font-mono text-sm font-bold text-white focus:outline-none focus:border-yellow-400">
-                            </div>
-                        </div>
-
-                        <div class="flex items-center justify-between mt-2.5 text-[11px] text-gray-400">
-                            <span>รอบผลิตเต็ม (เมื่อกดรีเซ็ต):</span>
-                            <div class="flex items-center gap-1">
-                                <input type="number" id="prod-def-h" min="0" max="99" value="3" class="w-12 bg-[#1A1F29] border border-[#2D3545] rounded-lg px-1 py-1 text-center font-mono text-xs text-gray-200">
-                                <span>ชม.</span>
-                                <input type="number" id="prod-def-m" min="0" max="59" value="35" class="w-12 bg-[#1A1F29] border border-[#2D3545] rounded-lg px-1 py-1 text-center font-mono text-xs text-gray-200">
-                                <span>นาที</span>
-                                <input type="number" id="prod-def-s" min="0" max="59" value="0" class="w-12 bg-[#1A1F29] border border-[#2D3545] rounded-lg px-1 py-1 text-center font-mono text-xs text-gray-200">
-                                <span>วิ.</span>
-                            </div>
+                                class="w-full bg-[#1A1F29] border border-[#2D3545] rounded-xl px-2.5 py-1.5 font-mono text-xs text-yellow-300 focus:outline-none focus:border-yellow-400">
                         </div>
                     </div>
                 </div>
@@ -487,7 +392,7 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- MODAL 2: ปรับยอดเงิน (+ ฝากเงิน / ถอนเงิน) -->
+    <!-- MODAL 2: ปรับยอดเงิน (+ ฝากเงิน) -->
     <!-- ========================================== -->
     <div id="money-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
         <div class="bg-[#1A1F29] border border-[#2D3545] rounded-3xl w-full max-w-sm p-5 shadow-2xl">
@@ -528,11 +433,11 @@
                 </div>
                 <div class="bg-[#12151B] border border-[#2D3545] rounded-2xl p-3.5">
                     <div class="font-bold text-emerald-400 mb-1"><i class="fa-solid fa-volume-high mr-1"></i> การแจ้งเตือนและเสียงบน iOS</div>
-                    <p class="text-xs text-gray-400 leading-relaxed">แตะปุ่ม <strong class="text-yellow-300">"ทดสอบเสียง"</strong> ด้านบน 1 ครั้งเมื่อเปิดหน้าเว็บ เพื่อให้ iOS Safari อนุญาตให้เล่นเสียงแจ้งเตือนเมื่อคูลดาวน์ถึง 00:00:00</p>
+                    <p class="text-xs text-gray-400 leading-relaxed">แตะปุ่ม <strong class="text-yellow-300">"ทดสอบเสียง"</strong> ด้านบน 1 ครั้งเมื่อเปิดหน้าเว็บ เพื่อให้ iOS Safari อนุญาตให้เล่นเสียงแจ้งเตือนเมื่อเวลาเติมสินค้าครบ 00:00:00</p>
                 </div>
                 <div class="bg-[#12151B] border border-[#2D3545] rounded-2xl p-3.5">
                     <div class="font-bold text-cyan-400 mb-1"><i class="fa-solid fa-clock-rotate-left mr-1"></i> เวลาไม่เพี้ยนเมื่อสลับแอป</div>
-                    <p class="text-xs text-gray-400 leading-relaxed">ระบบบันทึก timestamp ลงเครื่องอัตโนมัติ แม้สลับไปเล่น One State RP แล้วกลับมาเปิดหน้าเว็บ เวลาจะคำนวณตรงกับเวลาจริงทันที</p>
+                    <p class="text-xs text-gray-400 leading-relaxed">ระบบบันทึกเวลาจริงลงเครื่องอัตโนมัติ แม้สลับไปเล่น One State RP แล้วกลับมาเปิดหน้าเว็บ เวลาจะเดินตรงเสมอ</p>
                 </div>
             </div>
             <button onclick="closeModal('ios-guide-modal')" class="w-full mt-4 py-2.5 rounded-xl bg-[#222834] hover:bg-[#2C3444] text-white font-semibold text-sm transition">ปิดหน้าต่าง</button>
@@ -562,7 +467,7 @@
                 <i class="fa-solid fa-rotate"></i>
             </div>
             <h3 class="text-base font-bold text-white mb-1">รีเซ็ตข้อมูลเริ่มต้น?</h3>
-            <p class="text-xs text-gray-400 mb-5">ข้อมูลกิจการทั้งหมดจะถูกแทนที่ด้วย "ร้านขายของชำ" ตามภาพตัวอย่างของ One State RP</p>
+            <p class="text-xs text-gray-400 mb-5">ข้อมูลกิจการทั้งหมดจะถูกแทนที่ด้วยรายการร้านตัวอย่างเริ่มต้นของ One State RP</p>
             <div class="flex gap-2.5">
                 <button onclick="closeModal('reset-confirm-modal')" class="flex-1 py-2.5 rounded-xl bg-[#222834] text-gray-300 text-sm font-medium">ยกเลิก</button>
                 <button onclick="resetToDefaults()" class="flex-1 py-2.5 rounded-xl btn-game-gold text-sm font-bold">ยืนยันรีเซ็ต</button>
@@ -570,252 +475,204 @@
         </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- MODAL 5: อัปโหลดรูปภาพกิจการ (Auto-Scan) -->
-    <!-- ========================================== -->
-    <div id="scan-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-sm overflow-y-auto">
-        <div class="bg-[#1A1F29] border border-[#2D3545] rounded-3xl w-full max-w-2xl p-5 sm:p-6 shadow-2xl my-auto max-h-[94vh] overflow-y-auto">
-            <div class="flex items-center justify-between mb-4 pb-3 border-b border-[#2D3545]">
-                <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-                    <i class="fa-solid fa-camera-retro text-emerald-400"></i>
-                    <span>สแกนรูปภาพกิจการ One State RP (Auto-Scan)</span>
-                </h2>
-                <button onclick="closeModal('scan-modal')" class="w-8 h-8 rounded-full bg-[#222834] hover:bg-[#2E3646] text-gray-400 hover:text-white flex items-center justify-center transition">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <!-- พื้นที่อัปโหลด / ลากวาง / วางจากคลิปบอร์ด -->
-            <div id="modal-dropzone" onclick="document.getElementById('modal-image-input').click()"
-                ondragover="handleModalDragOver(event)" ondragleave="handleModalDragLeave(event)" ondrop="handleModalDrop(event)"
-                class="relative rounded-2xl border-2 border-dashed border-emerald-500/40 bg-[#12151B] hover:border-emerald-400 transition cursor-pointer p-5 text-center overflow-hidden">
-
-                <!-- สถานะยังไม่ได้เลือกรูป -->
-                <div id="scan-placeholder" class="py-4">
-                    <div class="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center mx-auto mb-3 text-2xl">
-                        <i class="fa-solid fa-image"></i>
-                    </div>
-                    <p class="text-sm font-bold text-white mb-1">แตะเพื่อเลือกรูปภาพหน้าจอเกม หรือลากไฟล์มาวางที่นี่</p>
-                    <p class="text-xs text-gray-400">รองรับอัลบั้มรูป iOS, กล้องถ่ายรูป, Screenshot หรือวางรูป (Paste)</p>
-                </div>
-
-                <!-- แสดงตัวอย่างรูปภาพและเส้นสแกน -->
-                <div id="scan-preview-wrapper" class="hidden relative rounded-xl overflow-hidden max-h-60 flex items-center justify-center bg-black/50">
-                    <img id="scan-preview-img" alt="ตัวอย่างรูปภาพกิจการ" class="max-h-60 w-auto object-contain rounded-xl">
-                    <div id="scan-laser" class="hidden scan-laser-line"></div>
-                    <div id="scan-loading-overlay" class="hidden absolute inset-0 bg-black/65 backdrop-blur-[2px] flex flex-col items-center justify-center gap-2 p-4">
-                        <div class="w-9 h-9 border-4 border-yellow-400 border-t-transparent rounded-full animate-spin"></div>
-                        <span class="text-xs sm:text-sm font-bold text-yellow-300">AI กำลังอ่านชื่อกิจการและเวลาคูลดาวน์จากรูปภาพ...</span>
-                    </div>
-                </div>
-
-                <input type="file" id="modal-image-input" accept="image/*" class="hidden" onchange="handleModalImageSelect(event)">
-            </div>
-
-            <!-- ปุ่มตัวเลือกเสริมด้านล่างกล่องรูป -->
-            <div class="flex flex-wrap items-center justify-between gap-2 mt-3">
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="document.getElementById('modal-image-input').click()" class="px-3 py-1.5 rounded-xl bg-[#222834] hover:bg-[#2B3342] text-gray-200 border border-[#2D3545] text-xs font-semibold transition">
-                        <i class="fa-solid fa-folder-open mr-1 text-yellow-400"></i> เลือกรูปใหม่
-                    </button>
-                    <button type="button" id="rescan-btn" onclick="runImageExtraction()" class="hidden px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-semibold transition">
-                        <i class="fa-solid fa-rotate mr-1"></i> สแกนซ้ำ
-                    </button>
-                </div>
-                <span id="scan-status-badge" class="text-[11px] text-gray-400">พร้อมสแกนรูปภาพหน้าจอเกม</span>
-            </div>
-
-            <!-- ผลลัพธ์ที่สแกนได้ (ตรวจสอบและแก้ไขก่อนเริ่มนับถอยหลังได้) -->
-            <div id="scan-result-panel" class="hidden mt-4 pt-4 border-t border-[#2D3545] space-y-3.5">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <span class="text-xs sm:text-sm font-bold text-emerald-400 flex items-center gap-1.5">
-                        <i class="fa-solid fa-circle-check"></i> ข้อมูลที่ตรวจพบจากรูปภาพ (แก้ไขเพิ่มเติมได้)
-                    </span>
-                    <label class="inline-flex items-center gap-1.5 text-xs text-yellow-300 cursor-pointer bg-[#12151B] px-2.5 py-1 rounded-lg border border-[#2D3545]">
-                        <input type="checkbox" id="scan-auto-start" class="rounded accent-emerald-400">
-                        <span>เริ่มนับทันทีเมื่ออัปโหลดครั้งถัดไป</span>
-                    </label>
-                </div>
-
-                <!-- ชื่อกิจการ & ยอดเงิน -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div class="sm:col-span-2">
-                        <label class="block text-xs text-gray-300 mb-1">ชื่อกิจการ</label>
-                        <input type="text" id="scan-name" placeholder="เช่น ร้านขายของชำ"
-                            class="w-full bg-[#12151B] border border-[#2D3545] rounded-xl px-3.5 py-2 text-sm font-bold text-white focus:outline-none focus:border-yellow-400">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] text-gray-400 mb-1">ยอดกิจการ ($)</label>
-                        <input type="number" id="scan-balance" min="0" value="0"
-                            class="w-full bg-[#12151B] border border-[#2D3545] rounded-xl px-3 py-1.5 font-mono text-sm text-white focus:outline-none focus:border-yellow-400">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] text-gray-400 mb-1">กำไรสุทธิ ($)</label>
-                        <input type="number" id="scan-profit" min="0" value="0"
-                            class="w-full bg-[#12151B] border border-[#2D3545] rounded-xl px-3 py-1.5 font-mono text-sm text-emerald-400 focus:outline-none focus:border-yellow-400">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] text-gray-400 mb-1">ภาษีกิจการ ($)</label>
-                        <input type="number" id="scan-tax-amount" min="0" value="0"
-                            class="w-full bg-[#12151B] border border-[#2D3545] rounded-xl px-3 py-1.5 font-mono text-sm text-amber-300 focus:outline-none focus:border-yellow-400">
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div>
-                            <label class="block text-[10px] text-gray-400 mb-1">รายได้/วัน ($)</label>
-                            <input type="number" id="scan-daily-avg" min="0" value="56000"
-                                class="w-full bg-[#12151B] border border-[#2D3545] rounded-xl px-2.5 py-1.5 font-mono text-xs text-emerald-400 focus:outline-none focus:border-yellow-400">
-                        </div>
-                        <div>
-                            <label class="block text-[10px] text-gray-400 mb-1">รายได้/สัปดาห์ ($)</label>
-                            <input type="number" id="scan-weekly-avg" min="0" value="390000"
-                                class="w-full bg-[#12151B] border border-[#2D3545] rounded-xl px-2.5 py-1.5 font-mono text-xs text-emerald-400 focus:outline-none focus:border-yellow-400">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- เวลาคูลดาวน์ที่อ่านได้ -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <!-- ผลิตภัณฑ์ใหม่ใน -->
-                    <div class="bg-[#12151B] border border-yellow-500/35 rounded-2xl p-3">
-                        <div class="text-xs font-bold text-yellow-300 mb-2">
-                            <i class="fa-solid fa-clock mr-1"></i> ผลิตภัณฑ์ใหม่ใน:
-                        </div>
-                        <div class="grid grid-cols-3 gap-1.5">
-                            <div>
-                                <label class="block text-[10px] text-gray-400 text-center">ชม.</label>
-                                <input type="number" id="scan-prod-h" min="0" max="99" value="0"
-                                    class="w-full bg-[#1A1F29] border border-[#2D3545] rounded-lg py-1.5 text-center font-mono text-sm font-bold text-white">
-                            </div>
-                            <div>
-                                <label class="block text-[10px] text-gray-400 text-center">นาที</label>
-                                <input type="number" id="scan-prod-m" min="0" max="59" value="0"
-                                    class="w-full bg-[#1A1F29] border border-[#2D3545] rounded-lg py-1.5 text-center font-mono text-sm font-bold text-white">
-                            </div>
-                            <div>
-                                <label class="block text-[10px] text-gray-400 text-center">วิ.</label>
-                                <input type="number" id="scan-prod-s" min="0" max="59" value="0"
-                                    class="w-full bg-[#1A1F29] border border-[#2D3545] rounded-lg py-1.5 text-center font-mono text-sm font-bold text-white">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- จ่ายภาษีใน -->
-                    <div class="bg-[#12151B] border border-[#2D3545] rounded-2xl p-3">
-                        <div class="text-xs font-bold text-amber-300 mb-2">
-                            <i class="fa-solid fa-file-invoice-dollar mr-1"></i> จ่ายภาษีใน:
-                        </div>
-                        <div class="grid grid-cols-4 gap-1">
-                            <div>
-                                <label class="block text-[10px] text-gray-400 text-center">วัน</label>
-                                <input type="number" id="scan-tax-d" min="0" max="365" value="0"
-                                    class="w-full bg-[#1A1F29] border border-[#2D3545] rounded-lg py-1.5 text-center font-mono text-xs font-bold text-white">
-                            </div>
-                            <div>
-                                <label class="block text-[10px] text-gray-400 text-center">ชม.</label>
-                                <input type="number" id="scan-tax-h" min="0" max="23" value="0"
-                                    class="w-full bg-[#1A1F29] border border-[#2D3545] rounded-lg py-1.5 text-center font-mono text-xs font-bold text-white">
-                            </div>
-                            <div>
-                                <label class="block text-[10px] text-gray-400 text-center">นาที</label>
-                                <input type="number" id="scan-tax-m" min="0" max="59" value="0"
-                                    class="w-full bg-[#1A1F29] border border-[#2D3545] rounded-lg py-1.5 text-center font-mono text-xs font-bold text-white">
-                            </div>
-                            <div>
-                                <label class="block text-[10px] text-gray-400 text-center">วิ.</label>
-                                <input type="number" id="scan-tax-s" min="0" max="59" value="0"
-                                    class="w-full bg-[#1A1F29] border border-[#2D3545] rounded-lg py-1.5 text-center font-mono text-xs font-bold text-white">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- สินค้าและการขาย -->
-                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 bg-[#12151B] border border-[#2D3545] rounded-2xl p-3">
-                    <div>
-                        <label class="block text-[10px] text-gray-400 mb-1">สินค้าปัจจุบัน</label>
-                        <input type="number" id="scan-supply-cur" min="0" value="120" class="w-full bg-[#1A1F29] border border-[#2D3545] rounded-lg px-2 py-1.5 font-mono text-xs text-white">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] text-gray-400 mb-1">สินค้าสูงสุด</label>
-                        <input type="number" id="scan-supply-max" min="1" value="120" class="w-full bg-[#1A1F29] border border-[#2D3545] rounded-lg px-2 py-1.5 font-mono text-xs text-white">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] text-gray-400 mb-1">ยอดขาย (ชิ้น)</label>
-                        <input type="number" id="scan-sales-cur" min="0" value="0" class="w-full bg-[#1A1F29] border border-[#2D3545] rounded-lg px-2 py-1.5 font-mono text-xs text-yellow-300">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] text-gray-400 mb-1">เป้าขายสูงสุด</label>
-                        <input type="number" id="scan-sales-max" min="1" value="96" class="w-full bg-[#1A1F29] border border-[#2D3545] rounded-lg px-2 py-1.5 font-mono text-xs text-yellow-300">
-                    </div>
-                    <div class="col-span-2 sm:col-span-1">
-                        <label class="block text-[10px] text-gray-400 mb-1">มูลค่าผลิตภัณฑ์ ($)</label>
-                        <input type="number" id="scan-product-val" min="0" value="0" class="w-full bg-[#1A1F29] border border-[#2D3545] rounded-lg px-2 py-1.5 font-mono text-xs text-emerald-400">
-                    </div>
-                </div>
-
-                <!-- ปุ่มยืนยันการสร้างการ์ดใหม่ หรืออัปเดตกิจการเดิม -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                    <button type="button" onclick="applyScannedData('create')" class="py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-gray-950 font-extrabold text-xs sm:text-sm transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20">
-                        <i class="fa-solid fa-plus-circle"></i>
-                        <span>สร้างเป็นกิจการใหม่ &amp; เริ่มนับทันที</span>
-                    </button>
-                    <button type="button" id="scan-update-existing-btn" onclick="applyScannedData('update')" class="py-3 px-4 rounded-xl btn-game-gold active:scale-95 font-extrabold text-xs sm:text-sm transition flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-arrows-rotate"></i>
-                        <span>อัปเดตกิจการที่เลือกอยู่ &amp; เริ่มนับ</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <script>
-        const STORAGE_KEY = 'onestate_rp_biz_tracker_v2';
+        const STORAGE_KEY = 'onestate_rp_biz_tracker_v3';
+        const FIVE_HOURS_SEC = 5 * 3600; // 5 ชั่วโมง 0 นาที 0 วินาที
         let businesses = [];
-        let activeBizId = null;
         let settings = {
-            isMuted: false,
-            autoStartAfterScan: false
+            isMuted: false
         };
         let audioCtx = null;
-        let currentScanBase64 = null;
-        let currentScanMimeType = 'image/jpeg';
+        let lastTaxNotifiedCycle = null;
 
         // ==========================================
-        // 1. ข้อมูลเริ่มต้นอ้างอิงภาพ "ร้านขายของชำ" ในเกม One State RP
+        // 1. ภาพประกอบ SVG ประจำแต่ละประเภทร้าน (คมชัด ไม่พึ่งพา URL ภายนอก)
         // ==========================================
-        function createDefaultBusiness() {
-            const now = Date.now();
-            const prodSec = (3 * 3600) + (35 * 60); // 3 ชม. 35 นาที
-            const taxSec = (6 * 86400) + (18 * 3600); // 6 วัน 18 ชม.
+        function detectCategoryFromName(name) {
+            const n = (name || '').toLowerCase();
+            if (n.includes('น้ำมัน') || n.includes('gas') || n.includes('ปั๊ม')) return 'gas';
+            if (n.includes('รถ') || n.includes('car') || n.includes('อู่')) return 'car';
+            if (n.includes('ปืน') || n.includes('gun') || n.includes('อาวุธ')) return 'gun';
+            if (n.includes('เสื้อ') || n.includes('cloth')) return 'clothes';
+            return 'grocery';
+        }
+
+        function getStoreIllustrationSVG(category, isAlert = false) {
+            const accent = isAlert ? '#F43F5E' : '#FACC15';
+            const secondary = isAlert ? '#FDA4AF' : '#10B981';
+
+            const illustrations = {
+                grocery: `
+                    <svg viewBox="0 0 120 76" class="w-full h-full" fill="none">
+                        <defs>
+                            <linearGradient id="g-bg-${isAlert ? 'r' : 'y'}" x1="0" y1="0" x2="120" y2="76" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="${isAlert ? '#4C0519' : '#292212'}"/>
+                                <stop offset="100%" stop-color="#151922"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="120" height="76" rx="12" fill="url(#g-bg-${isAlert ? 'r' : 'y'})"/>
+                        <!-- ตัวอาคารร้านขายของชำ -->
+                        <rect x="26" y="30" width="68" height="36" rx="4" fill="#1E2430" stroke="${accent}" stroke-width="1.8"/>
+                        <!-- กันสาดหน้าร้าน -->
+                        <path d="M22 30L30 18H90L98 30H22Z" fill="${accent}" fill-opacity="0.9"/>
+                        <path d="M37 18L34 30M52 18L50 30M68 18L70 30M83 18L86 30" stroke="#12151B" stroke-width="2"/>
+                        <!-- ประตูและหน้าต่างกระจก -->
+                        <rect x="34" y="40" width="18" height="26" rx="2" fill="#0F172A" stroke="${secondary}" stroke-width="1.4"/>
+                        <rect x="58" y="40" width="28" height="16" rx="2" fill="#0F172A" stroke="${accent}" stroke-width="1.4"/>
+                        <!-- ป้าย 24/7 -->
+                        <rect x="46" y="9" width="28" height="11" rx="3" fill="#12151B" stroke="${accent}" stroke-width="1.2"/>
+                        <text x="60" y="17" text-anchor="middle" fill="${accent}" font-size="7" font-family="monospace" font-weight="bold">24/7</text>
+                    </svg>
+                `,
+                gas: `
+                    <svg viewBox="0 0 120 76" class="w-full h-full" fill="none">
+                        <rect width="120" height="76" rx="12" fill="${isAlert ? '#4C0519' : '#19222C'}"/>
+                        <!-- หลังคาปั๊มน้ำมัน -->
+                        <rect x="18" y="16" width="84" height="10" rx="3" fill="${accent}"/>
+                        <rect x="34" y="26" width="5" height="38" fill="#334155"/>
+                        <rect x="81" y="26" width="5" height="38" fill="#334155"/>
+                        <!-- ตู้จ่ายน้ำมัน -->
+                        <rect x="48" y="34" width="24" height="30" rx="3" fill="#1E293B" stroke="${accent}" stroke-width="1.8"/>
+                        <rect x="52" y="39" width="16" height="9" rx="1.5" fill="${secondary}" fill-opacity="0.3" stroke="${secondary}" stroke-width="1"/>
+                        <path d="M72 44C77 44 77 56 72 56" stroke="${accent}" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="16" y1="64" x2="104" y2="64" stroke="#475569" stroke-width="2"/>
+                    </svg>
+                `,
+                car: `
+                    <svg viewBox="0 0 120 76" class="w-full h-full" fill="none">
+                        <rect width="120" height="76" rx="12" fill="${isAlert ? '#4C0519' : '#18202C'}"/>
+                        <!-- โครงโชว์รูมรถ -->
+                        <path d="M20 26L60 12L100 26" stroke="${accent}" stroke-width="2.2" stroke-linecap="round"/>
+                        <!-- ตัวรถสปอร์ต -->
+                        <path d="M28 50L36 37H76L88 46L94 50V57H26V50H28Z" fill="#1E293B" stroke="${accent}" stroke-width="1.8"/>
+                        <path d="M40 39H72L80 46H35L40 39Z" fill="${secondary}" fill-opacity="0.35"/>
+                        <circle cx="41" cy="57" r="6.5" fill="#0F172A" stroke="${accent}" stroke-width="2"/>
+                        <circle cx="79" cy="57" r="6.5" fill="#0F172A" stroke="${accent}" stroke-width="2"/>
+                    </svg>
+                `,
+                gun: `
+                    <svg viewBox="0 0 120 76" class="w-full h-full" fill="none">
+                        <rect width="120" height="76" rx="12" fill="${isAlert ? '#4C0519' : '#231D24'}"/>
+                        <!-- เป้ายิงปืน -->
+                        <circle cx="60" cy="38" r="24" stroke="${accent}" stroke-width="1.8" stroke-dasharray="4 3"/>
+                        <circle cx="60" cy="38" r="15" stroke="${secondary}" stroke-width="1.8"/>
+                        <circle cx="60" cy="38" r="5" fill="${accent}"/>
+                        <line x1="60" y1="9" x2="60" y2="67" stroke="${accent}" stroke-width="1.3"/>
+                        <line x1="31" y1="38" x2="89" y2="38" stroke="${accent}" stroke-width="1.3"/>
+                    </svg>
+                `,
+                clothes: `
+                    <svg viewBox="0 0 120 76" class="w-full h-full" fill="none">
+                        <rect width="120" height="76" rx="12" fill="${isAlert ? '#4C0519' : '#1E1D2B'}"/>
+                        <!-- ไม้แขวนและเสื้อ -->
+                        <path d="M56 17C56 14 64 14 64 17C64 20 60 21 60 24" stroke="${accent}" stroke-width="1.8" stroke-linecap="round"/>
+                        <path d="M36 33L48 24H72L84 33L76 41L70 36V61H50V36L44 41L36 33Z" fill="#1E293B" stroke="${accent}" stroke-width="1.8" stroke-linejoin="round"/>
+                        <path d="M53 24C55 28 65 28 67 24" stroke="${secondary}" stroke-width="1.6"/>
+                    </svg>
+                `
+            };
+
+            return illustrations[category] || illustrations.grocery;
+        }
+
+        // ==========================================
+        // 2. คำนวณเวลาปัจจุบันตามเวลาไทย (Asia/Bangkok) -> วันจันทร์ 07:00 น.
+        // ==========================================
+        function getThaiTaxCountdownInfo() {
+            const nowMs = Date.now();
+            // แปลงเวลา UTC ปัจจุบันเป็นเวลาไทย (UTC+7)
+            const thaiOffsetMs = 7 * 3600 * 1000;
+            const thaiNow = new Date(nowMs + thaiOffsetMs);
+
+            const dayOfWeek = thaiNow.getUTCDay(); // 0 = อาทิตย์, 1 = จันทร์, ..., 6 = เสาร์
+            const hour = thaiNow.getUTCHours();
+            const minute = thaiNow.getUTCMinutes();
+            const second = thaiNow.getUTCSeconds();
+
+            // คำนวณจำนวนวันถัดไปที่จะถึงวันจันทร์ เวลา 07:00:00 น. ตามเวลาไทย
+            let daysUntilMonday = (1 - dayOfWeek + 7) % 7;
+            if (daysUntilMonday === 0 && (hour > 7 || (hour === 7 && (minute > 0 || second > 0)))) {
+                daysUntilMonday = 7;
+            }
+
+            const targetThaiMs = Date.UTC(
+                thaiNow.getUTCFullYear(),
+                thaiNow.getUTCMonth(),
+                thaiNow.getUTCDate() + daysUntilMonday,
+                7, 0, 0, 0
+            );
+
+            const diffSec = Math.max(0, Math.floor((targetThaiMs - thaiNow.getTime()) / 1000));
+            const totalHours = Math.floor(diffSec / 3600);
+            const mins = Math.floor((diffSec % 3600) / 60);
+            const secs = diffSec % 60;
+
+            const pad = (n) => String(n).padStart(2, '0');
+            const thaiClockStr = `${pad(hour)}:${pad(minute)}:${pad(second)} น.`;
+
             return {
-                id: 'biz-default-grocery',
-                name: 'ร้านขายของชำ',
-                balance: 18000,
-                profit: 37800,
-                taxAmount: 42000,
-                dailyAvg: 56000,
-                weeklyAvg: 390000,
-                supplyCurrent: 120,
-                supplyMax: 120,
-                salesCurrent: 0,
-                salesMax: 96,
-                productValue: 0,
-                pricePerUnit: 500,
-                prodRemaining: prodSec,
-                prodDefault: prodSec,
-                prodRunning: true,
-                prodTargetTime: now + (prodSec * 1000),
-                prodNotified: false,
-                taxRemaining: taxSec,
-                taxDefault: 7 * 86400,
-                taxRunning: true,
-                taxTargetTime: now + (taxSec * 1000),
-                taxNotified: false
+                diffSec,
+                totalHours,
+                mins,
+                secs,
+                targetCycleId: targetThaiMs,
+                thaiClockStr,
+                formattedText: diffSec === 0
+                    ? '00 ชม. 00 นาที 00 วินาที (ถึงรอบจ่ายภาษีแล้ว!)'
+                    : `${totalHours} ชั่วโมง ${pad(mins)} นาที ${pad(secs)} วินาที`
             };
         }
 
         // ==========================================
-        // 2. โหลดและบันทึกข้อมูลลง localStorage
+        // 3. ข้อมูลเริ่มต้นของกิจการในเกม One State RP
+        // ==========================================
+        function createDefaultBusinesses() {
+            const now = Date.now();
+            const initialGroceryRem = (3 * 3600) + (35 * 60); // 3 ชม. 35 นาที
+            return [
+                {
+                    id: 'biz-default-grocery',
+                    name: 'ร้านขายของชำ',
+                    category: 'grocery',
+                    balance: 18000,
+                    profit: 37800,
+                    taxAmount: 42000,
+                    supplyCurrent: 120,
+                    supplyMax: 120,
+                    salesCurrent: 0,
+                    salesMax: 96,
+                    productValue: 0,
+                    pricePerUnit: 500,
+                    prodRemaining: initialGroceryRem,
+                    prodDefault: FIVE_HOURS_SEC,
+                    prodRunning: true,
+                    prodTargetTime: now + (initialGroceryRem * 1000),
+                    prodNotified: false
+                },
+                {
+                    id: 'biz-default-gas',
+                    name: 'ปั๊มน้ำมัน (Gas Station)',
+                    category: 'gas',
+                    balance: 45000,
+                    profit: 62000,
+                    taxAmount: 55000,
+                    supplyCurrent: 120,
+                    supplyMax: 120,
+                    salesCurrent: 24,
+                    salesMax: 96,
+                    productValue: 12000,
+                    pricePerUnit: 500,
+                    prodRemaining: FIVE_HOURS_SEC,
+                    prodDefault: FIVE_HOURS_SEC,
+                    prodRunning: true,
+                    prodTargetTime: now + (FIVE_HOURS_SEC * 1000),
+                    prodNotified: false
+                }
+            ];
+        }
+
+        // ==========================================
+        // 4. โหลดและบันทึกข้อมูลลง localStorage
         // ==========================================
         function loadData() {
             try {
@@ -823,18 +680,16 @@
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     businesses = Array.isArray(parsed.businesses) ? parsed.businesses : [];
-                    activeBizId = parsed.activeBizId || (businesses[0]?.id ?? null);
-                    settings = Object.assign({ isMuted: false, autoStartAfterScan: false }, parsed.settings || {});
+                    settings = Object.assign({ isMuted: false }, parsed.settings || {});
                 } else {
-                    const defBiz = createDefaultBusiness();
-                    businesses = [defBiz];
-                    activeBizId = defBiz.id;
+                    businesses = createDefaultBusinesses();
                     saveData();
                 }
 
-                // คำนวณเวลาจริงจาก targetTime กรณีปัดแอปหรือสลับหน้าจอ
                 const now = Date.now();
                 businesses.forEach(biz => {
+                    if (!biz.category) biz.category = detectCategoryFromName(biz.name);
+                    biz.prodDefault = FIVE_HOURS_SEC;
                     if (biz.prodRunning && biz.prodTargetTime) {
                         biz.prodRemaining = Math.max(0, Math.ceil((biz.prodTargetTime - now) / 1000));
                         if (biz.prodRemaining === 0) {
@@ -842,23 +697,10 @@
                             biz.prodTargetTime = null;
                         }
                     }
-                    if (biz.taxRunning && biz.taxTargetTime) {
-                        biz.taxRemaining = Math.max(0, Math.ceil((biz.taxTargetTime - now) / 1000));
-                        if (biz.taxRemaining === 0) {
-                            biz.taxRunning = false;
-                            biz.taxTargetTime = null;
-                        }
-                    }
                 });
-
-                if (businesses.length > 0 && !businesses.some(b => b.id === activeBizId)) {
-                    activeBizId = businesses[0].id;
-                }
             } catch (e) {
                 console.error('Error loading data:', e);
-                const defBiz = createDefaultBusiness();
-                businesses = [defBiz];
-                activeBizId = defBiz.id;
+                businesses = createDefaultBusinesses();
             }
             updateMuteUI();
         }
@@ -867,16 +709,11 @@
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify({
                     businesses,
-                    activeBizId,
                     settings
                 }));
             } catch (e) {
                 console.error('Error saving data:', e);
             }
-        }
-
-        function getActiveBusiness() {
-            return businesses.find(b => b.id === activeBizId) || null;
         }
 
         function escapeHtml(str) {
@@ -894,33 +731,16 @@
 
         function formatProdTime(sec) {
             sec = Math.max(0, Math.floor(sec));
-            if (sec === 0) return '00:00:00 (พร้อมแล้ว!)';
+            if (sec === 0) return '00:00:00 (พร้อมเติมสินค้าแล้ว!)';
             const h = Math.floor(sec / 3600);
             const m = Math.floor((sec % 3600) / 60);
             const s = sec % 60;
             const pad = (n) => String(n).padStart(2, '0');
-            if (h > 0) {
-                return `${h} ชม. ${m} นาที ${pad(s)} วิ.`;
-            }
-            return `${m} นาที ${pad(s)} วิ.`;
-        }
-
-        function formatTaxTime(sec) {
-            sec = Math.max(0, Math.floor(sec));
-            if (sec === 0) return '00:00:00 (ถึงกำหนดจ่ายภาษี!)';
-            const d = Math.floor(sec / 86400);
-            const h = Math.floor((sec % 86400) / 3600);
-            const m = Math.floor((sec % 3600) / 60);
-            const s = sec % 60;
-            const pad = (n) => String(n).padStart(2, '0');
-            if (d > 0) {
-                return `${d} วัน ${h} ชม. ${pad(m)} น. ${pad(s)} วิ.`;
-            }
             return `${h} ชม. ${pad(m)} นาที ${pad(s)} วิ.`;
         }
 
         // ==========================================
-        // 3. ระบบเสียงและแจ้งเตือน (รองรับ iOS Safari)
+        // 5. ระบบเสียงและแจ้งเตือน (รองรับ iOS Safari)
         // ==========================================
         function initAudioContext() {
             try {
@@ -932,7 +752,7 @@
                     audioCtx.resume();
                 }
             } catch (e) {
-                // ข้ามหากเบราว์เซอร์จำกัดการเล่นเสียง
+                // ข้ามหากเบราว์เซอร์จำกัด
             }
         }
 
@@ -1054,15 +874,24 @@
         }
 
         // ==========================================
-        // 4. ตัวจับเวลาหลักทุก 1 วินาที (Tick)
+        // 6. ตัวจับเวลาหลักทุก 1 วินาที (Tick)
         // ==========================================
         function tick() {
             const now = Date.now();
             let stateChanged = false;
             let alertTriggered = false;
 
+            // อัปเดตตัวนับถอยหลังภาษีกิจการอัตโนมัติ (วันจันทร์ 07:00 น. เวลาไทย)
+            const taxInfo = getThaiTaxCountdownInfo();
+            if (taxInfo.diffSec === 0 && lastTaxNotifiedCycle !== taxInfo.targetCycleId) {
+                lastTaxNotifiedCycle = taxInfo.targetCycleId;
+                playAlertTone('tax');
+                showToast('⚠️ ถึงเวลาตัดรอบภาษีกิจการ (วันจันทร์ 07:00 น. เวลาไทย) แล้ว!', 'danger');
+                sendSystemNotification('One State RP - แจ้งเตือนภาษีกิจการ', 'ถึงเวลาจ่ายภาษีกิจการรอบวันจันทร์ 07:00 น. แล้ว!');
+            }
+
+            // อัปเดตเวลาเติมสินค้าของทุกร้าน
             businesses.forEach(biz => {
-                // 1) คูลดาวน์ "ผลิตภัณฑ์ใหม่ใน:"
                 if (biz.prodRunning && biz.prodTargetTime) {
                     const rem = Math.max(0, Math.ceil((biz.prodTargetTime - now) / 1000));
                     if (rem !== biz.prodRemaining) {
@@ -1076,28 +905,8 @@
                             biz.prodNotified = true;
                             alertTriggered = true;
                             playAlertTone('prod');
-                            showToast(`🔔 "${biz.name}" ผลิตผลิตภัณฑ์ใหม่เสร็จแล้ว!`, 'success');
-                            sendSystemNotification('One State RP - ผลิตภัณฑ์พร้อมแล้ว', `${biz.name}: ผลิตภัณฑ์ใหม่พร้อมดำเนินการแล้ว!`);
-                        }
-                    }
-                }
-
-                // 2) คูลดาวน์ "จ่ายภาษีใน:"
-                if (biz.taxRunning && biz.taxTargetTime) {
-                    const remTax = Math.max(0, Math.ceil((biz.taxTargetTime - now) / 1000));
-                    if (remTax !== biz.taxRemaining) {
-                        biz.taxRemaining = remTax;
-                        stateChanged = true;
-                    }
-                    if (remTax === 0) {
-                        biz.taxRunning = false;
-                        biz.taxTargetTime = null;
-                        if (!biz.taxNotified) {
-                            biz.taxNotified = true;
-                            alertTriggered = true;
-                            playAlertTone('tax');
-                            showToast(`⚠️ "${biz.name}" ถึงกำหนดจ่ายภาษีกิจการแล้ว!`, 'danger');
-                            sendSystemNotification('One State RP - แจ้งเตือนภาษี', `${biz.name}: ถึงเวลาจ่ายภาษีกิจการแล้ว!`);
+                            showToast(`🔴 "${biz.name}" เวลาเติมสินค้าครบแล้ว!`, 'danger');
+                            sendSystemNotification('One State RP - เวลาเติมสินค้าครบแล้ว', `${biz.name}: พร้อมเติมสินค้าแล้ว!`);
                         }
                     }
                 }
@@ -1106,48 +915,87 @@
             if (stateChanged || alertTriggered) {
                 saveData();
                 renderAlertsBanner();
-                renderTabs();
-                updateLiveTimersDOM();
             }
+            updateLiveTimersDOM(taxInfo);
         }
 
-        // อัปเดตตัวเลขเวลาบนหน้าจอโดยไม่กระพริบทั้งหน้า
-        function updateLiveTimersDOM() {
-            const biz = getActiveBusiness();
-            if (!biz) return;
+        // อัปเดตตัวเลขเวลาทุกจุดบนหน้าจอแบบเรียลไทม์โดยไม่กระพริบทั้งการ์ด
+        function updateLiveTimersDOM(taxInfo = getThaiTaxCountdownInfo()) {
+            const globalTaxEl = document.getElementById('global-tax-timer');
+            const thaiClockEl = document.getElementById('thai-clock-now');
+            const globalTaxBox = document.getElementById('global-tax-box');
 
-            const prodEl = document.getElementById('live-prod-timer');
-            const taxEl = document.getElementById('live-tax-timer');
-            const prodBox = document.getElementById('prod-panel-box');
-            const taxBox = document.getElementById('tax-panel-box');
+            if (globalTaxEl) {
+                globalTaxEl.textContent = taxInfo.formattedText;
+                globalTaxEl.className = taxInfo.diffSec === 0
+                    ? 'font-mono text-sm sm:text-base font-extrabold text-rose-400'
+                    : 'font-mono text-sm sm:text-base font-extrabold text-yellow-300';
+            }
+            if (thaiClockEl) {
+                thaiClockEl.textContent = `(เวลาไทยปัจจุบัน ${taxInfo.thaiClockStr})`;
+            }
+            if (globalTaxBox) {
+                globalTaxBox.classList.toggle('tax-due-glow', taxInfo.diffSec === 0);
+            }
 
-            if (prodEl) {
-                prodEl.textContent = formatProdTime(biz.prodRemaining);
-                prodEl.className = biz.prodRemaining === 0
-                    ? 'font-mono text-base sm:text-xl font-extrabold text-emerald-400'
-                    : 'font-mono text-base sm:text-xl font-extrabold text-yellow-300';
-            }
-            if (taxEl) {
-                taxEl.textContent = formatTaxTime(biz.taxRemaining);
-                taxEl.className = biz.taxRemaining === 0
-                    ? 'font-mono text-xs sm:text-sm font-extrabold text-rose-400'
-                    : 'font-mono text-xs sm:text-sm font-extrabold text-yellow-300';
-            }
-            if (prodBox) {
-                prodBox.classList.toggle('ready-glow', biz.prodRemaining === 0);
-            }
-            if (taxBox) {
-                taxBox.classList.toggle('tax-due-glow', biz.taxRemaining === 0);
-            }
+            businesses.forEach(biz => {
+                const isProdZero = biz.prodRemaining === 0;
+                const prodEl = document.getElementById(`live-prod-timer-${biz.id}`);
+                const prodTitleEl = document.getElementById(`live-prod-title-${biz.id}`);
+                const prodSubEl = document.getElementById(`live-prod-subtitle-${biz.id}`);
+                const prodIconEl = document.getElementById(`live-prod-icon-${biz.id}`);
+                const prodRingEl = document.getElementById(`live-prod-ring-${biz.id}`);
+                const prodHeaderNameEl = document.getElementById(`live-biz-header-name-${biz.id}`);
+                const prodBox = document.getElementById(`prod-panel-box-${biz.id}`);
+                const cardTaxEl = document.getElementById(`live-card-tax-${biz.id}`);
+
+                if (cardTaxEl) {
+                    cardTaxEl.textContent = taxInfo.formattedText;
+                }
+
+                if (prodEl) {
+                    prodEl.textContent = formatProdTime(biz.prodRemaining);
+                    prodEl.className = isProdZero
+                        ? 'font-mono text-base sm:text-lg font-extrabold text-rose-400 drop-shadow-[0_0_8px_rgba(244,63,94,0.65)]'
+                        : 'font-mono text-base sm:text-lg font-extrabold text-yellow-300';
+                }
+                if (prodTitleEl) {
+                    prodTitleEl.className = isProdZero
+                        ? 'text-sm sm:text-base font-extrabold text-rose-300 mb-0.5'
+                        : 'text-sm sm:text-base font-extrabold text-white mb-0.5';
+                }
+                if (prodSubEl) {
+                    prodSubEl.className = isProdZero
+                        ? 'text-xs font-bold text-rose-300 mb-1'
+                        : 'text-xs text-gray-300 mb-1';
+                }
+                if (prodIconEl) {
+                    prodIconEl.className = isProdZero
+                        ? 'fa-solid fa-stopwatch text-rose-400 text-base animate-pulse'
+                        : 'fa-solid fa-stopwatch text-yellow-400 text-base';
+                }
+                if (prodRingEl) {
+                    prodRingEl.setAttribute('stroke', isProdZero ? '#F43F5E' : '#FACC15');
+                }
+                if (prodHeaderNameEl) {
+                    prodHeaderNameEl.className = isProdZero
+                        ? 'text-base sm:text-lg font-extrabold text-rose-400 tracking-tight truncate'
+                        : 'text-base sm:text-lg font-extrabold text-white tracking-tight truncate';
+                }
+                if (prodBox) {
+                    prodBox.classList.toggle('ready-glow', isProdZero);
+                    prodBox.classList.toggle('red-alert-panel', isProdZero);
+                }
+            });
         }
 
         // ==========================================
-        // 5. การเรนเดอร์ UI ทั้งหมด (สไตล์ One State RP)
+        // 7. การเรนเดอร์ UI ทั้งหมดในหน้าเดียว (All-in-One Grid)
         // ==========================================
         function renderAll() {
             renderAlertsBanner();
-            renderTabs();
-            renderWorkspace();
+            renderBusinessesGrid();
+            updateLiveTimersDOM();
         }
 
         function renderAlertsBanner() {
@@ -1159,15 +1007,7 @@
                 if (biz.prodRemaining === 0) {
                     alerts.push({
                         bizId: biz.id,
-                        type: 'prod',
-                        text: `กิจการ "${biz.name}" ผลิตผลิตภัณฑ์ใหม่เสร็จพร้อมขายแล้ว!`
-                    });
-                }
-                if (biz.taxRemaining === 0) {
-                    alerts.push({
-                        bizId: biz.id,
-                        type: 'tax',
-                        text: `กิจการ "${biz.name}" ถึงกำหนดจ่ายภาษีกิจการ ($${formatMoney(biz.taxAmount)}) แล้ว!`
+                        text: `กิจการ "${biz.name}" เวลาเติมสินค้าครบ 00:00:00 แล้ว!`
                     });
                 }
             });
@@ -1180,371 +1020,188 @@
 
             banner.classList.remove('hidden');
             banner.innerHTML = alerts.map(a => `
-                <div class="rounded-2xl px-4 py-3 border flex flex-wrap items-center justify-between gap-2 ${a.type === 'prod' ? 'bg-emerald-950/80 border-emerald-500/60 text-emerald-100' : 'bg-rose-950/80 border-rose-500/60 text-rose-100'}">
+                <div class="rounded-2xl px-4 py-3 border flex flex-wrap items-center justify-between gap-2 bg-rose-950/90 border-rose-500/80 text-rose-100 shadow-lg shadow-rose-950/50">
                     <div class="flex items-center gap-2.5 text-xs sm:text-sm font-bold">
-                        <i class="fa-solid ${a.type === 'prod' ? 'fa-circle-check text-emerald-400' : 'fa-triangle-exclamation text-rose-400'} text-base"></i>
+                        <i class="fa-solid fa-circle-exclamation text-rose-400 text-base animate-pulse"></i>
                         <span>${escapeHtml(a.text)}</span>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <button onclick="selectBusiness('${a.bizId}')" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition">
-                            ดูข้อมูล
-                        </button>
-                        <button onclick="${a.type === 'prod' ? `resetProdCooldown('${a.bizId}')` : `resetTaxCooldown('${a.bizId}')`}" class="px-3 py-1 rounded-lg btn-game-gold text-xs font-bold transition">
-                            รีเซ็ตรอบใหม่
-                        </button>
-                    </div>
+                    <button onclick="resetProdCooldown('${a.bizId}')" class="px-3.5 py-1.5 rounded-xl btn-game-gold text-xs font-extrabold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate-right"></i> รีเซ็ต (5 ชม.)
+                    </button>
                 </div>
             `).join('');
         }
 
-        function renderTabs() {
-            const tabsEl = document.getElementById('business-tabs');
-            const deleteBtn = document.getElementById('delete-current-biz-btn');
-            if (!tabsEl) return;
-
-            if (businesses.length === 0) {
-                tabsEl.innerHTML = `<span class="text-xs text-gray-400 px-2">ไม่มีรายการกิจการ</span>`;
-                if (deleteBtn) deleteBtn.classList.add('hidden');
-                return;
-            }
-
-            if (deleteBtn) deleteBtn.classList.remove('hidden');
-
-            tabsEl.innerHTML = businesses.map(biz => {
-                const isActive = biz.id === activeBizId;
-                const isReady = biz.prodRemaining === 0 || biz.taxRemaining === 0;
-                return `
-                    <button onclick="selectBusiness('${biz.id}')"
-                        class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-2 border ${
-                            isActive
-                                ? 'bg-yellow-400/15 text-yellow-300 border-yellow-400/60 shadow-inner'
-                                : 'bg-[#12151B] hover:bg-[#222834] text-gray-300 border-[#2D3545]'
-                        }">
-                        <i class="fa-solid fa-store ${isActive ? 'text-yellow-400' : 'text-gray-400'}"></i>
-                        <span>${escapeHtml(biz.name)}</span>
-                        ${isReady ? '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>' : ''}
-                    </button>
-                `;
-            }).join('');
-        }
-
-        function renderWorkspace() {
-            const workspace = document.getElementById('business-workspace');
+        function renderBusinessesGrid() {
+            const gridEl = document.getElementById('businesses-grid');
             const emptyState = document.getElementById('empty-workspace');
-            const biz = getActiveBusiness();
+            const taxInfo = getThaiTaxCountdownInfo();
 
-            if (!biz) {
-                workspace.innerHTML = '';
+            if (!businesses || businesses.length === 0) {
+                gridEl.innerHTML = '';
                 emptyState.classList.remove('hidden');
                 return;
             }
 
             emptyState.classList.add('hidden');
 
-            // คำนวณเปอร์เซ็นต์วงแหวนสินค้า (SVG Donut Ring)
-            const supplyPct = Math.min(100, Math.max(0, (biz.supplyCurrent / Math.max(1, biz.supplyMax)) * 100));
-            const radius = 44;
+            const radius = 40;
             const circumference = 2 * Math.PI * radius;
-            const strokeDashoffset = circumference - (supplyPct / 100) * circumference;
 
-            workspace.innerHTML = `
-                <!-- แถบหัวข้อกิจการด้านบนเหมือนในเกม One State RP -->
-                <div class="flex flex-wrap items-center justify-between gap-3 mb-4 bg-[#1A1F29] border border-[#2D3545] rounded-2xl px-4 py-3">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-yellow-400/15 border border-yellow-400/35 text-yellow-300 flex items-center justify-center text-lg">
-                            <i class="fa-solid fa-shop"></i>
-                        </div>
-                        <div>
-                            <h2 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">${escapeHtml(biz.name)}</h2>
-                            <span class="text-[11px] text-gray-400">แผงควบคุมสถานะกิจการและคูลดาวน์เรียลไทม์</span>
-                        </div>
-                    </div>
+            gridEl.innerHTML = businesses.map(biz => {
+                const isProdZero = biz.prodRemaining === 0;
+                const supplyPct = Math.min(100, Math.max(0, (biz.supplyCurrent / Math.max(1, biz.supplyMax)) * 100));
+                const strokeDashoffset = circumference - (supplyPct / 100) * circumference;
+                const category = biz.category || detectCategoryFromName(biz.name);
 
-                    <button onclick="openEditBusinessModal('${biz.id}')"
-                        class="px-4 py-2 rounded-xl bg-[#222834] hover:bg-[#2C3444] text-yellow-300 border border-yellow-400/40 active:scale-95 text-xs sm:text-sm font-bold transition flex items-center gap-2">
-                        <i class="fa-solid fa-pen-to-square"></i>
-                        <span>แก้ไขชื่อกิจการ &amp; เวลา</span>
-                    </button>
-                </div>
-
-                <!-- Grid 2 คอลัมน์ตามหน้าจอเกม One State RP -->
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-
-                    <!-- คอลัมน์ซ้าย: ยอดกิจการ / กำไรสุทธิ / ภาษีกิจการ -->
-                    <div class="lg:col-span-5 space-y-4">
-                        <div id="tax-panel-box" class="bg-[#1A1F29] border border-[#2D3545] rounded-2xl p-4 sm:p-5 space-y-4 ${biz.taxRemaining === 0 ? 'tax-due-glow' : ''}">
-                            <!-- ยอดกิจการ -->
-                            <div class="flex items-center justify-between gap-3 pb-3.5 border-b border-[#2D3545]">
-                                <div>
-                                    <div class="text-xs text-gray-400 mb-1">ยอดกิจการ</div>
-                                    <div class="flex items-center gap-2">
-                                        <span class="w-6 h-6 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 font-mono font-extrabold text-xs flex items-center justify-center">$</span>
-                                        <span class="font-mono text-lg sm:text-xl font-extrabold text-white">${formatMoney(biz.balance)}</span>
-                                    </div>
+                return `
+                    <article class="bg-[#1A1F29] border ${isProdZero ? 'border-rose-500/80 shadow-xl shadow-rose-950/30' : 'border-[#2D3545]'} rounded-3xl overflow-hidden flex flex-col justify-between transition">
+                        <!-- ส่วนหัวการ์ดร้านค้าพร้อมภาพประกอบ -->
+                        <div class="p-4 sm:p-5 border-b border-[#2D3545] ${isProdZero ? 'bg-rose-950/25' : 'bg-[#161B24]'} flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3.5 min-w-0">
+                                <!-- ภาพประกอบร้านค้า (SVG Illustration) -->
+                                <div class="w-20 h-14 sm:w-24 sm:h-16 rounded-xl overflow-hidden border ${isProdZero ? 'border-rose-500/70' : 'border-yellow-400/35'} shrink-0 shadow-md">
+                                    ${getStoreIllustrationSVG(category, isProdZero)}
                                 </div>
-                                <button onclick="openMoneyModal('deposit', '${biz.id}')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-gray-950 font-extrabold text-xs sm:text-sm transition shadow-md shadow-emerald-500/20">
-                                    + ฝากเงิน
+
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2">
+                                        <h2 id="live-biz-header-name-${biz.id}" class="text-base sm:text-lg font-extrabold ${isProdZero ? 'text-rose-400' : 'text-white'} tracking-tight truncate">
+                                            ${escapeHtml(biz.name)}
+                                        </h2>
+                                    </div>
+                                    <p class="text-[11px] sm:text-xs ${isProdZero ? 'text-rose-300 font-bold' : 'text-gray-400'} mt-0.5">
+                                        ${isProdZero ? '⚠️ เวลาเติมสินค้าหมดเวลาแล้ว กดรีเซ็ตเพื่อเริ่มรอบใหม่' : 'สถานะกิจการและเวลานับถอยหลังเรียลไทม์'}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- ปุ่มแก้ไข / ลบร้าน -->
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button onclick="openEditBusinessModal('${biz.id}')" title="แก้ไขชื่อร้านและข้อมูล"
+                                    class="p-2.5 rounded-xl bg-[#222834] hover:bg-[#2C3444] text-yellow-300 border border-yellow-400/35 active:scale-95 text-xs font-bold transition">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button onclick="confirmDeleteBusiness('${biz.id}')" title="ลบร้านนี้"
+                                    class="p-2.5 rounded-xl bg-[#222834] hover:bg-rose-500/20 text-gray-400 hover:text-rose-300 border border-[#2D3545] hover:border-rose-500/40 active:scale-95 text-xs transition">
+                                    <i class="fa-solid fa-trash-can"></i>
                                 </button>
                             </div>
-
-                            <!-- กำไรสุทธิ -->
-                            <div class="flex items-center justify-between gap-3 pb-3.5 border-b border-[#2D3545]">
-                                <div>
-                                    <div class="text-xs text-gray-400 mb-1">กำไรสุทธิ</div>
-                                    <div class="flex items-center gap-2">
-                                        <span class="w-6 h-6 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 font-mono font-extrabold text-xs flex items-center justify-center">$</span>
-                                        <span class="font-mono text-lg sm:text-xl font-extrabold text-emerald-400">${formatMoney(biz.profit)}</span>
-                                    </div>
-                                </div>
-                                <button onclick="withdrawProfit('${biz.id}')" class="px-4 py-2 rounded-xl btn-game-gold active:scale-95 font-extrabold text-xs sm:text-sm transition flex items-center gap-1.5">
-                                    <i class="fa-solid fa-wallet text-xs"></i>
-                                    <span>ถอนเงิน</span>
-                                </button>
-                            </div>
-
-                            <!-- ภาษีกิจการ & นับถอยหลัง "จ่ายภาษีใน:" -->
-                            <div class="space-y-3">
-                                <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <div>
-                                        <div class="text-xs text-gray-400 mb-1">ภาษีกิจการ</div>
-                                        <div class="flex items-center gap-2">
-                                            <span class="w-6 h-6 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 font-mono font-extrabold text-xs flex items-center justify-center">$</span>
-                                            <span class="font-mono text-lg sm:text-xl font-extrabold text-white">${formatMoney(biz.taxAmount)}</span>
-                                        </div>
-                                    </div>
-
-                                    <div class="text-right">
-                                        <div class="text-[11px] text-gray-400 mb-0.5">จ่ายภาษีใน:</div>
-                                        <div class="flex items-center justify-end gap-1.5">
-                                            <i class="fa-solid fa-stopwatch text-yellow-400 text-sm"></i>
-                                            <span id="live-tax-timer" class="font-mono text-xs sm:text-sm font-extrabold ${biz.taxRemaining === 0 ? 'text-rose-400' : 'text-yellow-300'}">
-                                                ${formatTaxTime(biz.taxRemaining)}
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- ปุ่มควบคุมเวลาภาษี -->
-                                <div class="flex flex-wrap items-center gap-2 pt-1">
-                                    <button onclick="toggleTaxTimer('${biz.id}')" class="flex-1 py-2 px-3 rounded-xl bg-[#222834] hover:bg-[#2B3342] text-gray-200 border border-[#2D3545] text-xs font-semibold transition flex items-center justify-center gap-1.5">
-                                        <i class="fa-solid ${biz.taxRunning ? 'fa-pause text-amber-400' : 'fa-play text-emerald-400'}"></i>
-                                        <span>${biz.taxRunning ? 'หยุดชั่วคราว' : 'เริ่มนับต่อ'}</span>
-                                    </button>
-                                    <button onclick="resetTaxCooldown('${biz.id}')" class="flex-1 py-2 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-yellow-300 border border-yellow-400/35 text-xs font-bold transition flex items-center justify-center gap-1.5">
-                                        <i class="fa-solid fa-rotate-right"></i>
-                                        <span>จ่ายภาษี / รีเซ็ต</span>
-                                    </button>
-                                </div>
-                            </div>
                         </div>
 
-                        <!-- การ์ดกฎกิจการ & ข้อมูลเสริม -->
-                        <div class="bg-[#1A1F29] border border-[#2D3545] rounded-2xl p-4 flex items-center justify-between gap-3">
-                            <div class="flex items-center gap-2.5 text-xs sm:text-sm text-gray-300 font-semibold">
-                                <div class="w-8 h-8 rounded-lg bg-[#222834] border border-[#2D3545] flex items-center justify-center text-gray-400">
-                                    <i class="fa-solid fa-book"></i>
-                                </div>
-                                <span>กฎกิจการ &amp; การแจ้งเตือน</span>
-                            </div>
-                            <button onclick="openEditBusinessModal('${biz.id}')" class="px-4 py-1.5 rounded-xl bg-[#222834] hover:bg-[#2C3444] text-gray-200 border border-[#2D3545] text-xs font-semibold transition">
-                                ตั้งค่าทั้งหมด
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- คอลัมน์ขวา: สถิติรายได้ + แผงผลิตสินค้าและคูลดาวน์ "ผลิตภัณฑ์ใหม่ใน:" -->
-                    <div class="lg:col-span-7 space-y-4">
-                        <!-- สถิติรายได้กิจการ -->
-                        <div class="bg-[#1A1F29] border border-[#2D3545] rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
-                            <span class="text-xs font-bold text-gray-300">สถิติรายได้กิจการ</span>
-                            <div class="flex flex-wrap items-center gap-4 sm:gap-6">
-                                <div class="flex items-center gap-2">
-                                    <div class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center text-xs">
-                                        <i class="fa-solid fa-chart-line"></i>
-                                    </div>
+                        <!-- เนื้อหาภายในการ์ด -->
+                        <div class="p-4 sm:p-5 space-y-4">
+                            <!-- แถวการเงิน: ยอดกิจการ / กำไรสุทธิ / ภาษีกิจการ (นับถึงวันจันทร์ 07:00 น. เวลาไทย) -->
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                <!-- ยอดกิจการ -->
+                                <div class="bg-[#12151B] border border-[#2D3545] rounded-2xl p-3 flex items-center justify-between sm:flex-col sm:items-start gap-2">
                                     <div>
-                                        <div class="text-[10px] text-gray-400">รายได้ประจำวันโดยเฉลี่ย</div>
-                                        <div class="font-mono text-xs sm:text-sm font-extrabold text-emerald-400">$ ${formatMoney(biz.dailyAvg)}</div>
+                                        <div class="text-[11px] text-gray-400">ยอดกิจการ</div>
+                                        <div class="font-mono text-sm sm:text-base font-extrabold text-white mt-0.5">$ ${formatMoney(biz.balance)}</div>
                                     </div>
-                                </div>
-                                <div class="flex items-center gap-2">
-                                    <div class="w-8 h-8 rounded-lg bg-gray-200/10 border border-gray-400/30 text-gray-200 flex items-center justify-center text-xs">
-                                        <i class="fa-solid fa-chart-area"></i>
-                                    </div>
-                                    <div>
-                                        <div class="text-[10px] text-gray-400">รายได้ประจำสัปดาห์โดยเฉลี่ย</div>
-                                        <div class="font-mono text-xs sm:text-sm font-extrabold text-emerald-400">$ ${formatMoney(biz.weeklyAvg)}</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- กรอบทองหลัก: สินค้า [ใช้เพื่อสร้างผลิตภัณฑ์] และการขาย -->
-                        <div id="prod-panel-box" class="gold-production-panel rounded-2xl p-4 sm:p-6 space-y-5 ${biz.prodRemaining === 0 ? 'ready-glow' : ''}">
-                            <!-- ส่วนบน: วงแหวนสินค้า + ผลิตภัณฑ์ใหม่ใน -->
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                                <div class="flex items-center gap-4">
-                                    <!-- วงแหวนแสดงจำนวนสินค้า (120/120) -->
-                                    <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
-                                        <svg class="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
-                                            <circle cx="50" cy="50" r="${radius}" stroke="rgba(255,255,255,0.12)" stroke-width="10" fill="none" />
-                                            <circle cx="50" cy="50" r="${radius}" stroke="#FACC15" stroke-width="10" stroke-linecap="round" fill="none"
-                                                stroke-dasharray="${circumference}" stroke-dashoffset="${strokeDashoffset}" />
-                                        </svg>
-                                        <div class="absolute inset-0 flex flex-col items-center justify-center font-mono leading-tight">
-                                            <span class="text-base font-extrabold text-white">${biz.supplyCurrent}</span>
-                                            <span class="text-xs font-bold text-gray-300">/${biz.supplyMax}</span>
-                                        </div>
-                                    </div>
-
-                                    <div>
-                                        <h3 class="text-sm sm:text-base font-extrabold text-white mb-1">สินค้า [ใช้เพื่อสร้างผลิตภัณฑ์]</h3>
-                                        <div class="text-xs text-gray-300 mb-1">ผลิตภัณฑ์ใหม่ใน:</div>
-                                        <div class="flex items-center gap-2">
-                                            <i class="fa-solid fa-stopwatch text-yellow-400 text-base"></i>
-                                            <span id="live-prod-timer" class="font-mono text-base sm:text-xl font-extrabold ${biz.prodRemaining === 0 ? 'text-emerald-400' : 'text-yellow-300'}">
-                                                ${formatProdTime(biz.prodRemaining)}
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="flex sm:flex-col gap-2 shrink-0">
-                                    <button onclick="buySupplies('${biz.id}')" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl btn-game-gold active:scale-95 text-xs sm:text-sm font-extrabold transition">
-                                        ซื้อสารเคมี / เติมสินค้า
+                                    <button onclick="openMoneyModal('${biz.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-[11px] font-bold transition">
+                                        + ฝากเงิน
                                     </button>
-                                    <div class="flex gap-1.5">
-                                        <button onclick="toggleProdTimer('${biz.id}')" class="flex-1 py-1.5 px-2.5 rounded-xl bg-black/35 hover:bg-black/50 text-gray-200 border border-white/15 text-xs font-semibold transition">
-                                            <i class="fa-solid ${biz.prodRunning ? 'fa-pause text-yellow-300' : 'fa-play text-emerald-400'} mr-1"></i>
-                                            ${biz.prodRunning ? 'หยุด' : 'เริ่ม'}
-                                        </button>
-                                        <button onclick="resetProdCooldown('${biz.id}')" class="flex-1 py-1.5 px-2.5 rounded-xl bg-black/35 hover:bg-black/50 text-yellow-300 border border-yellow-400/35 text-xs font-bold transition">
-                                            <i class="fa-solid fa-rotate-right mr-1"></i> รีเซ็ต
+                                </div>
+
+                                <!-- กำไรสุทธิ -->
+                                <div class="bg-[#12151B] border border-[#2D3545] rounded-2xl p-3 flex items-center justify-between sm:flex-col sm:items-start gap-2">
+                                    <div>
+                                        <div class="text-[11px] text-gray-400">กำไรสุทธิ</div>
+                                        <div class="font-mono text-sm sm:text-base font-extrabold text-emerald-400 mt-0.5">$ ${formatMoney(biz.profit)}</div>
+                                    </div>
+                                    <button onclick="withdrawProfit('${biz.id}')" class="px-2.5 py-1 rounded-lg btn-game-gold text-[11px] font-extrabold transition">
+                                        ถอนเงิน
+                                    </button>
+                                </div>
+
+                                <!-- ภาษีกิจการ -->
+                                <div class="bg-[#12151B] border border-amber-500/30 rounded-2xl p-3 flex flex-col justify-between">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-[11px] text-gray-400">ภาษีกิจการ</span>
+                                        <span class="font-mono text-xs font-extrabold text-white">$ ${formatMoney(biz.taxAmount)}</span>
+                                    </div>
+                                    <div class="mt-1.5">
+                                        <div class="text-[10px] text-amber-300/90">ถึงวันจันทร์ 07:00 น. (ไทย):</div>
+                                        <div id="live-card-tax-${biz.id}" class="font-mono text-[11px] font-extrabold text-yellow-300 mt-0.5">
+                                            ${taxInfo.formattedText}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- แผงหลัก: เวลาเติมสินค้า (นับถอยหลัง 5 ชม. มีเฉพาะปุ่มรีเซ็ต) -->
+                            <div id="prod-panel-box-${biz.id}" class="gold-production-panel rounded-2xl p-4 sm:p-5 space-y-4 ${isProdZero ? 'ready-glow red-alert-panel' : ''}">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                    <div class="flex items-center gap-3.5">
+                                        <!-- วงแหวนแสดงจำนวนสินค้า -->
+                                        <div class="relative w-20 h-20 shrink-0 flex items-center justify-center">
+                                            <svg class="w-20 h-20 -rotate-90" viewBox="0 0 100 100">
+                                                <circle cx="50" cy="50" r="${radius}" stroke="rgba(255,255,255,0.12)" stroke-width="10" fill="none" />
+                                                <circle id="live-prod-ring-${biz.id}" cx="50" cy="50" r="${radius}" stroke="${isProdZero ? '#F43F5E' : '#FACC15'}" stroke-width="10" stroke-linecap="round" fill="none"
+                                                    stroke-dasharray="${circumference}" stroke-dashoffset="${strokeDashoffset}" />
+                                            </svg>
+                                            <div class="absolute inset-0 flex flex-col items-center justify-center font-mono leading-tight">
+                                                <span class="text-sm font-extrabold ${isProdZero ? 'text-rose-200' : 'text-white'}">${biz.supplyCurrent}</span>
+                                                <span class="text-[11px] font-bold ${isProdZero ? 'text-rose-300' : 'text-gray-300'}">/${biz.supplyMax}</span>
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <h3 id="live-prod-title-${biz.id}" class="text-sm sm:text-base font-extrabold ${isProdZero ? 'text-rose-300' : 'text-white'} mb-0.5">เวลาเติมสินค้า</h3>
+                                            <div id="live-prod-subtitle-${biz.id}" class="text-xs ${isProdZero ? 'font-bold text-rose-300' : 'text-gray-300'} mb-1">นับถอยหลังรอบถัดไป:</div>
+                                            <div class="flex items-center gap-2">
+                                                <i id="live-prod-icon-${biz.id}" class="fa-solid fa-stopwatch ${isProdZero ? 'text-rose-400 animate-pulse' : 'text-yellow-400'} text-base"></i>
+                                                <span id="live-prod-timer-${biz.id}" class="font-mono text-base sm:text-lg font-extrabold ${isProdZero ? 'text-rose-400 drop-shadow-[0_0_8px_rgba(244,63,94,0.65)]' : 'text-yellow-300'}">
+                                                    ${formatProdTime(biz.prodRemaining)}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- ปุ่มรีเซ็ตเพียงปุ่มเดียว (รีเซ็ตเป็น 5 ชั่วโมง 0 นาที 0 วินาที) -->
+                                    <div class="shrink-0">
+                                        <button onclick="resetProdCooldown('${biz.id}')" class="w-full sm:w-auto px-5 py-3 rounded-xl btn-game-gold active:scale-95 text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-2 shadow-lg">
+                                            <i class="fa-solid fa-rotate-right"></i>
+                                            <span>รีเซ็ต (5 ชม.)</span>
                                         </button>
                                     </div>
                                 </div>
-                            </div>
 
-                            <!-- ลูกศรเชื่อมลงสู่ส่วนการขาย -->
-                            <div class="flex items-center justify-center sm:justify-start sm:pl-9 text-white/40 text-xs">
-                                <i class="fa-solid fa-angles-down animate-bounce"></i>
-                            </div>
+                                <!-- ส่วนล่าง: การขาย -->
+                                <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="text-xs font-extrabold text-amber-300">การขาย:</span>
+                                        <span class="font-mono text-xs sm:text-sm font-extrabold text-white">${biz.salesCurrent}/${biz.salesMax} ชิ้น</span>
+                                        <span class="text-xs text-gray-300">• มูลค่า: <strong class="font-mono text-emerald-400">$ ${formatMoney(biz.productValue)}</strong></span>
+                                    </div>
 
-                            <!-- ส่วนล่าง: การขาย (0/96 ชิ้น) -->
-                            <div class="pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                                <div class="flex items-center gap-3.5">
-                                    <div class="w-20 h-14 rounded-xl bg-[#1A1F29]/90 border border-white/15 flex flex-col items-center justify-center text-gray-400 shrink-0">
-                                        <i class="fa-solid fa-box-open text-lg text-yellow-400/80 mb-0.5"></i>
-                                        <span class="text-[9px] font-bold tracking-wider uppercase">ONE STATE</span>
-                                    </div>
-                                    <div>
-                                        <div class="text-xs sm:text-sm font-extrabold text-amber-300">การขาย</div>
-                                        <div class="font-mono text-sm sm:text-base font-extrabold text-white">
-                                            ${biz.salesCurrent}/${biz.salesMax} <span class="text-xs font-sans font-normal text-gray-300">ชิ้น</span>
-                                        </div>
-                                        <div class="text-[11px] text-gray-300 mt-0.5 flex items-center gap-1.5">
-                                            <span>มูลค่าผลิตภัณฑ์:</span>
-                                            <span class="font-mono font-bold text-emerald-400">$ ${formatMoney(biz.productValue)}</span>
-                                        </div>
-                                    </div>
+                                    <button onclick="sellProducts('${biz.id}')" class="px-4 py-1.5 rounded-xl bg-black/35 hover:bg-black/55 text-yellow-300 border border-yellow-400/40 active:scale-95 text-xs font-extrabold transition">
+                                        ขายผลิตภัณฑ์
+                                    </button>
                                 </div>
-
-                                <button onclick="sellProducts('${biz.id}')" class="px-5 py-2.5 rounded-xl btn-game-gold active:scale-95 text-xs sm:text-sm font-extrabold transition shrink-0">
-                                    ขายผลิตภัณฑ์
-                                </button>
                             </div>
                         </div>
-                    </div>
-                </div>
-            `;
+                    </article>
+                `;
+            }).join('');
         }
 
         // ==========================================
-        // 6. การควบคุมปุ่มต่างๆ บนแผงกิจการ
+        // 8. การควบคุมปุ่มต่างๆ บนการ์ดร้านค้า
         // ==========================================
-        function selectBusiness(id) {
-            activeBizId = id;
-            saveData();
-            renderAll();
-        }
-
-        function toggleProdTimer(id) {
-            initAudioContext();
-            const biz = businesses.find(b => b.id === id);
-            if (!biz) return;
-            if (biz.prodRunning) {
-                biz.prodRunning = false;
-                biz.prodTargetTime = null;
-                showToast(`หยุดนับเวลาผลิตภัณฑ์ของ "${biz.name}" ชั่วคราว`, 'warning');
-            } else {
-                if (biz.prodRemaining <= 0) {
-                    biz.prodRemaining = biz.prodDefault || ((3 * 3600) + (35 * 60));
-                }
-                biz.prodRunning = true;
-                biz.prodTargetTime = Date.now() + (biz.prodRemaining * 1000);
-                biz.prodNotified = false;
-                showToast(`เริ่มนับเวลาผลิตภัณฑ์ของ "${biz.name}" ต่อแล้ว`, 'success');
-            }
-            saveData();
-            renderAll();
-        }
-
         function resetProdCooldown(id) {
             initAudioContext();
             const biz = businesses.find(b => b.id === id);
             if (!biz) return;
-            const defSec = biz.prodDefault || ((3 * 3600) + (35 * 60));
-            biz.prodRemaining = defSec;
+            biz.prodDefault = FIVE_HOURS_SEC;
+            biz.prodRemaining = FIVE_HOURS_SEC;
             biz.prodRunning = true;
-            biz.prodTargetTime = Date.now() + (defSec * 1000);
+            biz.prodTargetTime = Date.now() + (FIVE_HOURS_SEC * 1000);
             biz.prodNotified = false;
             saveData();
             renderAll();
-            showToast(`รีเซ็ตคูลดาวน์ผลิตภัณฑ์ของ "${biz.name}" เริ่มนับรอบใหม่แล้ว`, 'success');
-        }
-
-        function toggleTaxTimer(id) {
-            initAudioContext();
-            const biz = businesses.find(b => b.id === id);
-            if (!biz) return;
-            if (biz.taxRunning) {
-                biz.taxRunning = false;
-                biz.taxTargetTime = null;
-                showToast(`หยุดนับเวลาภาษีของ "${biz.name}" ชั่วคราว`, 'warning');
-            } else {
-                if (biz.taxRemaining <= 0) {
-                    biz.taxRemaining = biz.taxDefault || (7 * 86400);
-                }
-                biz.taxRunning = true;
-                biz.taxTargetTime = Date.now() + (biz.taxRemaining * 1000);
-                biz.taxNotified = false;
-                showToast(`เริ่มนับเวลาภาษีของ "${biz.name}" ต่อแล้ว`, 'success');
-            }
-            saveData();
-            renderAll();
-        }
-
-        function resetTaxCooldown(id) {
-            initAudioContext();
-            const biz = businesses.find(b => b.id === id);
-            if (!biz) return;
-            const defTax = biz.taxDefault || (7 * 86400);
-            biz.taxRemaining = defTax;
-            biz.taxRunning = true;
-            biz.taxTargetTime = Date.now() + (defTax * 1000);
-            biz.taxNotified = false;
-            saveData();
-            renderAll();
-            showToast(`รีเซ็ตคูลดาวน์จ่ายภาษีของ "${biz.name}" เป็นรอบใหม่เรียบร้อย`, 'success');
-        }
-
-        function buySupplies(id) {
-            const biz = businesses.find(b => b.id === id);
-            if (!biz) return;
-            biz.supplyCurrent = biz.supplyMax;
-            saveData();
-            renderAll();
-            showToast(`เติมสินค้า "${biz.name}" เต็ม ${biz.supplyMax}/${biz.supplyMax} แล้ว`, 'success');
+            showToast(`รีเซ็ตเวลาเติมสินค้าของ "${biz.name}" เป็น 5 ชั่วโมง 00 นาที 00 วินาที แล้ว`, 'success');
         }
 
         function sellProducts(id) {
@@ -1577,7 +1234,7 @@
             showToast(`ถอนกำไรสุทธิ $${formatMoney(amount)} เรียบร้อยแล้ว`, 'success');
         }
 
-        function openMoneyModal(mode, id) {
+        function openMoneyModal(id) {
             const biz = businesses.find(b => b.id === id);
             if (!biz) return;
             document.getElementById('money-modal-title').textContent = `ฝากเงินเข้า "${biz.name}"`;
@@ -1602,40 +1259,25 @@
         }
 
         // ==========================================
-        // 7. ฟอร์มเพิ่ม / แก้ไข / ลบ / รีเซ็ตกิจการ
+        // 9. ฟอร์มเพิ่ม / แก้ไข / ลบ / รีเซ็ตกิจการ
         // ==========================================
         function openAddBusinessModal() {
-            document.getElementById('biz-modal-title').innerHTML = `<i class="fa-solid fa-plus-circle text-yellow-400"></i> <span>เพิ่มกิจการใหม่</span>`;
+            document.getElementById('biz-modal-title').innerHTML = `<i class="fa-solid fa-plus-circle text-yellow-400"></i> <span>เพิ่มร้าน / กิจการใหม่</span>`;
             document.getElementById('form-biz-id').value = '';
             document.getElementById('form-name').value = '';
-            document.getElementById('form-daily-avg').value = 56000;
-            document.getElementById('form-weekly-avg').value = 390000;
-            document.getElementById('form-price-per-unit').value = 500;
+            document.getElementById('form-category').value = 'grocery';
             document.getElementById('form-balance').value = 0;
             document.getElementById('form-profit').value = 0;
             document.getElementById('form-tax-amount').value = 42000;
 
-            document.getElementById('form-tax-running').checked = true;
-            document.getElementById('tax-rem-d').value = 6;
-            document.getElementById('tax-rem-h').value = 18;
-            document.getElementById('tax-rem-m').value = 0;
-            document.getElementById('tax-rem-s').value = 0;
-            document.getElementById('tax-def-d').value = 7;
-            document.getElementById('tax-def-h').value = 0;
+            document.getElementById('prod-rem-h').value = 5;
+            document.getElementById('prod-rem-m').value = 0;
+            document.getElementById('prod-rem-s').value = 0;
 
             document.getElementById('form-supply-cur').value = 120;
             document.getElementById('form-supply-max').value = 120;
             document.getElementById('form-sales-cur').value = 0;
             document.getElementById('form-sales-max').value = 96;
-            document.getElementById('form-product-val').value = 0;
-
-            document.getElementById('form-prod-running').checked = true;
-            document.getElementById('prod-rem-h').value = 3;
-            document.getElementById('prod-rem-m').value = 35;
-            document.getElementById('prod-rem-s').value = 0;
-            document.getElementById('prod-def-h').value = 3;
-            document.getElementById('prod-def-m').value = 35;
-            document.getElementById('prod-def-s').value = 0;
 
             openModal('business-modal');
         }
@@ -1647,40 +1289,20 @@
             document.getElementById('biz-modal-title').innerHTML = `<i class="fa-solid fa-pen-to-square text-yellow-400"></i> <span>แก้ไขข้อมูล "${escapeHtml(biz.name)}"</span>`;
             document.getElementById('form-biz-id').value = biz.id;
             document.getElementById('form-name').value = biz.name;
-            document.getElementById('form-daily-avg').value = biz.dailyAvg;
-            document.getElementById('form-weekly-avg').value = biz.weeklyAvg;
-            document.getElementById('form-price-per-unit').value = biz.pricePerUnit || 500;
+            document.getElementById('form-category').value = biz.category || detectCategoryFromName(biz.name);
             document.getElementById('form-balance').value = biz.balance;
             document.getElementById('form-profit').value = biz.profit;
             document.getElementById('form-tax-amount').value = biz.taxAmount;
 
-            const tRem = Math.max(0, biz.taxRemaining);
-            document.getElementById('form-tax-running').checked = biz.taxRunning;
-            document.getElementById('tax-rem-d').value = Math.floor(tRem / 86400);
-            document.getElementById('tax-rem-h').value = Math.floor((tRem % 86400) / 3600);
-            document.getElementById('tax-rem-m').value = Math.floor((tRem % 3600) / 60);
-            document.getElementById('tax-rem-s').value = tRem % 60;
-
-            const tDef = Math.max(0, biz.taxDefault || (7 * 86400));
-            document.getElementById('tax-def-d').value = Math.floor(tDef / 86400);
-            document.getElementById('tax-def-h').value = Math.floor((tDef % 86400) / 3600);
+            const pRem = Math.max(0, biz.prodRemaining);
+            document.getElementById('prod-rem-h').value = Math.floor(pRem / 3600);
+            document.getElementById('prod-rem-m').value = Math.floor((pRem % 3600) / 60);
+            document.getElementById('prod-rem-s').value = pRem % 60;
 
             document.getElementById('form-supply-cur').value = biz.supplyCurrent;
             document.getElementById('form-supply-max').value = biz.supplyMax;
             document.getElementById('form-sales-cur').value = biz.salesCurrent;
             document.getElementById('form-sales-max').value = biz.salesMax;
-            document.getElementById('form-product-val').value = biz.productValue;
-
-            const pRem = Math.max(0, biz.prodRemaining);
-            document.getElementById('form-prod-running').checked = biz.prodRunning;
-            document.getElementById('prod-rem-h').value = Math.floor(pRem / 3600);
-            document.getElementById('prod-rem-m').value = Math.floor((pRem % 3600) / 60);
-            document.getElementById('prod-rem-s').value = pRem % 60;
-
-            const pDef = Math.max(0, biz.prodDefault || ((3 * 3600) + (35 * 60)));
-            document.getElementById('prod-def-h').value = Math.floor(pDef / 3600);
-            document.getElementById('prod-def-m').value = Math.floor((pDef % 3600) / 60);
-            document.getElementById('prod-def-s').value = pDef % 60;
 
             openModal('business-modal');
         }
@@ -1691,55 +1313,37 @@
 
             const id = document.getElementById('form-biz-id').value;
             const name = document.getElementById('form-name').value.trim() || 'กิจการ One State RP';
-            const dailyAvg = Math.max(0, parseInt(document.getElementById('form-daily-avg').value) || 0);
-            const weeklyAvg = Math.max(0, parseInt(document.getElementById('form-weekly-avg').value) || 0);
-            const pricePerUnit = Math.max(0, parseInt(document.getElementById('form-price-per-unit').value) || 500);
+            const category = document.getElementById('form-category').value || detectCategoryFromName(name);
             const balance = Math.max(0, parseInt(document.getElementById('form-balance').value) || 0);
             const profit = Math.max(0, parseInt(document.getElementById('form-profit').value) || 0);
             const taxAmount = Math.max(0, parseInt(document.getElementById('form-tax-amount').value) || 0);
-
-            const taxRunning = document.getElementById('form-tax-running').checked;
-            const taxRemaining =
-                (Math.max(0, parseInt(document.getElementById('tax-rem-d').value) || 0) * 86400) +
-                (Math.max(0, Math.min(23, parseInt(document.getElementById('tax-rem-h').value) || 0)) * 3600) +
-                (Math.max(0, Math.min(59, parseInt(document.getElementById('tax-rem-m').value) || 0)) * 60) +
-                Math.max(0, Math.min(59, parseInt(document.getElementById('tax-rem-s').value) || 0));
-
-            const taxDefault = Math.max(60,
-                (Math.max(0, parseInt(document.getElementById('tax-def-d').value) || 0) * 86400) +
-                (Math.max(0, Math.min(23, parseInt(document.getElementById('tax-def-h').value) || 0)) * 3600)
-            );
 
             const supplyMax = Math.max(1, parseInt(document.getElementById('form-supply-max').value) || 120);
             const supplyCurrent = Math.max(0, Math.min(supplyMax, parseInt(document.getElementById('form-supply-cur').value) || 0));
             const salesMax = Math.max(1, parseInt(document.getElementById('form-sales-max').value) || 96);
             const salesCurrent = Math.max(0, Math.min(salesMax, parseInt(document.getElementById('form-sales-cur').value) || 0));
-            const productValue = Math.max(0, parseInt(document.getElementById('form-product-val').value) || 0);
 
-            const prodRunning = document.getElementById('form-prod-running').checked;
             const prodRemaining =
                 (Math.max(0, parseInt(document.getElementById('prod-rem-h').value) || 0) * 3600) +
                 (Math.max(0, Math.min(59, parseInt(document.getElementById('prod-rem-m').value) || 0)) * 60) +
                 Math.max(0, Math.min(59, parseInt(document.getElementById('prod-rem-s').value) || 0));
 
-            const prodDefault = Math.max(1,
-                (Math.max(0, parseInt(document.getElementById('prod-def-h').value) || 0) * 3600) +
-                (Math.max(0, Math.min(59, parseInt(document.getElementById('prod-def-m').value) || 0)) * 60) +
-                Math.max(0, Math.min(59, parseInt(document.getElementById('prod-def-s').value) || 0))
-            );
-
             const now = Date.now();
             const payload = {
-                name, dailyAvg, weeklyAvg, pricePerUnit, balance, profit, taxAmount,
-                supplyCurrent, supplyMax, salesCurrent, salesMax, productValue,
-                prodRemaining, prodDefault,
-                prodRunning: prodRunning && prodRemaining > 0,
-                prodTargetTime: (prodRunning && prodRemaining > 0) ? now + (prodRemaining * 1000) : null,
-                prodNotified: prodRemaining === 0,
-                taxRemaining, taxDefault,
-                taxRunning: taxRunning && taxRemaining > 0,
-                taxTargetTime: (taxRunning && taxRemaining > 0) ? now + (taxRemaining * 1000) : null,
-                taxNotified: taxRemaining === 0
+                name,
+                category,
+                balance,
+                profit,
+                taxAmount,
+                supplyCurrent,
+                supplyMax,
+                salesCurrent,
+                salesMax,
+                prodRemaining,
+                prodDefault: FIVE_HOURS_SEC,
+                prodRunning: prodRemaining > 0,
+                prodTargetTime: prodRemaining > 0 ? now + (prodRemaining * 1000) : null,
+                prodNotified: prodRemaining === 0
             };
 
             if (id) {
@@ -1749,9 +1353,12 @@
                     showToast(`บันทึกการแก้ไข "${name}" เรียบร้อยแล้ว`, 'success');
                 }
             } else {
-                const newBiz = Object.assign({ id: 'biz-' + now }, payload);
+                const newBiz = Object.assign({
+                    id: 'biz-' + now,
+                    productValue: 0,
+                    pricePerUnit: 500
+                }, payload);
                 businesses.push(newBiz);
-                activeBizId = newBiz.id;
                 showToast(`เพิ่มกิจการ "${name}" เรียบร้อยแล้ว`, 'success');
             }
 
@@ -1760,13 +1367,12 @@
             closeModal('business-modal');
         }
 
-        function confirmDeleteCurrentBusiness() {
-            const biz = getActiveBusiness();
+        function confirmDeleteBusiness(id) {
+            const biz = businesses.find(b => b.id === id);
             if (!biz) return;
             document.getElementById('delete-confirm-desc').textContent = `คุณต้องการลบ "${biz.name}" ออกจากรายการใช่หรือไม่`;
             document.getElementById('confirm-delete-btn').onclick = () => {
                 businesses = businesses.filter(b => b.id !== biz.id);
-                activeBizId = businesses[0]?.id ?? null;
                 saveData();
                 renderAll();
                 closeModal('delete-confirm-modal');
@@ -1776,17 +1382,15 @@
         }
 
         function resetToDefaults() {
-            const defBiz = createDefaultBusiness();
-            businesses = [defBiz];
-            activeBizId = defBiz.id;
+            businesses = createDefaultBusinesses();
             saveData();
             renderAll();
             closeModal('reset-confirm-modal');
-            showToast('รีเซ็ตข้อมูลกลับเป็น "ร้านขายของชำ" เรียบร้อยแล้ว', 'success');
+            showToast('รีเซ็ตข้อมูลกลับเป็นรายการร้านเริ่มต้นเรียบร้อยแล้ว', 'success');
         }
 
         // ==========================================
-        // 8. เปิด / ปิด Modal
+        // 10. เปิด / ปิด Modal & เริ่มต้นระบบ
         // ==========================================
         function openModal(id) {
             const el = document.getElementById(id);
@@ -1804,360 +1408,6 @@
             }
         }
 
-        // ==========================================
-        // 9. ระบบอัปโหลดและสแกนรูปภาพหน้าจอเกม (Auto-Scan)
-        // ==========================================
-        function openScanModal() {
-            const autoStartCb = document.getElementById('scan-auto-start');
-            if (autoStartCb) {
-                autoStartCb.checked = !!settings.autoStartAfterScan;
-                autoStartCb.onchange = () => {
-                    settings.autoStartAfterScan = autoStartCb.checked;
-                    saveData();
-                };
-            }
-            const updateBtn = document.getElementById('scan-update-existing-btn');
-            if (updateBtn) {
-                updateBtn.disabled = businesses.length === 0;
-                updateBtn.classList.toggle('opacity-50', businesses.length === 0);
-                updateBtn.classList.toggle('cursor-not-allowed', businesses.length === 0);
-            }
-            openModal('scan-modal');
-        }
-
-        function triggerQuickImageInput() {
-            const input = document.getElementById('quick-image-input');
-            if (input) input.click();
-        }
-
-        function handleQuickDragOver(e) {
-            e.preventDefault();
-            e.currentTarget.classList.add('border-yellow-400', 'bg-[#222834]');
-        }
-
-        function handleQuickDragLeave(e) {
-            e.currentTarget.classList.remove('border-yellow-400', 'bg-[#222834]');
-        }
-
-        function handleQuickDrop(e) {
-            e.preventDefault();
-            e.currentTarget.classList.remove('border-yellow-400', 'bg-[#222834]');
-            const file = e.dataTransfer?.files?.[0];
-            if (file && file.type.startsWith('image/')) {
-                processUploadedImageFile(file);
-            } else {
-                showToast('กรุณาอัปโหลดไฟล์รูปภาพเท่านั้น', 'warning');
-            }
-        }
-
-        function handleQuickImageSelect(e) {
-            const file = e.target?.files?.[0];
-            if (file) {
-                processUploadedImageFile(file);
-                e.target.value = '';
-            }
-        }
-
-        function handleModalDragOver(e) {
-            e.preventDefault();
-            e.currentTarget.classList.add('border-emerald-400', 'bg-[#181E28]');
-        }
-
-        function handleModalDragLeave(e) {
-            e.currentTarget.classList.remove('border-emerald-400', 'bg-[#181E28]');
-        }
-
-        function handleModalDrop(e) {
-            e.preventDefault();
-            e.currentTarget.classList.remove('border-emerald-400', 'bg-[#181E28]');
-            const file = e.dataTransfer?.files?.[0];
-            if (file && file.type.startsWith('image/')) {
-                processUploadedImageFile(file);
-            } else {
-                showToast('กรุณาเลือกไฟล์รูปภาพเท่านั้น', 'warning');
-            }
-        }
-
-        function handleModalImageSelect(e) {
-            const file = e.target?.files?.[0];
-            if (file) {
-                processUploadedImageFile(file);
-                e.target.value = '';
-            }
-        }
-
-        // รองรับการวางรูปภาพจาก Clipboard (Ctrl+V / Paste บน iOS)
-        window.addEventListener('paste', (e) => {
-            const items = e.clipboardData?.items;
-            if (!items) return;
-            for (const item of items) {
-                if (item.type && item.type.startsWith('image/')) {
-                    const file = item.getAsFile();
-                    if (file) {
-                        e.preventDefault();
-                        processUploadedImageFile(file);
-                        break;
-                    }
-                }
-            }
-        });
-
-        // ย่อขนาดรูปภาพให้เหมาะสมกับมือถือ iOS และส่งเข้า Gemini Vision API
-        function processUploadedImageFile(file) {
-            initAudioContext();
-            openScanModal();
-
-            const reader = new FileReader();
-            reader.onload = (event) => {
-                const img = new Image();
-                img.onload = () => {
-                    const maxDim = 1600;
-                    let width = img.width;
-                    let height = img.height;
-                    if (width > maxDim || height > maxDim) {
-                        if (width > height) {
-                            height = Math.round((height * maxDim) / width);
-                            width = maxDim;
-                        } else {
-                            width = Math.round((width * maxDim) / height);
-                            height = maxDim;
-                        }
-                    }
-
-                    const canvas = document.createElement('canvas');
-                    canvas.width = width;
-                    canvas.height = height;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, width, height);
-
-                    const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
-                    currentScanMimeType = 'image/jpeg';
-                    currentScanBase64 = dataUrl.split(',')[1];
-
-                    const previewImg = document.getElementById('scan-preview-img');
-                    if (previewImg) previewImg.src = dataUrl;
-
-                    document.getElementById('scan-placeholder')?.classList.add('hidden');
-                    document.getElementById('scan-preview-wrapper')?.classList.remove('hidden');
-                    document.getElementById('rescan-btn')?.classList.remove('hidden');
-
-                    runImageExtraction();
-                };
-                img.onerror = () => {
-                    showToast('ไม่สามารถอ่านไฟล์รูปภาพนี้ได้ กรุณาลองใหม่อีกครั้ง', 'danger');
-                };
-                img.src = event.target.result;
-            };
-            reader.readAsDataURL(file);
-        }
-
-        async function runImageExtraction() {
-            if (!currentScanBase64) return;
-
-            const laser = document.getElementById('scan-laser');
-            const loadingOverlay = document.getElementById('scan-loading-overlay');
-            const statusBadge = document.getElementById('scan-status-badge');
-            const resultPanel = document.getElementById('scan-result-panel');
-
-            laser?.classList.remove('hidden');
-            loadingOverlay?.classList.remove('hidden');
-            if (statusBadge) {
-                statusBadge.textContent = 'กำลังวิเคราะห์ภาพด้วย AI...';
-                statusBadge.className = 'text-[11px] text-yellow-300 font-semibold';
-            }
-
-            const promptText = `คุณคือผู้เชี่ยวชาญการอ่านข้อมูลหน้าจอจัดการกิจการในเกม One State RP (ภาษาไทยหรือภาษาอังกฤษ)
-โปรดวิเคราะห์รูปภาพหน้าจอเกมนี้ และสกัดข้อมูลออกมาเป็น JSON เท่านั้น ตามโครงสร้างนี้:
-{
-  "name": "ชื่อกิจการ เช่น ร้านขายของชำ (หากไม่พบให้ใส่ กิจการ One State RP)",
-  "balance": 0,
-  "profit": 0,
-  "taxAmount": 0,
-  "dailyAvg": 0,
-  "weeklyAvg": 0,
-  "supplyCurrent": 120,
-  "supplyMax": 120,
-  "salesCurrent": 0,
-  "salesMax": 96,
-  "productValue": 0,
-  "prodHours": 0,
-  "prodMinutes": 0,
-  "prodSeconds": 0,
-  "taxDays": 0,
-  "taxHours": 0,
-  "taxMinutes": 0,
-  "taxSeconds": 0
-}
-กฎสำคัญ:
-- "ผลิตภัณฑ์ใหม่ใน:" หรือ "New product in:" ให้แปลงเป็น prodHours, prodMinutes, prodSeconds
-- "จ่ายภาษีใน:" หรือ "Pay tax in:" ให้แปลงเป็น taxDays, taxHours, taxMinutes, taxSeconds
-- ตัวเลขเงินทั้งหมดให้ตัดช่องว่างและเครื่องหมายจุลภาคออกเป็นจำนวนเต็ม
-- ตอบกลับเป็น JSON ล้วนๆ ห้ามมีคำอธิบายอื่น`;
-
-            try {
-                const apiKey = "";
-                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        contents: [{
-                            parts: [
-                                { text: promptText },
-                                {
-                                    inlineData: {
-                                        mimeType: currentScanMimeType,
-                                        data: currentScanBase64
-                                    }
-                                }
-                            ]
-                        }],
-                        generationConfig: {
-                            responseMimeType: "application/json"
-                        }
-                    })
-                });
-
-                if (!response.ok) {
-                    throw new Error(`API HTTP ${response.status}`);
-                }
-
-                const result = await response.json();
-                const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-                const cleanJsonStr = rawText.replace(/```json\s*|```/gi, '').trim();
-                const parsed = JSON.parse(cleanJsonStr);
-
-                populateScanFields(parsed);
-                resultPanel?.classList.remove('hidden');
-
-                if (statusBadge) {
-                    statusBadge.textContent = 'สแกนข้อมูลสำเร็จ! ตรวจสอบหรือเริ่มนับถอยหลังได้ทันที';
-                    statusBadge.className = 'text-[11px] text-emerald-400 font-bold';
-                }
-
-                if (settings.autoStartAfterScan) {
-                    const mode = businesses.length > 0 ? 'update' : 'create';
-                    applyScannedData(mode);
-                } else {
-                    showToast('สแกนข้อมูลจากรูปภาพสำเร็จ! กดปุ่มด้านล่างเพื่อเริ่มนับถอยหลัง', 'success');
-                }
-            } catch (err) {
-                console.warn('Image scan fallback:', err);
-                // แสดงช่องให้ผู้ใช้กรอกหรือแก้ไขเวลาด้วยตนเองได้ทันทีหากเชื่อมต่อ API ไม่ได้
-                resultPanel?.classList.remove('hidden');
-                if (statusBadge) {
-                    statusBadge.textContent = 'โหลดรูปภาพแล้ว กรุณาตรวจสอบและปรับตัวเลขก่อนเริ่มนับ';
-                    statusBadge.className = 'text-[11px] text-amber-300 font-semibold';
-                }
-                showToast('แสดงรูปตัวอย่างแล้ว คุณสามารถตรวจสอบหรือกรอกเวลาคูลดาวน์ตามภาพได้ทันที', 'warning');
-            } finally {
-                laser?.classList.add('hidden');
-                loadingOverlay?.classList.add('hidden');
-            }
-        }
-
-        function populateScanFields(data) {
-            const setVal = (id, val) => {
-                const el = document.getElementById(id);
-                if (el) el.value = val;
-            };
-
-            setVal('scan-name', data.name || 'กิจการ One State RP');
-            setVal('scan-balance', Math.max(0, parseInt(data.balance) || 0));
-            setVal('scan-profit', Math.max(0, parseInt(data.profit) || 0));
-            setVal('scan-tax-amount', Math.max(0, parseInt(data.taxAmount) || 0));
-            setVal('scan-daily-avg', Math.max(0, parseInt(data.dailyAvg) || 0));
-            setVal('scan-weekly-avg', Math.max(0, parseInt(data.weeklyAvg) || 0));
-
-            setVal('scan-prod-h', Math.max(0, parseInt(data.prodHours) || 0));
-            setVal('scan-prod-m', Math.max(0, Math.min(59, parseInt(data.prodMinutes) || 0)));
-            setVal('scan-prod-s', Math.max(0, Math.min(59, parseInt(data.prodSeconds) || 0)));
-
-            setVal('scan-tax-d', Math.max(0, parseInt(data.taxDays) || 0));
-            setVal('scan-tax-h', Math.max(0, Math.min(23, parseInt(data.taxHours) || 0)));
-            setVal('scan-tax-m', Math.max(0, Math.min(59, parseInt(data.taxMinutes) || 0)));
-            setVal('scan-tax-s', Math.max(0, Math.min(59, parseInt(data.taxSeconds) || 0)));
-
-            setVal('scan-supply-cur', Math.max(0, parseInt(data.supplyCurrent) || 120));
-            setVal('scan-supply-max', Math.max(1, parseInt(data.supplyMax) || 120));
-            setVal('scan-sales-cur', Math.max(0, parseInt(data.salesCurrent) || 0));
-            setVal('scan-sales-max', Math.max(1, parseInt(data.salesMax) || 96));
-            setVal('scan-product-val', Math.max(0, parseInt(data.productValue) || 0));
-        }
-
-        function applyScannedData(mode) {
-            initAudioContext();
-
-            const name = document.getElementById('scan-name').value.trim() || 'กิจการ One State RP';
-            const balance = Math.max(0, parseInt(document.getElementById('scan-balance').value) || 0);
-            const profit = Math.max(0, parseInt(document.getElementById('scan-profit').value) || 0);
-            const taxAmount = Math.max(0, parseInt(document.getElementById('scan-tax-amount').value) || 0);
-            const dailyAvg = Math.max(0, parseInt(document.getElementById('scan-daily-avg').value) || 0);
-            const weeklyAvg = Math.max(0, parseInt(document.getElementById('scan-weekly-avg').value) || 0);
-
-            const prodRemaining =
-                (Math.max(0, parseInt(document.getElementById('scan-prod-h').value) || 0) * 3600) +
-                (Math.max(0, Math.min(59, parseInt(document.getElementById('scan-prod-m').value) || 0)) * 60) +
-                Math.max(0, Math.min(59, parseInt(document.getElementById('scan-prod-s').value) || 0));
-
-            const taxRemaining =
-                (Math.max(0, parseInt(document.getElementById('scan-tax-d').value) || 0) * 86400) +
-                (Math.max(0, Math.min(23, parseInt(document.getElementById('scan-tax-h').value) || 0)) * 3600) +
-                (Math.max(0, Math.min(59, parseInt(document.getElementById('scan-tax-m').value) || 0)) * 60) +
-                Math.max(0, Math.min(59, parseInt(document.getElementById('scan-tax-s').value) || 0));
-
-            const supplyMax = Math.max(1, parseInt(document.getElementById('scan-supply-max').value) || 120);
-            const supplyCurrent = Math.max(0, Math.min(supplyMax, parseInt(document.getElementById('scan-supply-cur').value) || 0));
-            const salesMax = Math.max(1, parseInt(document.getElementById('scan-sales-max').value) || 96);
-            const salesCurrent = Math.max(0, Math.min(salesMax, parseInt(document.getElementById('scan-sales-cur').value) || 0));
-            const productValue = Math.max(0, parseInt(document.getElementById('scan-product-val').value) || 0);
-
-            const now = Date.now();
-            const scannedPayload = {
-                name,
-                balance,
-                profit,
-                taxAmount,
-                dailyAvg,
-                weeklyAvg,
-                supplyCurrent,
-                supplyMax,
-                salesCurrent,
-                salesMax,
-                productValue,
-                pricePerUnit: 500,
-                prodRemaining,
-                prodDefault: prodRemaining > 0 ? prodRemaining : ((3 * 3600) + (35 * 60)),
-                prodRunning: prodRemaining > 0,
-                prodTargetTime: prodRemaining > 0 ? now + (prodRemaining * 1000) : null,
-                prodNotified: prodRemaining === 0,
-                taxRemaining,
-                taxDefault: taxRemaining > 0 ? taxRemaining : (7 * 86400),
-                taxRunning: taxRemaining > 0,
-                taxTargetTime: taxRemaining > 0 ? now + (taxRemaining * 1000) : null,
-                taxNotified: taxRemaining === 0
-            };
-
-            if (mode === 'update' && businesses.length > 0) {
-                const idx = businesses.findIndex(b => b.id === activeBizId);
-                const targetIdx = idx !== -1 ? idx : 0;
-                businesses[targetIdx] = Object.assign(businesses[targetIdx], scannedPayload);
-                activeBizId = businesses[targetIdx].id;
-                showToast(`อัปเดตข้อมูล "${name}" และเริ่มนับถอยหลังแล้ว!`, 'success');
-            } else {
-                const newBiz = Object.assign({ id: 'biz-scan-' + now }, scannedPayload);
-                businesses.push(newBiz);
-                activeBizId = newBiz.id;
-                showToast(`สร้างกิจการ "${name}" จากรูปภาพและเริ่มนับถอยหลังแล้ว!`, 'success');
-            }
-
-            saveData();
-            renderAll();
-            closeModal('scan-modal');
-        }
-
-        // ==========================================
-        // 10. เริ่มต้นระบบเมื่อโหลดหน้าเว็บเสร็จสมบูรณ์
-        // ==========================================
         window.addEventListener('DOMContentLoaded', () => {
             loadData();
             renderAll();
