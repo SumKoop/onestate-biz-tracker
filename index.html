@@ -101,13 +101,13 @@
         }
 
         @keyframes car-cruise-ltr {
-            0% { transform: translateX(-18vw); }
-            100% { transform: translateX(118vw); }
+            0% { transform: translateX(-110px); }
+            100% { transform: translateX(520px); }
         }
 
         @keyframes car-cruise-rtl {
-            0% { transform: translateX(118vw) scaleX(-1); }
-            100% { transform: translateX(-18vw) scaleX(-1); }
+            0% { transform: translateX(520px) scaleX(-1); }
+            100% { transform: translateX(-110px) scaleX(-1); }
         }
 
         .onestate-float {
@@ -125,11 +125,11 @@
         }
 
         .onestate-car-ltr {
-            animation: car-cruise-ltr 9s linear infinite;
+            animation: car-cruise-ltr 8.5s linear infinite;
         }
 
         .onestate-car-rtl {
-            animation: car-cruise-rtl 13s linear infinite;
+            animation: car-cruise-rtl 11.5s linear infinite;
         }
 
         body.mobile-compact-view {
@@ -171,33 +171,74 @@
     <!-- Navbar -->
     <nav class="sticky top-0 z-30 bg-[#0B0E14]/90 backdrop-blur-md border-b border-[#22283A] px-4 py-3">
         <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-            <!-- ซ้าย: รูปและชื่อตัวละคร + ภาษีกิจการ (ตัวหนังสือสีเหลืองทั้งหมด) -->
-            <div class="flex flex-wrap items-center gap-3">
+            <!-- ซ้าย: รูปและชื่อตัวละคร + ภาษีกิจการ + กรอบสีแดงอนิเมชั่น One State RP -->
+            <div class="flex flex-wrap items-center gap-3 flex-1 min-w-0">
                 <div class="relative shrink-0">
                     <img id="character-avatar-img" src="character.jpg" alt="รูปตัวละคร"
                         onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22160%22 height=%22160%22 viewBox=%220 0 160 160%22><rect width=%22160%22 height=%22160%22 rx=%2224%22 fill=%22%231A1F29%22/><circle cx=%2280%22 cy=%2258%22 r=%2228%22 fill=%22%23FACC15%22/><path d=%22M30 136c6-26 26-40 50-40s44 14 50 40%22 fill=%22%23FACC15%22/></svg>';"
                         class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl object-cover border-2 border-yellow-400 shadow-lg bg-[#1A1F29]">
                 </div>
 
-                <div class="flex flex-col gap-1.5 min-w-0">
+                <div class="flex flex-col gap-1.5 min-w-0 shrink-0">
                     <div class="flex items-center gap-2">
                         <span class="text-xs sm:text-sm font-semibold text-yellow-300 shrink-0">ชื่อตัวละคร:</span>
                         <input id="character-name-input" type="text" oninput="updateCharacterName(this.value)"
                             placeholder="กรอกชื่อตัวละคร..."
-                            class="w-44 sm:w-64 px-3 py-1.5 rounded-xl bg-[#1A1F29] border border-yellow-400/50 text-yellow-300 text-base sm:text-xl font-extrabold focus:outline-none focus:border-yellow-300">
+                            class="w-44 sm:w-56 px-3 py-1.5 rounded-xl bg-[#1A1F29] border border-yellow-400/50 text-yellow-300 text-base sm:text-lg font-extrabold focus:outline-none focus:border-yellow-300">
                     </div>
 
-                    <div class="px-3 py-2 rounded-xl bg-yellow-500/10 border border-yellow-400/40 flex items-center gap-2.5">
-                        <i class="fa-solid fa-landmark text-yellow-300 text-base sm:text-lg shrink-0"></i>
+                    <div class="px-3 py-1.5 rounded-xl bg-yellow-500/10 border border-yellow-400/40 flex items-center gap-2.5">
+                        <i class="fa-solid fa-landmark text-yellow-300 text-base shrink-0"></i>
                         <div class="flex flex-col">
-                            <span class="text-xs sm:text-sm font-bold text-yellow-300 leading-tight">กำหนดจ่ายภาษีกิจการ</span>
-                            <span id="navbar-tax-countdown" class="text-xs sm:text-sm font-extrabold text-yellow-300 tabular-nums whitespace-nowrap leading-snug">กำลังคำนวณ...</span>
+                            <span class="text-xs font-bold text-yellow-300 leading-tight">กำหนดจ่ายภาษีกิจการ</span>
+                            <span id="navbar-tax-countdown" class="text-xs font-extrabold text-yellow-300 tabular-nums whitespace-nowrap leading-snug">กำลังคำนวณ...</span>
                         </div>
                     </div>
 
-                    <div class="px-3 py-2 rounded-xl bg-yellow-500/10 border border-yellow-400/40 flex items-center gap-2">
-                        <i class="fa-solid fa-server text-yellow-300 text-base sm:text-lg shrink-0"></i>
-                        <span class="text-sm sm:text-base font-extrabold text-yellow-300 whitespace-nowrap">เซิร์ฟเวอร์ Glendale</span>
+                    <div class="px-3 py-1.5 rounded-xl bg-yellow-500/10 border border-yellow-400/40 flex items-center gap-2">
+                        <i class="fa-solid fa-server text-yellow-300 text-base shrink-0"></i>
+                        <span class="text-xs sm:text-sm font-extrabold text-yellow-300 whitespace-nowrap">เซิร์ฟเวอร์ Glendale</span>
+                    </div>
+                </div>
+
+                <!-- กรอบสีแดงด้านบน: แสดงอนิเมชั่น One State RP + ชื่อ Mr Boonperm + รถขับไปมา -->
+                <div class="relative overflow-hidden rounded-2xl border border-red-500/70 bg-[#111622] h-28 sm:h-32 flex-1 min-w-[260px] max-w-xl flex items-center justify-between px-3.5 py-2 shadow-lg">
+                    <img src="กลางคืนขับรถสปอร์ตฝ่านีออนเมือง Dahlia (0.25x).gif" alt="One State RP Animation"
+                        onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80';"
+                        class="absolute inset-0 w-full h-full object-cover opacity-55 pointer-events-none">
+                    <div class="absolute inset-0 bg-gradient-to-r from-[#0B0E14]/85 via-[#0B0E14]/55 to-[#0B0E14]/85 pointer-events-none"></div>
+                    <div class="onestate-scanline absolute inset-y-0 left-0 w-1/3 pointer-events-none bg-gradient-to-r from-transparent via-amber-400/20 to-transparent"></div>
+
+                    <!-- รถจริงขับไปมาภายในกรอบ -->
+                    <div class="absolute inset-x-0 bottom-1 h-9 pointer-events-none overflow-hidden z-10">
+                        <div class="onestate-car-ltr absolute bottom-0 left-0 flex items-center">
+                            <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=240&q=70"
+                                alt="รถสปอร์ตขับไปทางขวา"
+                                class="w-14 h-8 object-cover rounded-md border border-white/30 shadow-[0_0_12px_rgba(251,191,36,0.55)]">
+                        </div>
+                        <div class="onestate-car-rtl absolute bottom-1 left-0 flex items-center">
+                            <img src="https://images.unsplash.com/photo-1593950315186-76a92975b60c?auto=format&fit=crop&w=240&q=70"
+                                alt="รถสายตรวจขับไปทางซ้าย"
+                                class="w-12 h-7 object-cover rounded-md border border-sky-300/30 shadow-[0_0_10px_rgba(56,189,248,0.45)]">
+                        </div>
+                    </div>
+
+                    <div class="relative z-20 flex flex-col justify-between h-full py-0.5 min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2 py-0.5 rounded-md bg-amber-400/20 border border-amber-400/50 text-amber-300 text-[11px] font-extrabold tracking-wide uppercase whitespace-nowrap">ONE STATE RP</span>
+                            <span id="onestate-banner-character" class="text-white/55 text-xs sm:text-sm font-bold tracking-wide whitespace-nowrap">Mr Boonperm</span>
+                        </div>
+                        <p id="onestate-banner-subtitle" class="text-[11px] sm:text-xs font-semibold text-white/55 truncate">ระบบบริหารอาณาจักรธุรกิจ ร้านค้า และอสังหาริมทรัพย์แห่งเมือง Glendale • Mr Boonperm</p>
+                    </div>
+
+                    <div class="relative z-20 flex flex-col items-end justify-between h-full py-0.5 shrink-0">
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 whitespace-nowrap">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                            LIVE
+                        </span>
+                        <span class="onestate-float w-8 h-8 rounded-lg bg-amber-500/25 border border-amber-400/40 text-amber-300 flex items-center justify-center">
+                            <i class="fa-solid fa-car text-sm"></i>
+                        </span>
                     </div>
                 </div>
             </div>
@@ -296,65 +337,6 @@
 
     <!-- Main Content -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
-
-        <!-- อนิเมชั่นธีมเกม One State RP บริเวณพื้นที่ว่างด้านบน -->
-        <section class="relative overflow-hidden rounded-2xl glass-card border border-amber-500/30 px-4 py-3.5 sm:px-6 sm:py-4 shadow-lg">
-            <div class="absolute inset-0 pointer-events-none bg-gradient-to-r from-amber-500/10 via-sky-500/10 to-emerald-500/10"></div>
-            <div class="onestate-scanline absolute inset-y-0 left-0 w-1/3 pointer-events-none bg-gradient-to-r from-transparent via-amber-400/15 to-transparent"></div>
-
-            <!-- เส้นขอบตึกเมือง Glendale เคลื่อนไหว -->
-            <div class="absolute inset-x-0 bottom-0 h-12 opacity-25 pointer-events-none overflow-hidden">
-                <div class="onestate-skyline-track h-full">
-                    <svg class="w-1/2 h-full text-amber-400" viewBox="0 0 1200 120" preserveAspectRatio="none" fill="currentColor">
-                        <path d="M0,120 L0,70 L35,70 L35,45 L75,45 L75,85 L110,85 L110,30 L165,30 L165,65 L205,65 L205,20 L255,20 L255,75 L300,75 L300,40 L355,40 L355,90 L400,90 L400,15 L460,15 L460,60 L510,60 L510,35 L565,35 L565,80 L615,80 L615,25 L675,25 L675,70 L725,70 L725,45 L785,45 L785,85 L835,85 L835,18 L895,18 L895,62 L945,62 L945,38 L1005,38 L1005,78 L1055,78 L1055,28 L1120,28 L1120,68 L1165,68 L1165,50 L1200,50 L1200,120 Z"/>
-                    </svg>
-                    <svg class="w-1/2 h-full text-amber-400" viewBox="0 0 1200 120" preserveAspectRatio="none" fill="currentColor">
-                        <path d="M0,120 L0,70 L35,70 L35,45 L75,45 L75,85 L110,85 L110,30 L165,30 L165,65 L205,65 L205,20 L255,20 L255,75 L300,75 L300,40 L355,40 L355,90 L400,90 L400,15 L460,15 L460,60 L510,60 L510,35 L565,35 L565,80 L615,80 L615,25 L675,25 L675,70 L725,70 L725,45 L785,45 L785,85 L835,85 L835,18 L895,18 L895,62 L945,62 L945,38 L1005,38 L1005,78 L1055,78 L1055,28 L1120,28 L1120,68 L1165,68 L1165,50 L1200,50 L1200,120 Z"/>
-                    </svg>
-                </div>
-            </div>
-
-            <!-- รถขับไปมาบนถนนด้านล่าง -->
-            <div class="absolute inset-x-0 bottom-1.5 h-5 pointer-events-none overflow-hidden">
-                <div class="onestate-car-ltr absolute bottom-0 left-0 flex items-center gap-1 text-amber-300 drop-shadow-[0_0_8px_rgba(251,191,36,0.75)]">
-                    <i class="fa-solid fa-car-side text-sm sm:text-base"></i>
-                    <span class="w-2.5 h-0.5 rounded-full bg-amber-200/80"></span>
-                </div>
-                <div class="onestate-car-rtl absolute bottom-0.5 left-0 flex items-center gap-1 text-sky-400 drop-shadow-[0_0_8px_rgba(56,189,248,0.75)]">
-                    <i class="fa-solid fa-car-side text-xs sm:text-sm"></i>
-                </div>
-            </div>
-
-            <div class="relative z-10 flex flex-wrap items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
-                    <div class="onestate-float w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-yellow-600 text-black flex items-center justify-center shadow-lg shadow-amber-500/30 shrink-0">
-                        <i class="fa-solid fa-city text-lg"></i>
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <span class="text-sm sm:text-base font-extrabold tracking-wide text-amber-300 uppercase">ONE STATE RP</span>
-                            <span id="onestate-banner-character" class="px-2 py-0.5 rounded-lg text-xs sm:text-sm font-extrabold bg-yellow-400/20 text-yellow-300 border border-yellow-400/40">Mr Boonperm</span>
-                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
-                                LIVE EMPIRE
-                            </span>
-                        </div>
-                        <p id="onestate-banner-subtitle" class="text-xs text-gray-300 mt-0.5">ระบบบริหารอาณาจักรธุรกิจ ร้านค้า และอสังหาริมทรัพย์แห่งเมือง Glendale • Mr Boonperm</p>
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-2 text-xs font-semibold">
-                    <span class="px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-300 border border-amber-500/30 flex items-center gap-1.5">
-                        <i class="fa-solid fa-store animate-pulse"></i>
-                        <span>Retail &amp; Trade</span>
-                    </span>
-                    <span class="px-2.5 py-1 rounded-xl bg-sky-500/15 text-sky-400 border border-sky-500/30 flex items-center gap-1.5">
-                        <i class="fa-solid fa-building animate-pulse"></i>
-                        <span>Real Estate</span>
-                    </span>
-                </div>
-            </div>
-        </section>
 
         <!-- แถบแจ้งเตือนเร่งด่วน -->
         <div id="alerts-banner" class="hidden space-y-2"></div>
