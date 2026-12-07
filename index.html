@@ -916,11 +916,7 @@
                             </div>
 
                             <div class="p-2.5 space-y-2">
-                                <div class="flex items-start justify-between gap-1.5">
-                                    <h3 class="text-sm font-bold text-white leading-snug truncate">${escapeHtml(biz.name)}</h3>
-                                </div>
-
-                                <div class="grid grid-cols-2 gap-1.5 text-center">
+                                <div class="grid grid-cols-3 gap-1.5 text-center">
                                     <div class="p-1.5 rounded-lg bg-[#1A1F29]/80 border border-[#22283A]">
                                         <div class="text-[10px] text-gray-400 leading-none">ยอดกิจการ</div>
                                         <div class="text-xs sm:text-sm font-extrabold text-emerald-400 mt-0.5 tabular-nums">${formatCurrency(biz.balance)}</div>
@@ -928,6 +924,10 @@
                                     <div class="p-1.5 rounded-lg bg-[#1A1F29]/80 border border-[#22283A]">
                                         <div class="text-[10px] text-gray-400 leading-none">กำไรสุทธิ</div>
                                         <div class="text-xs sm:text-sm font-extrabold text-yellow-300 mt-0.5 tabular-nums">${formatCurrency(biz.profit)}</div>
+                                    </div>
+                                    <div class="p-1.5 rounded-lg bg-[#1A1F29]/80 border border-[#22283A]">
+                                        <div class="text-[10px] text-gray-400 leading-none">ค่าภาษี</div>
+                                        <div class="text-xs sm:text-sm font-extrabold text-sky-400 mt-0.5 tabular-nums">${formatCurrency(biz.taxAmount || 0)}</div>
                                     </div>
                                 </div>
 
