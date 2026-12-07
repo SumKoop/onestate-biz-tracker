@@ -391,7 +391,7 @@
                 </div>
 
                 <!-- ยอดเงินและภาษี -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     <div>
                         <label class="block text-xs text-gray-300 mb-1">ยอดกิจการ ($)</label>
                         <input id="biz-balance" type="number" min="0" value="0"
@@ -405,11 +405,6 @@
                     <div>
                         <label class="block text-xs text-gray-300 mb-1">ค่าภาษี ($)</label>
                         <input id="biz-tax-amount" type="number" min="0" value="0"
-                            class="w-full px-3 py-2 rounded-xl bg-[#1A1F29] border border-[#2D3545] text-white text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs text-gray-300 mb-1">เวลาจ่ายภาษี (ชั่วโมง)</label>
-                        <input id="biz-tax-hours" type="number" min="0" value="24"
                             class="w-full px-3 py-2 rounded-xl bg-[#1A1F29] border border-[#2D3545] text-white text-sm">
                     </div>
                 </div>
@@ -998,7 +993,7 @@
                     }
 
                     if (prodRem === 0) {
-                        const targetSold = Math.min(Number(biz.maxSold) || 96, 64);
+                        const targetSold = Math.min(Number(biz.maxSold) || 96, 60);
                         if ((Number(biz.sold) || 0) !== targetSold) {
                             biz.sold = targetSold;
                             needSave = true;
@@ -1217,7 +1212,6 @@
             document.getElementById('biz-balance').value = 0;
             document.getElementById('biz-profit').value = 0;
             document.getElementById('biz-tax-amount').value = 0;
-            document.getElementById('biz-tax-hours').value = 24;
 
             toggleCategoryFields();
             renderPresetGallery();
@@ -1231,7 +1225,6 @@
 
             const now = Date.now();
             const prodRem = formatDurationParts(Math.max(0, (biz.prodEndsAt || now) - now));
-            const taxRem = formatDurationParts(Math.max(0, (biz.taxEndsAt || now) - now));
 
             document.getElementById('modal-title').textContent = 'แก้ไขชื่อร้านและข้อมูล';
             document.getElementById('biz-id').value = biz.id;
@@ -1251,7 +1244,6 @@
             document.getElementById('biz-balance').value = biz.balance ?? 0;
             document.getElementById('biz-profit').value = biz.profit ?? 0;
             document.getElementById('biz-tax-amount').value = biz.taxAmount ?? 0;
-            document.getElementById('biz-tax-hours').value = Math.max(0, Math.round((taxRem.totalSec) / 3600));
 
             toggleCategoryFields();
             renderPresetGallery();
@@ -1272,8 +1264,6 @@
             const balance = Number(document.getElementById('biz-balance').value) || 0;
             const profit = Number(document.getElementById('biz-profit').value) || 0;
             const taxAmount = Number(document.getElementById('biz-tax-amount').value) || 0;
-            const taxHours = Math.max(0, Number(document.getElementById('biz-tax-hours').value) || 0);
-            const taxEndsAt = Date.now() + taxHours * 3600 * 1000;
 
             if (!name) return;
 
@@ -1287,9 +1277,7 @@
                         image,
                         balance,
                         profit,
-                        taxAmount,
-                        taxEndsAt,
-                        alertedTaxZero: taxHours > 0 ? false : existing.alertedTaxZero
+                        taxAmount
                     });
 
                     if (category === 'realty') {
@@ -1319,7 +1307,7 @@
                     balance,
                     profit,
                     taxAmount,
-                    taxEndsAt,
+                    taxEndsAt: Date.now() + 48 * 3600 * 1000,
                     alertedTaxZero: false
                 };
 
