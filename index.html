@@ -156,17 +156,17 @@
     <header class="sticky top-0 z-30 bg-[#12151B]/90 backdrop-blur-xl border-b border-[#2D3545]">
         <div class="max-w-7xl mx-auto px-3.5 sm:px-6 py-3 flex items-center justify-between gap-2">
             <!-- ภาพตัวละครมุมซ้ายบน + ชื่อตัวละครที่แก้ไขได้ + โลโก้แอป -->
-            <div class="flex items-center gap-3 sm:gap-4 min-w-0">
-                <div class="relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden border-2 border-yellow-400 shadow-lg shadow-amber-500/25 shrink-0 bg-[#1A1F29]">
-                    <img id="character-avatar-img" src="character.jpg" alt="รูปตัวละคร One State RP" class="w-full h-full object-cover object-top" onerror="this.onerror=null;this.src='https://placehold.co/128x128/1A1F29/FACC15?text=1S';">
+            <div class="flex items-center gap-3.5 sm:gap-5 min-w-0">
+                <div class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-yellow-400 shadow-xl shadow-amber-500/25 shrink-0 bg-[#1A1F29]">
+                    <img id="character-avatar-img" src="character.jpg" alt="รูปตัวละคร One State RP" class="w-full h-full object-cover object-top" onerror="this.onerror=null;this.src='https://placehold.co/192x192/1A1F29/FACC15?text=1S';">
                 </div>
                 <div class="min-w-0">
                     <div class="flex items-center gap-2 min-w-0">
                         <input type="text" id="character-name-input" maxlength="32" aria-label="ชื่อตัวละคร" placeholder="ชื่อตัวละคร" onchange="updateCharacterName()"
-                            class="bg-transparent border-b-2 border-yellow-400/50 focus:border-yellow-300 text-base sm:text-xl font-extrabold tracking-tight text-yellow-300 focus:outline-none w-36 sm:w-56 truncate">
+                            class="bg-transparent border-b-2 border-yellow-400/50 focus:border-yellow-300 text-lg sm:text-2xl font-extrabold tracking-tight text-yellow-300 focus:outline-none w-40 sm:w-64 truncate">
                         <i class="fa-solid fa-pen text-xs text-yellow-400/80 shrink-0" title="คลิกเพื่อแก้ไขชื่อตัวละคร"></i>
                     </div>
-                    <div class="flex items-center gap-1.5 mt-0.5">
+                    <div class="flex items-center gap-1.5 mt-1">
                         <span class="text-xs sm:text-sm font-bold text-white truncate">ONE STATE RP</span>
                         <span class="hidden md:inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-yellow-400/15 text-yellow-300 border border-yellow-400/30">
                             All-In-One Tracker
@@ -230,24 +230,24 @@
                     </div>
                 </div>
 
-                <!-- กล่อง เงิน / ทอง / เลเวล (แก้ไขตัวเลขได้) -->
-                <div class="grid grid-cols-3 gap-2.5 bg-[#12151B] border border-[#2D3545] rounded-2xl p-2.5">
-                    <div class="bg-[#1A1F29] border border-emerald-500/30 rounded-xl px-3 py-2 min-w-[100px] sm:min-w-[125px]">
-                        <label for="player-stat-money" class="block text-xs font-bold text-emerald-400">เงิน ($)</label>
-                        <input type="number" id="player-stat-money" min="0" step="1" onchange="updatePlayerStats()"
-                            class="w-full bg-transparent font-mono text-base sm:text-lg font-extrabold text-white focus:outline-none focus:text-emerald-300 mt-0.5">
+                <!-- กล่อง เงิน / ทอง / เลเวล (แก้ไขตัวเลขได้ + รูปแบบคอมม่าเช่น 9,999,999) -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-[#12151B] border border-[#2D3545] rounded-2xl p-2.5">
+                    <div class="bg-[#1A1F29] border border-emerald-500/35 rounded-xl px-3.5 py-2.5 min-w-[140px] sm:min-w-[165px]">
+                        <label for="player-stat-money" class="block text-xs sm:text-sm font-extrabold text-emerald-400">เงิน (บาท)</label>
+                        <input type="text" inputmode="numeric" id="player-stat-money" onchange="updatePlayerStats()"
+                            class="w-full bg-transparent font-mono text-lg sm:text-2xl font-extrabold text-white focus:outline-none focus:text-emerald-300 mt-0.5">
                     </div>
 
-                    <div class="bg-[#1A1F29] border border-yellow-400/30 rounded-xl px-3 py-2 min-w-[85px] sm:min-w-[100px]">
-                        <label for="player-stat-gold" class="block text-xs font-bold text-yellow-300">ทอง</label>
-                        <input type="number" id="player-stat-gold" min="0" step="1" onchange="updatePlayerStats()"
-                            class="w-full bg-transparent font-mono text-base sm:text-lg font-extrabold text-yellow-300 focus:outline-none focus:text-yellow-200 mt-0.5">
+                    <div class="bg-[#1A1F29] border border-yellow-400/35 rounded-xl px-3.5 py-2.5 min-w-[110px] sm:min-w-[125px]">
+                        <label for="player-stat-gold" class="block text-xs sm:text-sm font-extrabold text-yellow-300">ทอง</label>
+                        <input type="text" inputmode="numeric" id="player-stat-gold" onchange="updatePlayerStats()"
+                            class="w-full bg-transparent font-mono text-lg sm:text-2xl font-extrabold text-yellow-300 focus:outline-none focus:text-yellow-200 mt-0.5">
                     </div>
 
-                    <div class="bg-[#1A1F29] border border-cyan-400/30 rounded-xl px-3 py-2 min-w-[85px] sm:min-w-[100px]">
-                        <label for="player-stat-level" class="block text-xs font-bold text-cyan-300">เลเวล</label>
-                        <input type="number" id="player-stat-level" min="1" step="1" onchange="updatePlayerStats()"
-                            class="w-full bg-transparent font-mono text-base sm:text-lg font-extrabold text-cyan-300 focus:outline-none focus:text-cyan-200 mt-0.5">
+                    <div class="bg-[#1A1F29] border border-cyan-400/35 rounded-xl px-3.5 py-2.5 min-w-[110px] sm:min-w-[125px]">
+                        <label for="player-stat-level" class="block text-xs sm:text-sm font-extrabold text-cyan-300">เลเวล</label>
+                        <input type="text" inputmode="numeric" id="player-stat-level" onchange="updatePlayerStats()"
+                            class="w-full bg-transparent font-mono text-lg sm:text-2xl font-extrabold text-cyan-300 focus:outline-none focus:text-cyan-200 mt-0.5">
                     </div>
                 </div>
             </div>
@@ -568,7 +568,7 @@
         let settings = {
             isMuted: false,
             characterName: 'ตัวละครของฉัน',
-            playerMoney: 2238634,
+            playerMoney: 9999999,
             playerGold: 68,
             playerLevel: 15
         };
@@ -890,7 +890,7 @@
                     settings = Object.assign({
                         isMuted: false,
                         characterName: 'ตัวละครของฉัน',
-                        playerMoney: 2238634,
+                        playerMoney: 9999999,
                         playerGold: 68,
                         playerLevel: 15
                     }, parsed.settings || {});
@@ -911,6 +911,10 @@
                         if (biz.prodRemaining === 0) {
                             biz.prodRunning = false;
                             biz.prodTargetTime = null;
+                            if (biz.category !== 'realestate') {
+                                biz.salesMax = Math.max(96, Number(biz.salesMax) || 96);
+                                biz.salesCurrent = 64;
+                            }
                         }
                     }
                 });
@@ -954,22 +958,37 @@
             }
         }
 
+        function parseFormattedNumber(val) {
+            const digitsOnly = String(val ?? '').replace(/[^0-9]/g, '');
+            return parseInt(digitsOnly, 10) || 0;
+        }
+
+        function formatCommaNumber(num) {
+            return Math.max(0, Math.floor(Number(num) || 0)).toLocaleString('en-US');
+        }
+
         function syncPlayerStatsInputs() {
             const moneyInput = document.getElementById('player-stat-money');
             const goldInput = document.getElementById('player-stat-gold');
             const levelInput = document.getElementById('player-stat-level');
-            if (moneyInput) moneyInput.value = Math.max(0, parseInt(settings.playerMoney) || 0);
-            if (goldInput) goldInput.value = Math.max(0, parseInt(settings.playerGold) || 0);
-            if (levelInput) levelInput.value = Math.max(1, parseInt(settings.playerLevel) || 1);
+            if (moneyInput && document.activeElement !== moneyInput) {
+                moneyInput.value = formatCommaNumber(settings.playerMoney);
+            }
+            if (goldInput && document.activeElement !== goldInput) {
+                goldInput.value = formatCommaNumber(settings.playerGold);
+            }
+            if (levelInput && document.activeElement !== levelInput) {
+                levelInput.value = formatCommaNumber(Math.max(1, parseInt(settings.playerLevel) || 1));
+            }
         }
 
         function updatePlayerStats() {
             const moneyInput = document.getElementById('player-stat-money');
             const goldInput = document.getElementById('player-stat-gold');
             const levelInput = document.getElementById('player-stat-level');
-            settings.playerMoney = Math.max(0, parseInt(moneyInput?.value) || 0);
-            settings.playerGold = Math.max(0, parseInt(goldInput?.value) || 0);
-            settings.playerLevel = Math.max(1, parseInt(levelInput?.value) || 1);
+            settings.playerMoney = Math.max(0, parseFormattedNumber(moneyInput?.value));
+            settings.playerGold = Math.max(0, parseFormattedNumber(goldInput?.value));
+            settings.playerLevel = Math.max(1, parseFormattedNumber(levelInput?.value));
             syncPlayerStatsInputs();
             saveData();
             showToast('บันทึกข้อมูล เงิน / ทอง / เลเวล แล้ว', 'success');
@@ -990,12 +1009,11 @@
 
         function formatProdTime(sec, isRealEstate = false) {
             sec = Math.max(0, Math.floor(sec));
-            if (sec === 0) return isRealEstate ? '00:00:00 (ครบกำหนดจ่ายภาษีแล้ว!)' : '00:00:00 (พร้อมเติมสินค้าแล้ว!)';
+            if (sec === 0) return isRealEstate ? '0 ชม. 0 นาที 0 วิ. (ครบกำหนดจ่ายภาษีแล้ว!)' : '0 ชม. 0 นาที 0 วิ. (พร้อมเติมสินค้าแล้ว!)';
             const h = Math.floor(sec / 3600);
             const m = Math.floor((sec % 3600) / 60);
             const s = sec % 60;
-            const pad = (n) => String(n).padStart(2, '0');
-            return `${h} ชม. ${pad(m)} นาที ${pad(s)} วิ.`;
+            return `${h} ชม. ${m} นาที ${s} วิ.`;
         }
 
         // ==========================================
@@ -1158,14 +1176,19 @@
                     if (rem === 0) {
                         biz.prodRunning = false;
                         biz.prodTargetTime = null;
+                        const isRealEstate = (biz.category || detectCategoryFromName(biz.name)) === 'realestate';
+                        if (!isRealEstate) {
+                            biz.salesMax = Math.max(96, Number(biz.salesMax) || 96);
+                            biz.salesCurrent = 64;
+                            biz.productValue = biz.salesCurrent * (biz.pricePerUnit || 500);
+                        }
                         if (!biz.prodNotified) {
                             biz.prodNotified = true;
                             alertTriggered = true;
                             playAlertTone('prod');
-                            const isRealEstate = (biz.category || detectCategoryFromName(biz.name)) === 'realestate';
                             const msg = isRealEstate
                                 ? `🔴 "${biz.name}" เวลาจ่ายภาษีครบแล้ว!`
-                                : `🔴 "${biz.name}" เวลาเติมสินค้าครบแล้ว!`;
+                                : `🔴 "${biz.name}" เวลาเติมสินค้าครบแล้ว! การขายเป็น 64/96 ชิ้น`;
                             showToast(msg, 'danger');
                             sendSystemNotification('One State RP - แจ้งเตือนเวลา', msg);
                         }
@@ -1175,7 +1198,11 @@
 
             if (stateChanged || alertTriggered) {
                 saveData();
-                renderAlertsBanner();
+                if (alertTriggered) {
+                    renderAll();
+                } else {
+                    renderAlertsBanner();
+                }
             }
             updateLiveTimersDOM(taxInfo);
         }
@@ -1276,8 +1303,8 @@
                     alerts.push({
                         bizId: biz.id,
                         text: isRealEstate
-                            ? `กิจการ "${biz.name}" เวลาจ่ายภาษีครบ 00:00:00 แล้ว!`
-                            : `กิจการ "${biz.name}" เวลาเติมสินค้าครบ 00:00:00 แล้ว!`
+                            ? `กิจการ "${biz.name}" เวลาจ่ายภาษีครบ 0 ชม. 0 นาที 0 วิ. แล้ว!`
+                            : `กิจการ "${biz.name}" เวลาเติมสินค้าครบ 0 ชม. 0 นาที 0 วิ. แล้ว! การขาย ${biz.salesCurrent}/${biz.salesMax} ชิ้น`
                     });
                 }
             });
@@ -1410,8 +1437,8 @@
 
                         <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
                             <div class="flex items-center gap-2.5">
-                                <span class="text-xs font-extrabold text-amber-300">การขาย:</span>
-                                <span class="font-mono text-xs sm:text-sm font-extrabold text-white">${biz.salesCurrent}/${biz.salesMax} ชิ้น</span>
+                                <span class="text-xs font-extrabold ${isProdZero ? 'text-rose-300' : 'text-amber-300'}">การขาย:</span>
+                                <span class="font-mono text-xs sm:text-sm font-extrabold ${isProdZero ? 'text-rose-200' : 'text-white'}">${biz.salesCurrent}/${biz.salesMax} ชิ้น</span>
                                 <span class="text-xs text-gray-300">• มูลค่า: <strong class="font-mono text-emerald-400">$ ${formatMoney(biz.productValue)}</strong></span>
                             </div>
 
@@ -1439,7 +1466,7 @@
                                     </div>
                                     <p class="text-[11px] sm:text-xs ${isProdZero ? 'text-rose-300 font-bold' : 'text-gray-400'} mt-0.5 truncate">
                                         ${isProdZero
-                                            ? (isRealEstate ? '⚠️ เวลาจ่ายภาษีครบกำหนดแล้ว กดรีเซ็ตเพื่อเริ่มรอบใหม่' : '⚠️ เวลาเติมสินค้าหมดเวลาแล้ว กดรีเซ็ตเพื่อเริ่มรอบใหม่')
+                                            ? (isRealEstate ? '⚠️ เวลาจ่ายภาษีครบกำหนดแล้ว กดรีเซ็ตเพื่อเริ่มรอบใหม่' : '⚠️ เวลาเติมสินค้าหมดเวลาแล้ว การขายเป็น 64/96 ชิ้น')
                                             : escapeHtml(presetObj.label)}
                                     </p>
                                 </div>
@@ -1589,8 +1616,8 @@
             renderAll();
             showToast(
                 isRealEstate
-                    ? `รีเซ็ตเวลาจ่ายภาษีของ "${biz.name}" เป็น 5 ชั่วโมง 00 นาที 00 วินาที แล้ว`
-                    : `รีเซ็ตเวลาเติมสินค้าของ "${biz.name}" เป็น 5 ชั่วโมง 00 นาที 00 วินาที แล้ว`,
+                    ? `รีเซ็ตเวลาจ่ายภาษีของ "${biz.name}" เป็น 5 ชั่วโมง 0 นาที 0 วินาที แล้ว`
+                    : `รีเซ็ตเวลาเติมสินค้าของ "${biz.name}" เป็น 5 ชั่วโมง 0 นาที 0 วินาที แล้ว`,
                 'success'
             );
         }
@@ -1762,12 +1789,16 @@
             const supplyMax = Math.max(1, parseInt(document.getElementById('form-supply-max').value) || 120);
             const supplyCurrent = Math.max(0, Math.min(supplyMax, parseInt(document.getElementById('form-supply-cur').value) || 0));
             const salesMax = Math.max(1, parseInt(document.getElementById('form-sales-max').value) || 96);
-            const salesCurrent = Math.max(0, Math.min(salesMax, parseInt(document.getElementById('form-sales-cur').value) || 0));
+            let salesCurrent = Math.max(0, Math.min(salesMax, parseInt(document.getElementById('form-sales-cur').value) || 0));
 
             const prodRemaining =
                 (Math.max(0, parseInt(document.getElementById('prod-rem-h').value) || 0) * 3600) +
                 (Math.max(0, Math.min(59, parseInt(document.getElementById('prod-rem-m').value) || 0)) * 60) +
                 Math.max(0, Math.min(59, parseInt(document.getElementById('prod-rem-s').value) || 0));
+
+            if (prodRemaining === 0 && category !== 'realestate') {
+                salesCurrent = 64;
+            }
 
             const now = Date.now();
             const payload = {
