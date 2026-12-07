@@ -195,19 +195,11 @@
                         </select>
 
                         <button id="mute-btn" onclick="toggleMute()" title="เปิด/ปิดเสียงแจ้งเตือน"
-                            class="p-2 rounded-xl bg-[#1A1F29] hover:bg-[#222834] text-gray-300 border border-[#2D3545] transition">
-                            <i id="mute-icon" class="fa-solid fa-volume-high"></i>
-                        </button>
-                    </div>
-                    <span class="text-base sm:text-xl font-extrabold tracking-wide text-yellow-300 whitespace-nowrap">เซิร์ฟเวอร์ Glendale</span>
-                </div>
-
-                <!-- ปุ่มซ้อนบนล่าง: + เพิ่มร้าน/กิจการ และ รีเซ็ตค่าเริ่มต้น -->
+                <!-- ปุ่มซ้อนบนล่าง: เพิ่มร้าน/กิจการ และ รีเซ็ตค่าเริ่มต้น -->
                 <div class="flex flex-col gap-1.5 min-w-[148px]">
                     <button onclick="openAddBusinessModal()"
                         class="w-full px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-black font-bold text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-1.5 active:scale-95">
-                        <i class="fa-solid fa-plus"></i>
-                        <span>+ เพิ่มร้าน/กิจการ</span>
+                        <span>เพิ่มร้าน/กิจการ</span>
                     </button>
                     <button onclick="resetAllData()" title="รีเซ็ตข้อมูลทั้งหมดกลับเป็นค่าเริ่มต้น"
                         class="w-full px-3.5 py-1.5 rounded-xl bg-[#1A1F29] hover:bg-red-500/20 text-gray-300 hover:text-red-300 border border-[#2D3545] hover:border-red-500/40 text-xs font-semibold transition flex items-center justify-center gap-1.5">
@@ -226,7 +218,7 @@
         <div id="alerts-banner" class="hidden space-y-2"></div>
 
         <!-- สรุปภาพรวมกิจการ -->
-        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
                 <span class="text-xs text-gray-400">จำนวนกิจการทั้งหมด</span>
                 <div class="mt-2 flex items-end justify-between">
@@ -250,10 +242,18 @@
             </div>
 
             <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
-                <span class="text-xs text-gray-400">สถานะการผลิต & ภาษี</span>
+                <span class="text-xs text-gray-400">สถานะการผลิต</span>
                 <div class="mt-2 flex items-center justify-between">
-                    <span id="summary-urgent-count" class="text-lg font-bold text-red-400">0 รายการต้องจัดการ</span>
-                    <i class="fa-solid fa-clock-rotate-left text-gray-500"></i>
+                    <span id="summary-production-count" class="text-lg font-bold text-amber-300 tabular-nums">0 ร้าน</span>
+                    <i class="fa-solid fa-boxes-stacked text-amber-400"></i>
+                </div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+                <span class="text-xs text-gray-400">ภาษี</span>
+                <div class="mt-2 flex items-center justify-between">
+                    <span id="summary-total-tax" class="text-lg sm:text-xl font-extrabold text-sky-400 tabular-nums">$0</span>
+                    <i class="fa-solid fa-landmark text-sky-400"></i>
                 </div>
             </div>
         </section>
@@ -380,7 +380,7 @@
                 </div>
 
                 <!-- ยอดเงินและภาษี -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     <div>
                         <label class="block text-xs text-gray-300 mb-1">ยอดกิจการ ($)</label>
                         <input id="biz-balance" type="number" min="0" value="0"
@@ -389,6 +389,11 @@
                     <div>
                         <label class="block text-xs text-gray-300 mb-1">กำไรสุทธิ ($)</label>
                         <input id="biz-profit" type="number" value="0"
+                            class="w-full px-3 py-2 rounded-xl bg-[#1A1F29] border border-[#2D3545] text-white text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-300 mb-1">ค่าภาษี ($)</label>
+                        <input id="biz-tax-amount" type="number" min="0" value="0"
                             class="w-full px-3 py-2 rounded-xl bg-[#1A1F29] border border-[#2D3545] text-white text-sm">
                     </div>
                     <div>
@@ -415,36 +420,31 @@
         const STORAGE_KEY = 'one_state_biz_tracker_v1';
 
         const ONE_STATE_PRESETS = [
-            {
-                name: 'ร้านขายของชำชายหาด',
-                tag: 'Convenience',
-                url: 'https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=800&q=80'
-            },
-            {
-                name: 'โชว์รูมรถสปอร์ต',
-                tag: 'Auto Dealer',
-                url: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80'
-            },
-            {
-                name: 'คาเฟ่และร้านอาหาร',
-                tag: 'Food & Drink',
-                url: 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&q=80'
-            },
-            {
-                name: 'คลับ & บาร์ยามค่ำคืน',
-                tag: 'Nightlife',
-                url: 'https://images.unsplash.com/photo-1566417713940-fe7c737a9ef2?auto=format&fit=crop&w=800&q=80'
-            },
-            {
-                name: 'คอนโดหรูใจกลางเมือง',
-                tag: 'Condo',
-                url: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'
-            },
-            {
-                name: 'บ้านเดี่ยวริมทะเล',
-                tag: 'Villa',
-                url: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=80'
-            }
+            { name: 'ร้านขายของชำชายหาด 1', tag: 'Shop', url: 'https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=800&q=80' },
+            { name: 'ร้านค้าปลีกมินิมาร์ท', tag: 'Shop', url: 'https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&w=800&q=80' },
+            { name: 'ร้านบูติกและแฟชั่น', tag: 'Shop', url: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=800&q=80' },
+            { name: 'ร้านอุปกรณ์อิเล็กทรอนิกส์', tag: 'Shop', url: 'https://images.unsplash.com/photo-1531297484001-80022131f5a1?auto=format&fit=crop&w=800&q=80' },
+            { name: 'ร้านจำหน่ายอาวุธ & ยุทธภัณฑ์', tag: 'Shop', url: 'https://images.unsplash.com/photo-1595590424283-b8f17842773f?auto=format&fit=crop&w=800&q=80' },
+            { name: 'คอนโดหรูใจกลางเมือง', tag: 'Condo', url: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80' },
+            { name: 'คอนโดตึกสูงวิวเมือง', tag: 'Condo', url: 'https://images.unsplash.com/photo-1460317442991-06093a39303b?auto=format&fit=crop&w=800&q=80' },
+            { name: 'คอนโดโมเดิร์นกลางเมือง', tag: 'Condo', url: 'https://images.unsplash.com/photo-1515263487990-61b07816b324?auto=format&fit=crop&w=800&q=80' },
+            { name: 'บ้านเดี่ยวริมทะเล', tag: 'House', url: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=80' },
+            { name: 'บ้านเดี่ยวสไตล์โมเดิร์น', tag: 'House', url: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80' },
+            { name: 'คฤหาสน์หรูมีสระว่ายน้ำ', tag: 'House', url: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=800&q=80' },
+            { name: 'ชายหาดเกลนเดลยามเช้า', tag: 'Beach', url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80' },
+            { name: 'ชายหาดน้ำใสและต้นปาล์ม', tag: 'Beach', url: 'https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=800&q=80' },
+            { name: 'บีชคลับริมทะเล', tag: 'Beach', url: 'https://images.unsplash.com/photo-1473116763249-2faaef81ccda?auto=format&fit=crop&w=800&q=80' },
+            { name: 'คาเฟ่และร้านอาหาร', tag: 'Food', url: 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&q=80' },
+            { name: 'ร้านอาหารฟาสต์ฟู้ด & เบอร์เกอร์', tag: 'Food', url: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80' },
+            { name: 'ร้านอาหารหรูยามค่ำคืน', tag: 'Food', url: 'https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=800&q=80' },
+            { name: 'ปั๊มน้ำมันและจุดบริการรถ', tag: 'Gas Station', url: 'https://images.unsplash.com/photo-1545262810-77515b7fe7f8?auto=format&fit=crop&w=800&q=80' },
+            { name: 'สถานีบริการเชื้อเพลิงทางหลวง', tag: 'Gas Station', url: 'https://images.unsplash.com/photo-1527018678449-c52c08531d53?auto=format&fit=crop&w=800&q=80' },
+            { name: 'สถานีตำรวจและศูนย์บัญชาการ', tag: 'Police', url: 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=800&q=80' },
+            { name: 'อาคารสำนักงานกฎหมายและรัฐกิจ', tag: 'Police', url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=80' },
+            { name: 'สนามกีฬาและลานแข่งขัน', tag: 'Stadium', url: 'https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=800&q=80' },
+            { name: 'สนามกีฬาขนาดใหญ่ยามค่ำคืน', tag: 'Stadium', url: 'https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?auto=format&fit=crop&w=800&q=80' },
+            { name: 'โชว์รูมรถสปอร์ต', tag: 'Auto', url: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80' },
+            { name: 'คลับ & บาร์ยามค่ำคืน', tag: 'Nightlife', url: 'https://images.unsplash.com/photo-1566417713940-fe7c737a9ef2?auto=format&fit=crop&w=800&q=80' }
         ];
 
         const DEFAULT_BUSINESSES = [
@@ -459,6 +459,7 @@
                 maxSold: 96,
                 balance: 185000,
                 profit: 42500,
+                taxAmount: 4500,
                 prodEndsAt: Date.now() + 2 * 3600 * 1000 + 35 * 60 * 1000 + 20 * 1000,
                 taxEndsAt: Date.now() + 38 * 3600 * 1000,
                 alertedProdZero: false,
@@ -468,11 +469,12 @@
                 id: 'biz-2',
                 name: 'คอนโดมิเนียม ดาวน์ทาวน์',
                 category: 'realty',
-                image: ONE_STATE_PRESETS[4].url,
+                image: ONE_STATE_PRESETS[5].url,
                 rent: 25000,
                 tenant: 'Alex_Glendale',
                 balance: 320000,
                 profit: 95000,
+                taxAmount: 8000,
                 taxEndsAt: Date.now() + 52 * 3600 * 1000,
                 alertedTaxZero: false
             }
@@ -951,7 +953,8 @@
             const now = Date.now();
             let totalBalance = 0;
             let totalProfit = 0;
-            let urgentCount = 0;
+            let productionShopCount = 0;
+            let totalTaxAmount = 0;
             const alertMessages = [];
             let needSave = false;
 
@@ -969,6 +972,7 @@
             businesses.forEach(biz => {
                 totalBalance += Number(biz.balance) || 0;
                 totalProfit += Number(biz.profit) || 0;
+                totalTaxAmount += Number(biz.taxAmount) || 0;
 
                 const rentEl = document.getElementById(`rent-timer-${biz.id}`);
                 if (rentEl) {
@@ -977,6 +981,9 @@
 
                 if (biz.category !== 'realty') {
                     const prodRem = Math.max(0, (biz.prodEndsAt || now) - now);
+                    if (prodRem > 0) {
+                        productionShopCount++;
+                    }
                     const prodTimerEl = document.getElementById(`prod-timer-${biz.id}`);
                     if (prodTimerEl) {
                         prodTimerEl.textContent = formatHMS(prodRem);
@@ -997,7 +1004,6 @@
                             playAlertTone('prod');
                             showToast(`${biz.name} ถึงเวลาเติมสินค้าแล้ว`, 'warning');
                         }
-                        urgentCount++;
                         alertMessages.push(`${biz.name} ถึงเวลาเติมสินค้าแล้ว`);
                     }
                 }
@@ -1014,7 +1020,6 @@
                         playAlertTone('tax');
                         showToast(`${biz.name} ถึงเวลาจ่ายภาษีแล้ว`, 'error');
                     }
-                    urgentCount++;
                     alertMessages.push(`${biz.name} ถึงเวลาจ่ายภาษีแล้ว`);
                 }
             });
@@ -1026,12 +1031,14 @@
             const countEl = document.getElementById('summary-total-count');
             const balEl = document.getElementById('summary-total-balance');
             const profEl = document.getElementById('summary-total-profit');
-            const urgEl = document.getElementById('summary-urgent-count');
+            const prodCountEl = document.getElementById('summary-production-count');
+            const totalTaxEl = document.getElementById('summary-total-tax');
 
             if (countEl) countEl.textContent = String(businesses.length);
             if (balEl) balEl.textContent = formatCurrency(totalBalance);
             if (profEl) profEl.textContent = formatCurrency(totalProfit);
-            if (urgEl) urgEl.textContent = `${urgentCount} รายการต้องจัดการ`;
+            if (prodCountEl) prodCountEl.textContent = `${productionShopCount} ร้าน`;
+            if (totalTaxEl) totalTaxEl.textContent = formatCurrency(totalTaxAmount);
 
             const banner = document.getElementById('alerts-banner');
             if (banner) {
@@ -1150,6 +1157,7 @@
             document.getElementById('biz-tenant').value = '';
             document.getElementById('biz-balance').value = 0;
             document.getElementById('biz-profit').value = 0;
+            document.getElementById('biz-tax-amount').value = 0;
             document.getElementById('biz-tax-hours').value = 24;
 
             toggleCategoryFields();
@@ -1183,6 +1191,7 @@
             document.getElementById('biz-tenant').value = biz.tenant || '';
             document.getElementById('biz-balance').value = biz.balance ?? 0;
             document.getElementById('biz-profit').value = biz.profit ?? 0;
+            document.getElementById('biz-tax-amount').value = biz.taxAmount ?? 0;
             document.getElementById('biz-tax-hours').value = Math.max(0, Math.round((taxRem.totalSec) / 3600));
 
             toggleCategoryFields();
@@ -1203,6 +1212,7 @@
             const image = document.getElementById('biz-image').value.trim() || ONE_STATE_PRESETS[0].url;
             const balance = Number(document.getElementById('biz-balance').value) || 0;
             const profit = Number(document.getElementById('biz-profit').value) || 0;
+            const taxAmount = Number(document.getElementById('biz-tax-amount').value) || 0;
             const taxHours = Math.max(0, Number(document.getElementById('biz-tax-hours').value) || 0);
             const taxEndsAt = Date.now() + taxHours * 3600 * 1000;
 
@@ -1218,6 +1228,7 @@
                         image,
                         balance,
                         profit,
+                        taxAmount,
                         taxEndsAt,
                         alertedTaxZero: taxHours > 0 ? false : existing.alertedTaxZero
                     });
@@ -1248,6 +1259,7 @@
                     image,
                     balance,
                     profit,
+                    taxAmount,
                     taxEndsAt,
                     alertedTaxZero: false
                 };
