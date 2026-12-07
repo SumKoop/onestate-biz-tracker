@@ -1486,24 +1486,14 @@
 
                         <div class="p-4 sm:p-5 space-y-4">
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                                <div class="bg-[#12151B] border border-[#2D3545] rounded-2xl p-3 flex items-center justify-between sm:flex-col sm:items-start gap-2">
-                                    <div>
-                                        <div class="text-[11px] text-gray-400">ยอดกิจการ</div>
-                                        <div class="font-mono text-sm sm:text-base font-extrabold text-white mt-0.5">$ ${formatMoney(biz.balance)}</div>
-                                    </div>
-                                    <button onclick="openMoneyModal('${biz.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-[11px] font-bold transition">
-                                        + ฝากเงิน
-                                    </button>
+                                <div class="bg-[#12151B] border border-[#2D3545] rounded-2xl p-3 flex flex-col justify-between">
+                                    <div class="text-[11px] text-gray-400">ยอดกิจการ</div>
+                                    <div class="font-mono text-sm sm:text-base font-extrabold text-white mt-0.5">$ ${formatMoney(biz.balance)}</div>
                                 </div>
 
-                                <div class="bg-[#12151B] border border-[#2D3545] rounded-2xl p-3 flex items-center justify-between sm:flex-col sm:items-start gap-2">
-                                    <div>
-                                        <div class="text-[11px] text-gray-400">กำไรสุทธิ</div>
-                                        <div class="font-mono text-sm sm:text-base font-extrabold text-emerald-400 mt-0.5">$ ${formatMoney(biz.profit)}</div>
-                                    </div>
-                                    <button onclick="withdrawProfit('${biz.id}')" class="px-2.5 py-1 rounded-lg btn-game-gold text-[11px] font-extrabold transition">
-                                        ถอนเงิน
-                                    </button>
+                                <div class="bg-[#12151B] border border-[#2D3545] rounded-2xl p-3 flex flex-col justify-between">
+                                    <div class="text-[11px] text-gray-400">กำไรสุทธิ</div>
+                                    <div class="font-mono text-sm sm:text-base font-extrabold text-emerald-400 mt-0.5">$ ${formatMoney(biz.profit)}</div>
                                 </div>
 
                                 <div class="bg-[#12151B] border border-amber-500/30 rounded-2xl p-3 flex flex-col justify-between">
