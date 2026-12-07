@@ -129,6 +129,11 @@
                             <span id="navbar-tax-countdown" class="text-sm sm:text-base font-extrabold text-yellow-300 tabular-nums whitespace-nowrap leading-snug">กำลังคำนวณ...</span>
                         </div>
                     </div>
+
+                    <div class="px-3 py-2 rounded-xl bg-yellow-500/10 border border-yellow-400/40 flex items-center gap-2">
+                        <i class="fa-solid fa-server text-yellow-300 text-base sm:text-lg shrink-0"></i>
+                        <span class="text-sm sm:text-base font-extrabold text-yellow-300 whitespace-nowrap">เซิร์ฟเวอร์ Glendale</span>
+                    </div>
                 </div>
             </div>
 
@@ -136,32 +141,32 @@
             <div class="flex flex-wrap items-center gap-2 sm:gap-3">
                 <!-- เงิน / ทอง / เลเวล -->
                 <div class="flex flex-wrap items-center gap-2 bg-[#131720] border border-[#22283A] px-3 py-2 rounded-xl">
-                    <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[#1A1F29] border border-emerald-500/30">
-                        <span class="text-xs sm:text-sm font-bold text-emerald-400">เงิน</span>
+                    <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#1A1F29] border border-emerald-500/30">
+                        <span class="text-sm sm:text-base font-bold text-emerald-400">เงิน</span>
                         <input id="player-money-input" type="text" inputmode="numeric"
                             onfocus="focusFormattedNumber(this, 'playerMoney')"
                             onblur="blurFormattedNumber(this, 'playerMoney')"
                             oninput="handleFormattedNumberInput(this, 'playerMoney')"
-                            class="w-28 sm:w-36 bg-transparent text-emerald-400 text-base sm:text-xl font-extrabold text-right tabular-nums focus:outline-none">
-                        <span class="text-xs sm:text-sm font-bold text-emerald-400">บาท</span>
+                            class="w-32 sm:w-44 bg-transparent text-emerald-400 text-lg sm:text-2xl font-extrabold text-right tabular-nums focus:outline-none">
+                        <span class="text-sm sm:text-base font-bold text-emerald-400">บาท</span>
                     </div>
 
-                    <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[#1A1F29] border border-amber-500/30">
-                        <span class="text-xs sm:text-sm font-bold text-amber-400">ทอง</span>
+                    <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#1A1F29] border border-amber-500/30">
+                        <span class="text-sm sm:text-base font-bold text-amber-400">ทอง</span>
                         <input id="player-gold-input" type="text" inputmode="numeric"
                             onfocus="focusFormattedNumber(this, 'playerGold')"
                             onblur="blurFormattedNumber(this, 'playerGold')"
                             oninput="handleFormattedNumberInput(this, 'playerGold')"
-                            class="w-16 sm:w-20 bg-transparent text-amber-400 text-base sm:text-xl font-extrabold text-right tabular-nums focus:outline-none">
+                            class="w-20 sm:w-24 bg-transparent text-amber-400 text-lg sm:text-2xl font-extrabold text-right tabular-nums focus:outline-none">
                     </div>
 
-                    <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[#1A1F29] border border-sky-500/30">
-                        <span class="text-xs sm:text-sm font-bold text-sky-400">เลเวล</span>
+                    <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#1A1F29] border border-sky-500/30">
+                        <span class="text-sm sm:text-base font-bold text-sky-400">เลเวล</span>
                         <input id="player-level-input" type="text" inputmode="numeric"
                             onfocus="focusFormattedNumber(this, 'playerLevel')"
                             onblur="blurFormattedNumber(this, 'playerLevel')"
                             oninput="handleFormattedNumberInput(this, 'playerLevel')"
-                            class="w-14 sm:w-16 bg-transparent text-sky-400 text-base sm:text-xl font-extrabold text-right tabular-nums focus:outline-none">
+                            class="w-16 sm:w-20 bg-transparent text-sky-400 text-lg sm:text-2xl font-extrabold text-right tabular-nums focus:outline-none">
                     </div>
                 </div>
 
@@ -195,6 +200,12 @@
                         </select>
 
                         <button id="mute-btn" onclick="toggleMute()" title="เปิด/ปิดเสียงแจ้งเตือน"
+                            class="px-2.5 py-2 rounded-xl bg-[#1A1F29] hover:bg-[#222834] text-emerald-400 border border-[#2D3545] transition flex items-center gap-1 text-xs font-semibold">
+                            <i id="mute-icon" class="fa-solid fa-volume-high"></i>
+                        </button>
+                    </div>
+                </div>
+
                 <!-- ปุ่มซ้อนบนล่าง: เพิ่มร้าน/กิจการ และ รีเซ็ตค่าเริ่มต้น -->
                 <div class="flex flex-col gap-1.5 min-w-[148px]">
                     <button onclick="openAddBusinessModal()"
@@ -439,8 +450,9 @@
             { name: 'ร้านอาหารหรูยามค่ำคืน', tag: 'Food', url: 'https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=800&q=80' },
             { name: 'ปั๊มน้ำมันและจุดบริการรถ', tag: 'Gas Station', url: 'https://images.unsplash.com/photo-1545262810-77515b7fe7f8?auto=format&fit=crop&w=800&q=80' },
             { name: 'สถานีบริการเชื้อเพลิงทางหลวง', tag: 'Gas Station', url: 'https://images.unsplash.com/photo-1527018678449-c52c08531d53?auto=format&fit=crop&w=800&q=80' },
-            { name: 'สถานีตำรวจและศูนย์บัญชาการ', tag: 'Police', url: 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=800&q=80' },
-            { name: 'อาคารสำนักงานกฎหมายและรัฐกิจ', tag: 'Police', url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=80' },
+            { name: 'สถานีตำรวจและศูนย์บัญชาการ', tag: 'Police', url: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80' },
+            { name: 'โรงพยาบาลและศูนย์การแพทย์', tag: 'Hospital', url: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=800&q=80' },
+            { name: 'อาคารโรงพยาบาลประจำเมือง', tag: 'Hospital', url: 'https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=800&q=80' },
             { name: 'สนามกีฬาและลานแข่งขัน', tag: 'Stadium', url: 'https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=800&q=80' },
             { name: 'สนามกีฬาขนาดใหญ่ยามค่ำคืน', tag: 'Stadium', url: 'https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?auto=format&fit=crop&w=800&q=80' },
             { name: 'โชว์รูมรถสปอร์ต', tag: 'Auto', url: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80' },
@@ -870,13 +882,16 @@
                 `;
 
                 const prodTimerSection = isRealty ? '' : `
-                    <div class="p-3 rounded-xl bg-[#1A1F29]/60 border border-[#22283A]">
+                    <div id="prod-box-${biz.id}" class="p-3 rounded-xl bg-[#1A1F29]/60 border border-[#22283A] transition-colors">
                         <div class="flex items-center justify-between text-xs mb-1">
                             <span class="text-gray-400">เวลาเติมสินค้า</span>
                             <span id="prod-timer-${biz.id}" class="font-bold text-amber-300 tabular-nums">${formatHMS((biz.prodEndsAt || Date.now()) - Date.now())}</span>
                         </div>
                         <div class="w-full h-2 rounded-full bg-[#0B0E14] overflow-hidden">
                             <div id="prod-bar-${biz.id}" class="h-full bg-amber-400 progress-striped transition-all duration-500" style="width: 50%"></div>
+                        </div>
+                        <div id="prod-alert-${biz.id}" class="hidden mt-2 px-2.5 py-1.5 rounded-lg bg-red-600 text-white text-xs font-extrabold text-center urgent-glow">
+                            ถึงเวลาเติมสินค้าแล้ว! (0 ชม. 0 นาที 0 วิ.)
                         </div>
                     </div>
                 `;
@@ -925,13 +940,9 @@
 
                         <div class="px-4 pb-4 pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#22283A]/60">
                             <div class="flex items-center gap-1.5">
-                                ${!isRealty ? `
-                                    <button onclick="restockBusiness('${biz.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-semibold transition">
-                                        เติมสินค้า
-                                    </button>
-                                ` : ''}
-                                <button onclick="payTaxBusiness('${biz.id}')" class="px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-xs font-semibold transition">
-                                    จ่ายภาษี
+                                <button onclick="resetShopProductionTimer('${biz.id}')" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold transition flex items-center gap-1">
+                                    <i class="fa-solid fa-rotate-right"></i>
+                                    <span>รีเซ็ต</span>
                                 </button>
                             </div>
 
@@ -998,6 +1009,22 @@
                         const soldEl = document.getElementById(`sold-val-${biz.id}`);
                         if (soldEl) soldEl.textContent = String(biz.sold);
 
+                        const cardEl = document.getElementById(`card-${biz.id}`);
+                        const prodBoxEl = document.getElementById(`prod-box-${biz.id}`);
+                        const prodAlertEl = document.getElementById(`prod-alert-${biz.id}`);
+                        if (cardEl) {
+                            cardEl.classList.add('border-2', 'border-red-500', 'bg-red-950/20', 'urgent-glow');
+                        }
+                        if (prodBoxEl) {
+                            prodBoxEl.className = 'p-3 rounded-xl bg-red-500/20 border-2 border-red-500 transition-colors';
+                        }
+                        if (prodTimerEl) {
+                            prodTimerEl.className = 'font-extrabold text-red-400 tabular-nums';
+                        }
+                        if (prodAlertEl) {
+                            prodAlertEl.classList.remove('hidden');
+                        }
+
                         if (!biz.alertedProdZero) {
                             biz.alertedProdZero = true;
                             needSave = true;
@@ -1005,6 +1032,22 @@
                             showToast(`${biz.name} ถึงเวลาเติมสินค้าแล้ว`, 'warning');
                         }
                         alertMessages.push(`${biz.name} ถึงเวลาเติมสินค้าแล้ว`);
+                    } else {
+                        const cardEl = document.getElementById(`card-${biz.id}`);
+                        const prodBoxEl = document.getElementById(`prod-box-${biz.id}`);
+                        const prodAlertEl = document.getElementById(`prod-alert-${biz.id}`);
+                        if (cardEl) {
+                            cardEl.classList.remove('border-2', 'border-red-500', 'bg-red-950/20', 'urgent-glow');
+                        }
+                        if (prodBoxEl) {
+                            prodBoxEl.className = 'p-3 rounded-xl bg-[#1A1F29]/60 border border-[#22283A] transition-colors';
+                        }
+                        if (prodTimerEl) {
+                            prodTimerEl.className = 'font-bold text-amber-300 tabular-nums';
+                        }
+                        if (prodAlertEl) {
+                            prodAlertEl.classList.add('hidden');
+                        }
                     }
                 }
 
@@ -1060,6 +1103,17 @@
                     banner.innerHTML = '';
                 }
             }
+        }
+
+        function resetShopProductionTimer(id) {
+            const biz = businesses.find(b => b.id === id);
+            if (!biz) return;
+            biz.prodEndsAt = Date.now() + 5 * 3600 * 1000;
+            biz.alertedProdZero = false;
+            saveData();
+            renderBusinessesGrid();
+            updateLiveTimersDOM();
+            showToast(`รีเซ็ตเวลาเติมสินค้า "${biz.name}" เป็น 5 ชม. 0 นาที 0 วิ. แล้ว`, 'success');
         }
 
         function restockBusiness(id) {
