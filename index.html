@@ -617,88 +617,120 @@
         </div>
     </div>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    <script>
+        // ระบบซิงก์ข้อมูลออนไลน์ข้ามอุปกรณ์ (ทำงานได้ทั้งบน GitHub Pages, PC และมือถือ)
+        (function () {
+            const CLOUD_BUCKET_ID = 'SumKoop_OneStateBizTracker_Glendale_v1';
+            const CLOUD_ENDPOINT = `https://kvdb.io/A2x9kLmPqR7vN3wYz8BcDe/${encodeURIComponent(CLOUD_BUCKET_ID)}`;
+            const FALLBACK_BLOB_KEY = 'onestate_cloud_blob_url_v1';
+            let isSyncingUp = false;
+            let isApplyingRemote = false;
+            let lastRemoteTimestamp = 0;
+            let lastPushedHash = '';
+            let pendingPayload = null;
 
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'onestate-biz-tracker';
-        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
-        let db = null;
-        let auth = null;
-        let currentUser = null;
-        let cloudSyncReady = false;
-        let isApplyingRemoteUpdate = false;
-        let lastSyncedPayloadStr = '';
-
-        window.pushStateToCloud = async function (payload) {
-            if (!db || !currentUser || !cloudSyncReady || isApplyingRemoteUpdate) return;
-            try {
-                const serialized = JSON.stringify(payload);
-                if (serialized === lastSyncedPayloadStr) return;
-                lastSyncedPayloadStr = serialized;
-                const sharedDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'tracker_state', 'shared_main');
-                await setDoc(sharedDocRef, {
-                    settings: payload.settings,
-                    businesses: payload.businesses,
-                    updatedAt: Date.now()
+            function getPayloadHash(payload) {
+                return JSON.stringify({
+                    s: {
+                        characterName: payload.settings.characterName,
+                        playerMoney: payload.settings.playerMoney,
+                        playerGold: payload.settings.playerGold,
+                        playerLevel: payload.settings.playerLevel,
+                        soundStyle: payload.settings.soundStyle,
+                        isMuted: payload.settings.isMuted
+                    },
+                    b: payload.businesses
                 });
-            } catch (err) {
-                console.warn('Cloud sync write error:', err);
             }
-        };
 
-        async function initOnlineSync() {
-            if (!firebaseConfig) return;
-            try {
-                const app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
-                db = getFirestore(app);
+            window.pushStateToCloud = async function (payload) {
+                if (isApplyingRemote || !payload) return;
+                const hash = getPayloadHash(payload);
+                if (hash === lastPushedHash) return;
 
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
-                    currentUser = cred.user;
-                } else {
-                    const cred = await signInAnonymously(auth);
-                    currentUser = cred.user;
+                if (isSyncingUp) {
+                    pendingPayload = payload;
+                    return;
                 }
 
-                if (!currentUser) return;
+                isSyncingUp = true;
+                lastPushedHash = hash;
+                const nowTs = Date.now();
+                lastRemoteTimestamp = nowTs;
 
-                const sharedDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'tracker_state', 'shared_main');
-                onSnapshot(sharedDocRef, (snap) => {
-                    cloudSyncReady = true;
-                    if (snap.exists()) {
-                        const data = snap.data();
-                        if (data && data.settings && Array.isArray(data.businesses)) {
-                            const incomingStr = JSON.stringify({
-                                settings: data.settings,
-                                businesses: data.businesses
-                            });
-                            if (incomingStr !== lastSyncedPayloadStr && typeof window.applyRemoteCloudData === 'function') {
-                                lastSyncedPayloadStr = incomingStr;
-                                isApplyingRemoteUpdate = true;
-                                try {
-                                    window.applyRemoteCloudData(data);
-                                } finally {
-                                    isApplyingRemoteUpdate = false;
-                                }
-                            }
+                const bodyData = JSON.stringify({
+                    settings: payload.settings,
+                    businesses: payload.businesses,
+                    updatedAt: nowTs
+                });
+
+                try {
+                    await fetch(CLOUD_ENDPOINT, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: bodyData,
+                        cache: 'no-store'
+                    });
+                } catch (err) {
+                    console.warn('Cloud push warning:', err);
+                } finally {
+                    isSyncingUp = false;
+                    if (pendingPayload) {
+                        const next = pendingPayload;
+                        pendingPayload = null;
+                        window.pushStateToCloud(next);
+                    }
+                }
+            };
+
+            async function pullStateFromCloud(isInitial = false) {
+                if (isSyncingUp) return;
+                try {
+                    const res = await fetch(`${CLOUD_ENDPOINT}?t=${Date.now()}`, {
+                        method: 'GET',
+                        cache: 'no-store'
+                    });
+
+                    if (!res.ok) {
+                        if (res.status === 404 && isInitial && typeof window.getCurrentTrackerPayload === 'function') {
+                            window.pushStateToCloud(window.getCurrentTrackerPayload());
                         }
-                    } else if (typeof window.getCurrentTrackerPayload === 'function') {
+                        return;
+                    }
+
+                    const data = await res.json();
+                    if (!data || !data.settings || !Array.isArray(data.businesses)) return;
+
+                    const remoteTs = Number(data.updatedAt) || 0;
+                    const incomingHash = getPayloadHash(data);
+
+                    if (remoteTs > lastRemoteTimestamp && incomingHash !== lastPushedHash) {
+                        lastRemoteTimestamp = remoteTs;
+                        lastPushedHash = incomingHash;
+                        isApplyingRemote = true;
+                        try {
+                            if (typeof window.applyRemoteCloudData === 'function') {
+                                window.applyRemoteCloudData(data);
+                            }
+                        } finally {
+                            isApplyingRemote = false;
+                        }
+                    } else if (isInitial && remoteTs === 0 && typeof window.getCurrentTrackerPayload === 'function') {
                         window.pushStateToCloud(window.getCurrentTrackerPayload());
                     }
-                }, (error) => {
-                    console.warn('Cloud sync listener error:', error);
-                });
-            } catch (err) {
-                console.warn('Cloud init error:', err);
+                } catch (err) {
+                    console.warn('Cloud pull warning:', err);
+                }
             }
-        }
 
-        window.addEventListener('DOMContentLoaded', () => {
-            initOnlineSync();
-        });
+            window.addEventListener('DOMContentLoaded', () => {
+                setTimeout(() => pullStateFromCloud(true), 400);
+                setInterval(() => pullStateFromCloud(false), 3000);
+                document.addEventListener('visibilitychange', () => {
+                    if (!document.hidden) pullStateFromCloud(false);
+                });
+            });
+        })();
     </script>
 
     <script>
@@ -1022,11 +1054,37 @@
         }
 
         function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    settings = Object.assign({
+                        isMuted: false,
+                        themeMode: 'dark',
+                        mobileView: false,
+                        soundStyle: '1',
+                        characterName: 'Mr Boonperm',
+                        playerMoney: 9999999,
+                        playerGold: 68,
+                        playerLevel: 15
+                    }, parsed.settings || {});
+                    businesses = Array.isArray(parsed.businesses) && parsed.businesses.length > 0
+                        ? parsed.businesses
+                        : JSON.parse(JSON.stringify(DEFAULT_BUSINESSES));
+                    return;
+                }
+            } catch (e) {}
             businesses = JSON.parse(JSON.stringify(DEFAULT_BUSINESSES));
         }
 
-        function saveData() {
-            if (typeof window.pushStateToCloud === 'function') {
+        function saveData(skipCloud = false) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    settings,
+                    businesses
+                }));
+            } catch (e) {}
+            if (!skipCloud && typeof window.pushStateToCloud === 'function') {
                 window.pushStateToCloud({
                     settings,
                     businesses
@@ -1060,6 +1118,7 @@
             businesses = Array.isArray(data.businesses) && data.businesses.length > 0
                 ? data.businesses
                 : JSON.parse(JSON.stringify(DEFAULT_BUSINESSES));
+            saveData(true);
             renderAll();
         };
 
