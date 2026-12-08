@@ -567,35 +567,36 @@
     <!-- Toast Container -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2 max-w-sm"></div>
 
-    <!-- หน้าต่างฟังเพลง COOLISM แบบลากย้ายได้ -->
+    <!-- หน้าต่างฟังเพลง COOLISM แบบลากย้ายได้ (ย่อขนาดเล็กลง 70%) -->
     <div id="coolism-floating-window"
-        class="fixed bottom-4 left-4 z-40 w-80 sm:w-96 rounded-2xl glass-card border border-pink-500/40 shadow-2xl overflow-hidden flex flex-col">
+        class="fixed bottom-4 left-4 z-40 w-44 sm:w-48 rounded-xl glass-card border border-pink-500/40 shadow-2xl overflow-hidden flex flex-col">
         <div id="coolism-drag-handle"
-            class="cursor-move select-none bg-[#1A1F29] border-b border-[#2D3545] px-3 py-2 flex items-center justify-between gap-2 touch-none">
-            <div class="flex items-center gap-2 min-w-0">
-                <i class="fa-solid fa-grip-vertical text-gray-400 text-xs"></i>
-                <i class="fa-solid fa-radio text-pink-400 text-xs"></i>
-                <span class="text-xs font-bold text-pink-300 truncate">COOLISM Radio (ลากย้ายได้)</span>
+            class="cursor-move select-none bg-[#1A1F29] border-b border-[#2D3545] px-2 py-1 flex items-center justify-between gap-1 touch-none">
+            <div class="flex items-center gap-1 min-w-0">
+                <i class="fa-solid fa-grip-vertical text-gray-400 text-[9px]"></i>
+                <i class="fa-solid fa-radio text-pink-400 text-[9px]"></i>
+                <span class="text-[10px] font-bold text-pink-300 truncate">COOLISM</span>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
+            <div class="flex items-center gap-1 shrink-0">
                 <a href="https://www.coolism.net/" target="_blank" rel="noopener noreferrer" title="เปิดในแท็บใหม่"
-                    class="w-6 h-6 rounded-lg bg-[#131720] hover:bg-[#222834] text-gray-300 hover:text-white flex items-center justify-center text-[11px] transition">
+                    class="w-4 h-4 rounded bg-[#131720] hover:bg-[#222834] text-gray-300 hover:text-white flex items-center justify-center text-[9px] transition">
                     <i class="fa-solid fa-arrow-up-right-from-square"></i>
                 </a>
                 <button type="button" onclick="toggleCoolismMinimize()" title="ย่อ/ขยายหน้าต่าง"
-                    class="w-6 h-6 rounded-lg bg-[#131720] hover:bg-[#222834] text-amber-300 flex items-center justify-center text-[11px] transition">
+                    class="w-4 h-4 rounded bg-[#131720] hover:bg-[#222834] text-amber-300 flex items-center justify-center text-[9px] transition">
                     <i id="coolism-min-icon" class="fa-solid fa-minus"></i>
                 </button>
                 <button type="button" onclick="toggleCoolismWidget(false)" title="ซ่อนหน้าต่างฟังเพลง"
-                    class="w-6 h-6 rounded-lg bg-[#131720] hover:bg-red-500/20 text-gray-300 hover:text-red-400 flex items-center justify-center text-[11px] transition">
+                    class="w-4 h-4 rounded bg-[#131720] hover:bg-red-500/20 text-gray-300 hover:text-red-400 flex items-center justify-center text-[9px] transition">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
         </div>
-        <div id="coolism-body" class="relative w-full h-56 bg-[#0B0E14]">
+        <div id="coolism-body" class="relative w-full h-24 bg-[#0B0E14] overflow-hidden">
             <iframe src="https://www.coolism.net/" title="COOLISM Radio Player"
                 allow="autoplay; encrypted-media"
-                class="w-full h-full border-0"></iframe>
+                style="width: 200%; height: 200%; transform: scale(0.5); transform-origin: 0 0;"
+                class="border-0"></iframe>
         </div>
     </div>
 
