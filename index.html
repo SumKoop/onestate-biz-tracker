@@ -647,18 +647,32 @@
         let businesses = [];
         let activeCategory = 'all';
         let audioCtx = null;
+        let iosAudioUnlocked = false;
         let lastAlertBannerKey = '';
 
-        function initAudioContext() {
+        function unlockIosAudio() {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return;
             if (!audioCtx) {
-                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                if (AudioContextClass) {
-                    audioCtx = new AudioContextClass();
-                }
+                audioCtx = new AudioContextClass();
             }
-            if (audioCtx && audioCtx.state === 'suspended') {
+            if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
                 audioCtx.resume().catch(() => {});
             }
+            if (!iosAudioUnlocked && audioCtx.state === 'running') {
+                try {
+                    const buffer = audioCtx.createBuffer(1, 1, 22050);
+                    const source = audioCtx.createBufferSource();
+                    source.buffer = buffer;
+                    source.connect(audioCtx.destination);
+                    source.start(0);
+                    iosAudioUnlocked = true;
+                } catch (e) {}
+            }
+        }
+
+        function initAudioContext() {
+            unlockIosAudio();
         }
 
         function syncSoundStyleUI() {
@@ -685,44 +699,52 @@
             initAudioContext();
             if (!audioCtx) return;
 
-            try {
-                const now = audioCtx.currentTime;
-                const style = String(settings.soundStyle || '1');
+            const triggerNotes = () => {
+                try {
+                    const now = audioCtx.currentTime;
+                    const style = String(settings.soundStyle || '1');
 
-                const soundPresets = {
-                    '1': { wave: 'triangle', notes: [587.33, 783.99, 1046.50], step: 0.14, dur: 0.34, gain: 0.22 },
-                    '2': { wave: 'square', notes: [880.00, 1174.66, 880.00, 1174.66], step: 0.10, dur: 0.18, gain: 0.13 },
-                    '3': { wave: 'sawtooth', notes: [440.00, 659.25, 987.77, 1318.51], step: 0.09, dur: 0.22, gain: 0.12 },
-                    '4': { wave: 'sine', notes: [1046.50, 1318.51, 1567.98], step: 0.18, dur: 0.48, gain: 0.24 },
-                    '5': { wave: 'triangle', notes: [523.25, 523.25, 783.99, 783.99], step: 0.11, dur: 0.16, gain: 0.22 },
-                    '6': { wave: 'triangle', notes: [523.25, 659.25, 783.99, 1046.50, 1318.51], step: 0.12, dur: 0.32, gain: 0.22 },
-                    '7': { wave: 'sine', notes: [740.00, 1108.73, 740.00], step: 0.20, dur: 0.36, gain: 0.20 },
-                    '8': { wave: 'sine', notes: [392.00, 493.88, 587.33, 783.99], step: 0.15, dur: 0.30, gain: 0.23 },
-                    '9': { wave: 'sawtooth', notes: [480.00, 620.00, 480.00, 620.00], step: 0.16, dur: 0.24, gain: 0.11 },
-                    '10': { wave: 'triangle', notes: [659.25, 830.61, 987.77, 1244.51, 1661.22], step: 0.10, dur: 0.28, gain: 0.20 }
-                };
+                    const soundPresets = {
+                        '1': { wave: 'triangle', notes: [587.33, 783.99, 1046.50], step: 0.14, dur: 0.34, gain: 0.28 },
+                        '2': { wave: 'square', notes: [880.00, 1174.66, 880.00, 1174.66], step: 0.10, dur: 0.18, gain: 0.18 },
+                        '3': { wave: 'sawtooth', notes: [440.00, 659.25, 987.77, 1318.51], step: 0.09, dur: 0.22, gain: 0.16 },
+                        '4': { wave: 'sine', notes: [1046.50, 1318.51, 1567.98], step: 0.18, dur: 0.48, gain: 0.30 },
+                        '5': { wave: 'triangle', notes: [523.25, 523.25, 783.99, 783.99], step: 0.11, dur: 0.16, gain: 0.28 },
+                        '6': { wave: 'triangle', notes: [523.25, 659.25, 783.99, 1046.50, 1318.51], step: 0.12, dur: 0.32, gain: 0.28 },
+                        '7': { wave: 'sine', notes: [740.00, 1108.73, 740.00], step: 0.20, dur: 0.36, gain: 0.26 },
+                        '8': { wave: 'sine', notes: [392.00, 493.88, 587.33, 783.99], step: 0.15, dur: 0.30, gain: 0.28 },
+                        '9': { wave: 'sawtooth', notes: [480.00, 620.00, 480.00, 620.00], step: 0.16, dur: 0.24, gain: 0.15 },
+                        '10': { wave: 'triangle', notes: [659.25, 830.61, 987.77, 1244.51, 1661.22], step: 0.10, dur: 0.28, gain: 0.26 }
+                    };
 
-                const chosen = soundPresets[style] || soundPresets['1'];
-                const notes = type === 'tax' ? [523.25, 392.00, 523.25] : chosen.notes;
-                const waveType = type === 'tax' ? 'triangle' : chosen.wave;
+                    const chosen = soundPresets[style] || soundPresets['1'];
+                    const notes = type === 'tax' ? [523.25, 392.00, 523.25] : chosen.notes;
+                    const waveType = type === 'tax' ? 'triangle' : chosen.wave;
 
-                notes.forEach((freq, idx) => {
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    osc.type = waveType;
-                    osc.frequency.setValueAtTime(freq, now + idx * chosen.step);
+                    notes.forEach((freq, idx) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = waveType;
+                        osc.frequency.setValueAtTime(freq, now + idx * chosen.step);
 
-                    gain.gain.setValueAtTime(0.001, now + idx * chosen.step);
-                    gain.gain.exponentialRampToValueAtTime(chosen.gain, now + idx * chosen.step + 0.03);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * chosen.step + chosen.dur);
+                        gain.gain.setValueAtTime(0.001, now + idx * chosen.step);
+                        gain.gain.exponentialRampToValueAtTime(chosen.gain, now + idx * chosen.step + 0.03);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * chosen.step + chosen.dur);
 
-                    osc.connect(gain);
-                    gain.connect(audioCtx.destination);
-                    osc.start(now + idx * chosen.step);
-                    osc.stop(now + idx * chosen.step + chosen.dur + 0.02);
-                });
-            } catch (e) {
-                console.warn('Audio error:', e);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + idx * chosen.step);
+                        osc.stop(now + idx * chosen.step + chosen.dur + 0.02);
+                    });
+                } catch (e) {
+                    console.warn('Audio error:', e);
+                }
+            };
+
+            if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
+                audioCtx.resume().then(triggerNotes).catch(() => {});
+            } else {
+                triggerNotes();
             }
         }
 
@@ -1649,6 +1671,12 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
+            ['touchstart', 'touchend', 'click'].forEach(evt => {
+                document.addEventListener(evt, unlockIosAudio, { passive: true });
+            });
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) unlockIosAudio();
+            });
             generateIosAppIcon();
             loadData();
             renderAll();
