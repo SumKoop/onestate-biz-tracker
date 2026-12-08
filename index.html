@@ -188,7 +188,7 @@
 <body class="min-h-screen flex flex-col selection:bg-amber-500 selection:text-black">
 
     <!-- Navbar -->
-    <nav class="sticky top-0 z-30 bg-[#0B0E14]/90 backdrop-blur-md border-b border-[#22283A] px-4 py-3">
+    <nav class="bg-[#0B0E14]/90 backdrop-blur-md border-b border-[#22283A] px-4 py-3">
         <div class="max-w-7xl mx-auto flex flex-col gap-3">
             <!-- แถวบน: รูปและชื่อตัวละคร + ภาษีกิจการ + กรอบสีแดงอนิเมชั่น One State RP -->
             <div class="flex flex-wrap lg:flex-nowrap items-center gap-3 w-full">
@@ -209,7 +209,7 @@
                     <div class="px-3 py-1.5 rounded-xl bg-yellow-500/10 border border-yellow-400/40 flex items-center gap-2.5">
                         <i class="fa-solid fa-landmark text-yellow-300 text-base shrink-0"></i>
                         <div class="flex flex-col">
-                            <span class="text-xs font-bold text-yellow-300 leading-tight">กำหนดจ่ายภาษีกิจการ</span>
+                            <span class="text-xs font-bold text-yellow-300 leading-tight">กำหนดจ่ายภาษีกิจการ (จ.07:00 UTC+7)</span>
                             <span id="navbar-tax-countdown" class="text-xs font-extrabold text-yellow-300 tabular-nums whitespace-nowrap leading-snug">กำลังคำนวณ...</span>
                         </div>
                     </div>
@@ -297,7 +297,6 @@
 
                 <!-- ขวา: ปุ่มโหมด/เสียง + เพิ่มร้าน/มือถือ/รีเซ็ต -->
                 <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-                    <!-- ปุ่มโหมดมืด/สว่าง + ทดสอบเสียง/เลือก 10 แบบเสียง + ปิด/เปิดเสียง -->
                     <div class="flex items-center gap-1.5">
                         <button id="theme-toggle-btn" onclick="toggleThemeMode()" title="สลับโหมดมืด / โหมดสว่าง"
                             class="px-2.5 py-2 rounded-xl bg-[#1A1F29] hover:bg-[#222834] text-amber-300 border border-[#2D3545] transition flex items-center gap-1 text-xs font-semibold">
@@ -335,27 +334,20 @@
                             <i class="fa-solid fa-radio"></i>
                             <span class="hidden sm:inline">ฟังเพลง</span>
                         </button>
-
-                        <button id="manual-sync-btn" onclick="confirmAndSyncNow()" title="ยืนยัน/ซิงค์ข้อมูลระหว่าง PC และมือถือ"
-                            class="px-2.5 py-2 rounded-xl bg-[#1A1F29] hover:bg-[#222834] text-emerald-300 border border-emerald-500/40 transition flex items-center gap-1 text-xs font-semibold">
-                            <i class="fa-solid fa-cloud-arrow-up"></i>
-                            <span>ยืนยัน/ซิงค์</span>
-                        </button>
                     </div>
 
-                    <!-- ปุ่มซ้อนบนล่าง: เพิ่มร้าน/กิจการ + มือถือ และ รีเซ็ตค่าเริ่มต้น -->
                     <div class="flex flex-col gap-2 w-full sm:w-auto sm:min-w-[172px]">
                         <div class="grid grid-cols-2 gap-1.5">
                             <button onclick="openAddBusinessModal()"
                                 class="px-3 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-black font-bold text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-1 whitespace-nowrap active:scale-95">
                                 <span>เพิ่มร้าน/กิจการ</span>
                             </button>
-                            <button id="mobile-view-toggle-btn" onclick="toggleMobileCompactView()" title="สลับมุมมองพอดีจอมือถือ"
-                                class="px-2.5 py-2 rounded-xl bg-[#1A1F29] hover:bg-[#222834] text-sky-400 border border-sky-500/40 text-xs font-bold transition flex items-center justify-center gap-1 whitespace-nowrap">
-                                <i class="fa-solid fa-mobile-screen-button"></i>
-                                <span>มือถือ</span>
-                            </button>
-                        </div>
+                    <!-- ปุ่มซ้อนบนล่าง: เพิ่มร้าน/กิจการ + มือถือ และ รีเซ็ตค่าเริ่มต้น -->
+                    <div class="flex flex-col gap-2 w-full sm:w-auto sm:min-w-[172px]">
+                        <button onclick="openAddBusinessModal()"
+                            class="w-full px-3 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-black font-bold text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-1 whitespace-nowrap active:scale-95">
+                            <span>เพิ่มร้าน/กิจการ</span>
+                        </button>
                         <button onclick="resetAllData()" title="รีเซ็ตข้อมูลทั้งหมดกลับเป็นค่าเริ่มต้น"
                             class="w-full px-3.5 py-1.5 rounded-xl bg-[#1A1F29] hover:bg-red-500/20 text-gray-300 hover:text-red-300 border border-[#2D3545] hover:border-red-500/40 text-xs font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap">
                             <i class="fa-solid fa-rotate-left"></i>
@@ -375,45 +367,44 @@
 
         <!-- สรุปภาพรวมกิจการ -->
         <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
-            <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+            <div class="glass-card rounded-2xl p-4 flex flex-col items-center justify-between text-center">
                 <span class="text-xs text-gray-400">จำนวนกิจการทั้งหมด</span>
-                <div class="mt-2 flex items-end justify-between">
-                    <span id="summary-total-count" class="text-2xl font-bold text-white tabular-nums">0</span>
-                    <span class="text-xs text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-lg border border-amber-500/20">Active</span>
+                <div class="mt-2 flex items-center justify-center">
+                    <span id="summary-total-count" class="font-bold text-white tabular-nums leading-none" style="font-size: 2.25rem;">0</span>
                 </div>
             </div>
 
-            <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+            <div class="glass-card rounded-2xl p-4 flex flex-col items-center justify-between text-center">
                 <span class="text-xs text-gray-400">ยอดกิจการรวม</span>
                 <div class="mt-2 flex items-center justify-center">
-                    <span id="summary-total-balance" class="text-2xl font-extrabold text-emerald-400 text-center tabular-nums">$0</span>
+                    <span id="summary-total-balance" class="font-extrabold text-emerald-400 text-center tabular-nums leading-none" style="font-size: 1.95rem;">$0</span>
                 </div>
             </div>
 
-            <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+            <div class="glass-card rounded-2xl p-4 flex flex-col items-center justify-between text-center">
                 <span class="text-xs text-gray-400">กำไรสุทธิรวม</span>
                 <div class="mt-2 flex items-center justify-center">
-                    <span id="summary-total-profit" class="text-2xl font-extrabold text-yellow-300 text-center tabular-nums">$0</span>
+                    <span id="summary-total-profit" class="font-extrabold text-yellow-300 text-center tabular-nums leading-none" style="font-size: 1.95rem;">$0</span>
                 </div>
             </div>
 
-            <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+            <div class="glass-card rounded-2xl p-4 flex flex-col items-center justify-between text-center">
                 <span class="text-xs text-gray-400">สถานะกิจการ</span>
-                <div class="mt-2 space-y-1 text-xs">
-                    <div class="flex items-center justify-between">
-                        <span class="text-amber-300 font-semibold">ร้านค้า/กิจการ</span>
-                        <span id="summary-shop-count" class="font-extrabold text-amber-300 tabular-nums">0 ร้าน</span>
+                <div class="mt-2 space-y-1.5 w-full px-1" style="font-size: 1.5rem; line-height: 1.25;">
+                    <div class="flex items-center justify-between gap-2 w-full">
+                        <span class="text-amber-300 font-semibold text-left">ร้านค้า/กิจการ</span>
+                        <span id="summary-shop-count" class="font-extrabold text-amber-300 tabular-nums text-right">0 ร้าน</span>
                     </div>
-                    <div class="flex items-center justify-between">
-                        <span class="text-sky-400 font-semibold">อสังหาริมทรัพย์</span>
-                        <span id="summary-realty-count" class="font-extrabold text-sky-400 tabular-nums">0 แห่ง</span>
+                    <div class="flex items-center justify-between gap-2 w-full">
+                        <span class="text-sky-400 font-semibold text-left">อสังหาริมทรัพย์</span>
+                        <span id="summary-realty-count" class="font-extrabold text-sky-400 tabular-nums text-right">0 แห่ง</span>
                     </div>
                 </div>
             </div>
 
-            <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+            <div class="glass-card rounded-2xl p-4 flex flex-col items-center justify-between text-center">
                 <span class="text-xs text-gray-400">ภาษี</span>
-                <div class="mt-2 flex items-center justify-between">
+                <div class="mt-2 flex items-center justify-center gap-2">
                     <span id="summary-total-tax" class="text-xl font-extrabold text-sky-400 tabular-nums">$0</span>
                     <i class="fa-solid fa-landmark text-sky-400"></i>
                 </div>
@@ -424,7 +415,7 @@
         <section class="flex flex-wrap items-center justify-between gap-2 sm:gap-3 bg-[#131720]/70 border border-[#22283A] rounded-2xl px-3.5 py-2.5">
             <div id="category-tabs" class="flex flex-wrap items-center gap-2"></div>
             <div class="text-xs text-gray-400">
-                * เวลานับถอยหลังอัปเดตตามเวลาจริง (UTC+7)
+                * เวลานับถอยหลังอัปเดตตามเวลาจริง (เวลาไทย UTC+7)
             </div>
         </section>
 
@@ -573,23 +564,6 @@
     <!-- Toast Container -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2 max-w-sm"></div>
 
-    <!-- Custom Confirm Modal (แทน confirm() ของเบราว์เซอร์) -->
-    <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="glass-card w-full max-w-sm rounded-2xl p-5 space-y-4 border border-amber-500/40 shadow-2xl">
-            <div class="flex items-center gap-2.5 text-amber-300">
-                <i class="fa-solid fa-circle-question text-xl"></i>
-                <h3 class="text-base font-bold text-white">ยืนยันการทำรายการ</h3>
-            </div>
-            <p id="confirm-modal-message" class="text-sm text-gray-300 leading-relaxed"></p>
-            <div class="flex justify-end gap-2 pt-2 border-t border-[#22283A]">
-                <button type="button" id="confirm-modal-cancel"
-                    class="px-4 py-1.5 rounded-xl bg-[#1A1F29] hover:bg-[#222834] text-gray-300 text-xs sm:text-sm font-semibold">ยกเลิก</button>
-                <button type="button" id="confirm-modal-ok"
-                    class="px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-xs sm:text-sm font-bold">ยืนยัน</button>
-            </div>
-        </div>
-    </div>
-
     <!-- หน้าต่างฟังเพลง COOLISM แบบลากย้ายได้ (ซ่อนเริ่มต้น เปิดเมื่อกดปุ่มฟังเพลง) -->
     <div id="coolism-floating-window"
         class="hidden fixed bottom-4 left-4 z-40 w-44 sm:w-48 rounded-xl glass-card border border-pink-500/40 shadow-2xl overflow-hidden flex flex-col">
@@ -622,234 +596,6 @@
                 class="border-0"></iframe>
         </div>
     </div>
-
-    <script>
-        // ระบบซิงก์ข้อมูลออนไลน์ข้ามอุปกรณ์ (ไม่เปลี่ยนโหมดมือถือ และซิงก์ข้อมูลอัตโนมัติ)
-        (function () {
-            const SYNC_CHANNEL_ID = 'SumKoop_OneStateBizTracker_Glendale_Sync_2026';
-            const SYNC_ENDPOINT_URL = `https://ntfy.sh/${SYNC_CHANNEL_ID}`;
-            const SYNC_TS_STORAGE_KEY = 'one_state_biz_tracker_updated_at_v1';
-            const MAIN_STORAGE_KEY = 'one_state_biz_tracker_v1';
-            let isSyncingNow = false;
-            let lastKnownRemoteTs = Number(localStorage.getItem(SYNC_TS_STORAGE_KEY) || 0);
-            let autoPushTimer = null;
-            let hasPendingLocalEdit = false;
-
-            function sanitizeSettingsWithoutMobile(rawSettings) {
-                const copy = Object.assign({}, rawSettings || {});
-                // กันไม่ให้โหมดมือถือถูกเปลี่ยนโดยการซิงก์ข้ามเครื่อง
-                delete copy.mobileView;
-                return copy;
-            }
-
-            function getCurrentLocalPayload() {
-                let base = null;
-                try {
-                    const raw = localStorage.getItem(MAIN_STORAGE_KEY);
-                    if (raw) {
-                        const parsed = JSON.parse(raw);
-                        if (parsed && parsed.settings && Array.isArray(parsed.businesses)) {
-                            base = parsed;
-                        }
-                    }
-                } catch (e) {}
-
-                const liveSettings = Object.assign(
-                    {},
-                    (base && base.settings) || {},
-                    window.settings || {}
-                );
-                if (typeof window.settings === 'object' && window.settings && typeof window.settings.mobileView === 'boolean') {
-                    liveSettings.mobileView = window.settings.mobileView;
-                }
-
-                return {
-                    settings: liveSettings,
-                    businesses: Array.isArray(window.businesses)
-                        ? window.businesses
-                        : ((base && base.businesses) || [])
-                };
-            }
-
-            window.pushStateToCloud = async function (payload) {
-                if (!payload) return false;
-                const nowTs = Date.now();
-                lastKnownRemoteTs = Math.max(lastKnownRemoteTs, nowTs);
-                try {
-                    localStorage.setItem(SYNC_TS_STORAGE_KEY, String(nowTs));
-                } catch (e) {}
-
-                try {
-                    const res = await fetch(SYNC_ENDPOINT_URL, {
-                        method: 'POST',
-                        headers: {
-                            'Title': 'OneStateBizSync',
-                            'Priority': 'min'
-                        },
-                        body: JSON.stringify({
-                            settings: sanitizeSettingsWithoutMobile(payload.settings),
-                            businesses: payload.businesses,
-                            updatedAt: nowTs
-                        })
-                    });
-                    if (res.ok) {
-                        hasPendingLocalEdit = false;
-                    }
-                    return res.ok;
-                } catch (e) {
-                    return false;
-                }
-            };
-
-            window.pullLatestStateFromCloud = async function () {
-                try {
-                    const res = await fetch(`${SYNC_ENDPOINT_URL}/json?poll=1&since=24h&t=${Date.now()}`, {
-                        cache: 'no-store'
-                    });
-                    if (!res.ok) return null;
-                    const text = await res.text();
-                    const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
-                    let latestRemote = null;
-
-                    for (const line of lines) {
-                        try {
-                            const outer = JSON.parse(line);
-                            if (outer.event && outer.event !== 'message') continue;
-                            const msgText = outer.message;
-                            if (!msgText) continue;
-                            const data = typeof msgText === 'string' ? JSON.parse(msgText) : msgText;
-                            if (data && Array.isArray(data.businesses) && data.settings) {
-                                const ts = Number(data.updatedAt) || Number(outer.time) * 1000 || 0;
-                                if (!latestRemote || ts >= latestRemote.updatedAt) {
-                                    latestRemote = Object.assign({}, data, { updatedAt: ts });
-                                }
-                            }
-                        } catch (e) {}
-                    }
-                    return latestRemote;
-                } catch (e) {
-                    return null;
-                }
-            };
-
-            function applyRemoteDataToLocal(remoteData, preserveLocalMobileView = true) {
-                if (!remoteData || !Array.isArray(remoteData.businesses) || !remoteData.settings) return;
-
-                const currentMobileView = preserveLocalMobileView
-                    ? Boolean((window.settings && window.settings.mobileView))
-                    : Boolean(remoteData.settings.mobileView);
-
-                const mergedSettings = Object.assign(
-                    {},
-                    window.settings || {},
-                    sanitizeSettingsWithoutMobile(remoteData.settings),
-                    { mobileView: currentMobileView }
-                );
-
-                window.settings = mergedSettings;
-                window.businesses = remoteData.businesses;
-                settings = window.settings;
-                businesses = window.businesses;
-                lastKnownRemoteTs = Math.max(lastKnownRemoteTs, Number(remoteData.updatedAt) || Date.now());
-                hasPendingLocalEdit = false;
-
-                try {
-                    localStorage.setItem(SYNC_TS_STORAGE_KEY, String(lastKnownRemoteTs));
-                    localStorage.setItem(MAIN_STORAGE_KEY, JSON.stringify({
-                        settings: mergedSettings,
-                        businesses: remoteData.businesses
-                    }));
-                } catch (e) {}
-
-                if (typeof window.renderAll === 'function') {
-                    window.renderAll();
-                }
-            }
-
-            window.confirmAndSyncNow = async function (silentMode = false) {
-                if (isSyncingNow) return;
-
-                isSyncingNow = true;
-                const btn = document.getElementById('manual-sync-btn');
-                if (btn) {
-                    btn.disabled = true;
-                    btn.classList.add('opacity-60');
-                }
-
-                try {
-                    const localPayload = getCurrentLocalPayload();
-                    const remoteData = await window.pullLatestStateFromCloud();
-
-                    // หากเพิ่งแก้ไขยอดเงิน/ทอง/เลเวล หรือเพิ่ม/แก้ไข/ลบกิจการบนเครื่องนี้ ให้ส่งข้อมูลขึ้นคลาวด์ทันที
-                    if (hasPendingLocalEdit) {
-                        const pushed = await window.pushStateToCloud(localPayload);
-                        if (!silentMode && typeof window.showToast === 'function') {
-                            window.showToast(
-                                pushed
-                                    ? 'ยืนยันและซิงก์ข้อมูลที่แก้ไขขึ้นคลาวด์สำเร็จแล้ว'
-                                    : 'บันทึกข้อมูลในเครื่องแล้ว (รอการเชื่อมต่อเครือข่าย)',
-                                pushed ? 'success' : 'warning'
-                            );
-                        }
-                        return;
-                    }
-
-                    // หากมีข้อมูลใหม่กว่าจากเครื่องอื่น (เช่น แก้ไขในมือถือแล้วเปิดดูใน PC) ให้อัปเดตลงเครื่องนี้ทันที
-                    if (remoteData && Number(remoteData.updatedAt) > Number(lastKnownRemoteTs)) {
-                        applyRemoteDataToLocal(remoteData, true);
-                        if (!silentMode && typeof window.showToast === 'function') {
-                            window.showToast('ซิงก์ข้อมูลล่าสุดจากคลาวด์สำเร็จแล้ว', 'success');
-                        }
-                    } else if (!silentMode) {
-                        const pushed = await window.pushStateToCloud(localPayload);
-                        if (typeof window.showToast === 'function') {
-                            window.showToast(
-                                pushed
-                                    ? 'ยืนยันและซิงก์ข้อมูลเรียบร้อยแล้ว'
-                                    : 'บันทึกข้อมูลในเครื่องแล้ว (รอการเชื่อมต่อเครือข่าย)',
-                                pushed ? 'success' : 'warning'
-                            );
-                        }
-                    }
-                } finally {
-                    isSyncingNow = false;
-                    if (btn) {
-                        btn.disabled = false;
-                        btn.classList.remove('opacity-60');
-                    }
-                }
-            };
-
-            window.scheduleAutoCloudSync = function () {
-                hasPendingLocalEdit = true;
-                if (autoPushTimer) {
-                    clearTimeout(autoPushTimer);
-                }
-                autoPushTimer = setTimeout(async () => {
-                    const payload = getCurrentLocalPayload();
-                    await window.pushStateToCloud(payload);
-                }, 400);
-            };
-
-            document.addEventListener('DOMContentLoaded', () => {
-                setTimeout(() => {
-                    window.confirmAndSyncNow(true);
-                }, 800);
-
-                setInterval(() => {
-                    if (!document.hidden && !isSyncingNow && !hasPendingLocalEdit) {
-                        window.confirmAndSyncNow(true);
-                    }
-                }, 3000);
-
-                document.addEventListener('visibilitychange', () => {
-                    if (!document.hidden && !isSyncingNow && !hasPendingLocalEdit) {
-                        window.confirmAndSyncNow(true);
-                    }
-                });
-            });
-        })();
-    </script>
 
     <script>
         const STORAGE_KEY = 'one_state_biz_tracker_v1';
@@ -923,7 +669,7 @@
             );
         }
 
-        window.settings = window.settings || {
+        let settings = {
             isMuted: false,
             themeMode: 'dark',
             mobileView: false,
@@ -933,13 +679,10 @@
             playerGold: 68,
             playerLevel: 15
         };
-        let settings = window.settings;
 
-        window.businesses = Array.isArray(window.businesses) ? window.businesses : [];
-        let businesses = window.businesses;
+        let businesses = [];
         let activeCategory = 'all';
         let audioCtx = null;
-        let lastAlertBannerKey = '';
         let coolismVisible = false;
         let coolismMinimized = false;
 
@@ -1140,37 +883,21 @@
             if (form) form.reset();
             if (titleEl) titleEl.textContent = 'เพิ่มร้าน / กิจการใหม่';
 
-            const idEl = document.getElementById('biz-id');
-            const catEl = document.getElementById('biz-category');
-            const imgEl = document.getElementById('biz-image');
-            const stockEl = document.getElementById('biz-stock');
-            const maxStockEl = document.getElementById('biz-max-stock');
-            const soldEl = document.getElementById('biz-sold');
-            const maxSoldEl = document.getElementById('biz-max-sold');
-            const hrsEl = document.getElementById('biz-prod-hours');
-            const minsEl = document.getElementById('biz-prod-minutes');
-            const secsEl = document.getElementById('biz-prod-seconds');
-            const rentEl = document.getElementById('biz-rent');
-            const tenantEl = document.getElementById('biz-tenant');
-            const balEl = document.getElementById('biz-balance');
-            const profEl = document.getElementById('biz-profit');
-            const taxEl = document.getElementById('biz-tax-amount');
-
-            if (idEl) idEl.value = '';
-            if (catEl) catEl.value = 'shop';
-            if (imgEl) imgEl.value = ONE_STATE_PRESETS[0].url;
-            if (stockEl) stockEl.value = '120';
-            if (maxStockEl) maxStockEl.value = '120';
-            if (soldEl) soldEl.value = '0';
-            if (maxSoldEl) maxSoldEl.value = '96';
-            if (hrsEl) hrsEl.value = '4';
-            if (minsEl) minsEl.value = '0';
-            if (secsEl) secsEl.value = '0';
-            if (rentEl) rentEl.value = '0';
-            if (tenantEl) tenantEl.value = 'ยังไม่มีผู้เช่า';
-            if (balEl) balEl.value = '0';
-            if (profEl) profEl.value = '0';
-            if (taxEl) taxEl.value = '0';
+            document.getElementById('biz-id').value = '';
+            document.getElementById('biz-category').value = 'shop';
+            document.getElementById('biz-image').value = ONE_STATE_PRESETS[0].url;
+            document.getElementById('biz-stock').value = '120';
+            document.getElementById('biz-max-stock').value = '120';
+            document.getElementById('biz-sold').value = '0';
+            document.getElementById('biz-max-sold').value = '96';
+            document.getElementById('biz-prod-hours').value = '4';
+            document.getElementById('biz-prod-minutes').value = '0';
+            document.getElementById('biz-prod-seconds').value = '0';
+            document.getElementById('biz-rent').value = '0';
+            document.getElementById('biz-tenant').value = 'ยังไม่มีผู้เช่า';
+            document.getElementById('biz-balance').value = '0';
+            document.getElementById('biz-profit').value = '0';
+            document.getElementById('biz-tax-amount').value = '0';
 
             toggleCategoryFields();
             renderPresetGallery(ONE_STATE_PRESETS[0].url);
@@ -1241,58 +968,27 @@
                 showToast(`เพิ่ม "${nameVal}" เรียบร้อยแล้ว`, 'success');
             }
 
-            window.businesses = businesses;
             saveData();
             closeBusinessModal();
             renderAll();
         }
 
         function resetAllData() {
-            const modal = document.getElementById('confirm-modal');
-            const msgEl = document.getElementById('confirm-modal-message');
-            const okBtn = document.getElementById('confirm-modal-ok');
-            const cancelBtn = document.getElementById('confirm-modal-cancel');
-
-            const applyReset = () => {
-                settings = {
-                    isMuted: false,
-                    themeMode: 'dark',
-                    mobileView: Boolean(settings.mobileView),
-                    soundStyle: '1',
-                    characterName: 'Mr Boonperm',
-                    playerMoney: 9999999,
-                    playerGold: 68,
-                    playerLevel: 15
-                };
-                window.settings = settings;
-                businesses = JSON.parse(JSON.stringify(DEFAULT_BUSINESSES));
-                window.businesses = businesses;
-                saveData();
-                renderAll();
-                showToast('รีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้นแล้ว', 'info');
+            if (!confirm('ต้องการรีเซ็ตข้อมูลกิจการและยอดเงินทั้งหมดกลับเป็นค่าเริ่มต้นใช่หรือไม่?')) return;
+            settings = {
+                isMuted: false,
+                themeMode: 'dark',
+                mobileView: Boolean(settings.mobileView),
+                soundStyle: '1',
+                characterName: 'Mr Boonperm',
+                playerMoney: 9999999,
+                playerGold: 68,
+                playerLevel: 15
             };
-
-            if (!modal || !okBtn || !cancelBtn) {
-                applyReset();
-                return;
-            }
-
-            if (msgEl) {
-                msgEl.textContent = 'ต้องการรีเซ็ตข้อมูลกิจการและยอดเงินทั้งหมดกลับเป็นค่าเริ่มต้นใช่หรือไม่?';
-            }
-            modal.classList.remove('hidden');
-
-            const closeConfirm = () => {
-                modal.classList.add('hidden');
-                okBtn.onclick = null;
-                cancelBtn.onclick = null;
-            };
-
-            cancelBtn.onclick = closeConfirm;
-            okBtn.onclick = () => {
-                closeConfirm();
-                applyReset();
-            };
+            businesses = JSON.parse(JSON.stringify(DEFAULT_BUSINESSES));
+            saveData();
+            renderAll();
+            showToast('รีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้นแล้ว', 'info');
         }
 
         function handleFormattedNumberInput(el, key) {
@@ -1353,9 +1049,6 @@
                     businesses
                 }));
             } catch (e) {}
-            if (typeof window.scheduleAutoCloudSync === 'function') {
-                window.scheduleAutoCloudSync();
-            }
         }
 
         function loadData() {
@@ -1365,10 +1058,8 @@
                     const parsed = JSON.parse(raw);
                     if (parsed && typeof parsed === 'object') {
                         settings = Object.assign({}, settings, parsed.settings || {});
-                        window.settings = settings;
                         if (Array.isArray(parsed.businesses) && parsed.businesses.length > 0) {
                             businesses = parsed.businesses;
-                            window.businesses = businesses;
                         }
                     }
                 }
@@ -1376,7 +1067,6 @@
 
             if (!Array.isArray(businesses) || businesses.length === 0) {
                 businesses = JSON.parse(JSON.stringify(DEFAULT_BUSINESSES));
-                window.businesses = businesses;
             }
         }
 
@@ -1496,31 +1186,115 @@
                                     <span class="font-bold text-yellow-300 tabular-nums">$${formatCommaNumber(biz.profit || 0)}</span>
                                 </div>
                                 <div class="flex items-center justify-between text-xs text-gray-300">
+                                    <span>ยอดขาย</span>
+                                    <span class="font-bold text-amber-300 tabular-nums">${formatCommaNumber(biz.sold || 0)} ชิ้น</span>
+                                </div>
+                                <div class="flex items-center justify-between text-xs text-gray-300">
                                     <span>ภาษี</span>
                                     <span class="font-bold text-sky-400 tabular-nums">$${formatCommaNumber(biz.taxAmount || 0)}</span>
                                 </div>
                             </div>
+                        </div>
+                        <div class="px-4 pb-4 pt-2 border-t border-[#22283A] grid grid-cols-2 gap-2">
+                            <button type="button" onclick="resetBusinessBalance('${escapeHtml(biz.id)}')"
+                                class="px-2.5 py-1.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-300 border border-red-500/35 text-xs font-bold transition flex items-center justify-center gap-1">
+                                <i class="fa-solid fa-rotate-left"></i>
+                                <span>รีเซ็ต</span>
+                            </button>
+                            <button type="button" onclick="sellBusinessGoods('${escapeHtml(biz.id)}')"
+                                class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 text-xs font-bold transition flex items-center justify-center gap-1">
+                                <i class="fa-solid fa-coins"></i>
+                                <span>ขายสินค้า</span>
+                            </button>
                         </div>
                     </article>
                 `;
             }).join('');
         }
 
+        function resetBusinessBalance(bizId) {
+            const target = businesses.find(b => b.id === bizId);
+            if (!target) return;
+            const currentBal = Number(target.balance) || 0;
+            target.balance = Math.max(0, currentBal - 6000);
+            window.businesses = businesses;
+            saveData();
+            renderAll();
+            showToast(`หักยอดกิจการ "${target.name}" ลง $6,000 แล้ว`, 'info');
+        }
+
+        function sellBusinessGoods(bizId) {
+            const target = businesses.find(b => b.id === bizId);
+            if (!target) return;
+            const currentProfit = Number(target.profit) || 0;
+            target.profit = currentProfit + 18900;
+            target.sold = 0;
+            window.businesses = businesses;
+            saveData();
+            renderAll();
+            showToast(`ขายสินค้า "${target.name}" (+$18,900 กำไรสุทธิ และยอดขายเป็น 0)`, 'success');
+        }
+
+        function getNextMondaySevenAmUtc7Ms(nowMs = Date.now()) {
+            const thaiOffsetMs = 7 * 3600 * 1000;
+            const thaiDate = new Date(nowMs + thaiOffsetMs);
+            const utcDay = thaiDate.getUTCDay(); // 0 = อาทิตย์, 1 = จันทร์, ..., 6 = เสาร์
+            const daysUntilMonday = (1 - utcDay + 7) % 7;
+
+            const candidateStartOfDayMs = Date.UTC(
+                thaiDate.getUTCFullYear(),
+                thaiDate.getUTCMonth(),
+                thaiDate.getUTCDate() + daysUntilMonday,
+                7, 0, 0, 0
+            ) - thaiOffsetMs;
+
+            if (daysUntilMonday === 0 && nowMs >= candidateStartOfDayMs) {
+                return candidateStartOfDayMs + 7 * 24 * 3600 * 1000;
+            }
+            return candidateStartOfDayMs;
+        }
+
         function updateLiveTimersDOM() {
             const taxCountdownEl = document.getElementById('navbar-tax-countdown');
-            if (taxCountdownEl) {
-                const now = new Date();
-                const nextHour = new Date(now);
-                nextHour.setMinutes(0, 0, 0);
-                nextHour.setHours(nextHour.getHours() + 1);
-                const diffSec = Math.max(0, Math.floor((nextHour.getTime() - now.getTime()) / 1000));
-                const mins = Math.floor(diffSec / 60);
-                const secs = diffSec % 60;
-                taxCountdownEl.textContent = `อีก ${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')} นาที`;
+            if (!taxCountdownEl) return;
+
+            // คำนวณเวลาปัจจุบันและเวลาเป้าหมาย (วันจันทร์ 07:00:00 เวลาไทย UTC+7)
+            const THAI_OFFSET_MS = 7 * 60 * 60 * 1000;
+            const DAY_MS = 24 * 60 * 60 * 1000;
+            const WEEK_MS = 7 * DAY_MS;
+
+            const nowUtcMs = Date.now();
+            const nowThaiDate = new Date(nowUtcMs + THAI_OFFSET_MS);
+
+            // getUTCDay() บน nowThaiDate จะคืนค่าวันตามเวลาไทย (0 = อาทิตย์, 1 = จันทร์, ..., 6 = เสาร์)
+            const thaiDayOfWeek = nowThaiDate.getUTCDay();
+            const thaiMidnightUtcMs = Date.UTC(
+                nowThaiDate.getUTCFullYear(),
+                nowThaiDate.getUTCMonth(),
+                nowThaiDate.getUTCDate()
+            ) - THAI_OFFSET_MS;
+
+            // วันจันทร์ของสัปดาห์ไทยปัจจุบัน เวลา 07:00:00 (UTC+7)
+            const daysSinceMonday = (thaiDayOfWeek + 6) % 7;
+            let nextMondaySevenAmUtcMs = thaiMidnightUtcMs - daysSinceMonday * DAY_MS + 7 * 3600 * 1000;
+
+            // หากเลยวันจันทร์เวลา 07:00 น. (UTC+7) ของสัปดาห์นี้ไปแล้ว ให้ขยับเป็นวันจันทร์หน้าเวลา 07:00 น.
+            if (nextMondaySevenAmUtcMs <= nowUtcMs) {
+                nextMondaySevenAmUtcMs += WEEK_MS;
             }
+
+            const totalSeconds = Math.max(0, Math.floor((nextMondaySevenAmUtcMs - nowUtcMs) / 1000));
+            const days = Math.floor(totalSeconds / 86400);
+            const hours = Math.floor((totalSeconds % 86400) / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+
+            taxCountdownEl.textContent = `อีก ${days} วัน ${String(hours).padStart(2, '0')} ชม. ${String(minutes).padStart(2, '0')} นาที ${String(seconds).padStart(2, '0')} วินาที`;
         }
 
         function renderAll() {
+            document.body.classList.toggle('theme-light', settings.themeMode === 'light');
+            document.body.classList.remove('mobile-compact-view');
             document.body.classList.toggle('theme-light', settings.themeMode === 'light');
             document.body.classList.toggle('mobile-compact-view', Boolean(settings.mobileView));
 
@@ -1555,27 +1329,17 @@
             const shopCount = businesses.filter(b => b.category !== 'realty').length;
             const realtyCount = businesses.filter(b => b.category === 'realty').length;
 
-            const totalCountEl = document.getElementById('summary-total-count');
-            const totalBalEl = document.getElementById('summary-total-balance');
-            const totalProfEl = document.getElementById('summary-total-profit');
-            const shopCountEl = document.getElementById('summary-shop-count');
-            const realtyCountEl = document.getElementById('summary-realty-count');
-            const totalTaxEl = document.getElementById('summary-total-tax');
-
-            if (totalCountEl) totalCountEl.textContent = String(businesses.length);
-            if (totalBalEl) totalBalEl.textContent = `$${formatCommaNumber(totalBalance)}`;
-            if (totalProfEl) totalProfEl.textContent = `$${formatCommaNumber(totalProfit)}`;
-            if (shopCountEl) shopCountEl.textContent = `${shopCount} ร้าน`;
-            if (realtyCountEl) realtyCountEl.textContent = `${realtyCount} แห่ง`;
-            if (totalTaxEl) totalTaxEl.textContent = `$${formatCommaNumber(totalTax)}`;
+            document.getElementById('summary-total-count').textContent = String(businesses.length);
+            document.getElementById('summary-total-balance').textContent = `$${formatCommaNumber(totalBalance)}`;
+            document.getElementById('summary-total-profit').textContent = `$${formatCommaNumber(totalProfit)}`;
+            document.getElementById('summary-shop-count').textContent = `${shopCount} ร้าน`;
+            document.getElementById('summary-realty-count').textContent = `${realtyCount} แห่ง`;
+            document.getElementById('summary-total-tax').textContent = `$${formatCommaNumber(totalTax)}`;
 
             renderCategoryTabs();
             renderBusinessesGrid();
             updateLiveTimersDOM();
         }
-
-        window.renderAll = renderAll;
-        window.showToast = showToast;
 
         document.addEventListener('DOMContentLoaded', () => {
             loadData();
