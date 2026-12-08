@@ -2,7 +2,13 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="OneState Biz">
+    <meta name="theme-color" content="#0B0E14">
+    <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="character.jpg?v=2">
+    <link rel="icon" type="image/jpeg" href="character.jpg?v=2">
     <title>One State Business Tracker - ติดตามกิจการและอสังหาริมทรัพย์</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -14,6 +20,9 @@
             background-color: #0B0E14;
             color: #F3F4F6;
             overflow-x: hidden;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+            -webkit-tap-highlight-color: transparent;
             transition: background-color 0.25s ease, color 0.25s ease;
         }
 
@@ -1599,7 +1608,48 @@
             updateLiveTimersDOM();
         }
 
+        function generateIosAppIcon() {
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = 180;
+                canvas.height = 180;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return;
+
+                ctx.fillStyle = '#0B0E14';
+                ctx.fillRect(0, 0, 180, 180);
+
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = function () {
+                    ctx.drawImage(img, 0, 0, 180, 180);
+                    ctx.strokeStyle = '#FACC15';
+                    ctx.lineWidth = 8;
+                    ctx.strokeRect(4, 4, 172, 172);
+                    const pngUrl = canvas.toDataURL('image/png');
+                    const iconLink = document.getElementById('apple-touch-icon-link');
+                    if (iconLink) iconLink.href = pngUrl;
+                };
+                img.onerror = function () {
+                    ctx.fillStyle = '#FACC15';
+                    ctx.font = 'bold 28px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('ONE STATE', 90, 84);
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.font = 'bold 22px sans-serif';
+                    ctx.fillText('Mr Boonperm', 90, 118);
+                    const pngUrl = canvas.toDataURL('image/png');
+                    const iconLink = document.getElementById('apple-touch-icon-link');
+                    if (iconLink) iconLink.href = pngUrl;
+                };
+                img.src = 'character.jpg?v=2';
+            } catch (e) {
+                console.warn('Icon generation error:', e);
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
+            generateIosAppIcon();
             loadData();
             renderAll();
             setInterval(updateLiveTimersDOM, 1000);
