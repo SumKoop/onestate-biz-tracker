@@ -567,9 +567,26 @@
     <!-- Toast Container -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2 max-w-sm"></div>
 
-    <!-- หน้าต่างฟังเพลง COOLISM แบบลากย้ายได้ (ย่อขนาดเล็กลง 70%) -->
+    <!-- Custom Confirm Modal (แทน confirm() ของเบราว์เซอร์) -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-sm rounded-2xl p-5 space-y-4 border border-amber-500/40 shadow-2xl">
+            <div class="flex items-center gap-2.5 text-amber-300">
+                <i class="fa-solid fa-circle-question text-xl"></i>
+                <h3 class="text-base font-bold text-white">ยืนยันการทำรายการ</h3>
+            </div>
+            <p id="confirm-modal-message" class="text-sm text-gray-300 leading-relaxed"></p>
+            <div class="flex justify-end gap-2 pt-2 border-t border-[#22283A]">
+                <button type="button" id="confirm-modal-cancel"
+                    class="px-4 py-1.5 rounded-xl bg-[#1A1F29] hover:bg-[#222834] text-gray-300 text-xs sm:text-sm font-semibold">ยกเลิก</button>
+                <button type="button" id="confirm-modal-ok"
+                    class="px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-xs sm:text-sm font-bold">ยืนยัน</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- หน้าต่างฟังเพลง COOLISM แบบลากย้ายได้ (ซ่อนเริ่มต้น เปิดเมื่อกดปุ่มฟังเพลง) -->
     <div id="coolism-floating-window"
-        class="fixed bottom-4 left-4 z-40 w-44 sm:w-48 rounded-xl glass-card border border-pink-500/40 shadow-2xl overflow-hidden flex flex-col">
+        class="hidden fixed bottom-4 left-4 z-40 w-44 sm:w-48 rounded-xl glass-card border border-pink-500/40 shadow-2xl overflow-hidden flex flex-col">
         <div id="coolism-drag-handle"
             class="cursor-move select-none bg-[#1A1F29] border-b border-[#2D3545] px-2 py-1 flex items-center justify-between gap-1 touch-none">
             <div class="flex items-center gap-1 min-w-0">
@@ -599,6 +616,90 @@
                 class="border-0"></iframe>
         </div>
     </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'onestate-biz-tracker';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let cloudSyncReady = false;
+        let isApplyingRemoteUpdate = false;
+        let lastSyncedPayloadStr = '';
+
+        window.pushStateToCloud = async function (payload) {
+            if (!db || !currentUser || !cloudSyncReady || isApplyingRemoteUpdate) return;
+            try {
+                const serialized = JSON.stringify(payload);
+                if (serialized === lastSyncedPayloadStr) return;
+                lastSyncedPayloadStr = serialized;
+                const sharedDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'tracker_state', 'shared_main');
+                await setDoc(sharedDocRef, {
+                    settings: payload.settings,
+                    businesses: payload.businesses,
+                    updatedAt: Date.now()
+                });
+            } catch (err) {
+                console.warn('Cloud sync write error:', err);
+            }
+        };
+
+        async function initOnlineSync() {
+            if (!firebaseConfig) return;
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                if (!currentUser) return;
+
+                const sharedDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'tracker_state', 'shared_main');
+                onSnapshot(sharedDocRef, (snap) => {
+                    cloudSyncReady = true;
+                    if (snap.exists()) {
+                        const data = snap.data();
+                        if (data && data.settings && Array.isArray(data.businesses)) {
+                            const incomingStr = JSON.stringify({
+                                settings: data.settings,
+                                businesses: data.businesses
+                            });
+                            if (incomingStr !== lastSyncedPayloadStr && typeof window.applyRemoteCloudData === 'function') {
+                                lastSyncedPayloadStr = incomingStr;
+                                isApplyingRemoteUpdate = true;
+                                try {
+                                    window.applyRemoteCloudData(data);
+                                } finally {
+                                    isApplyingRemoteUpdate = false;
+                                }
+                            }
+                        }
+                    } else if (typeof window.getCurrentTrackerPayload === 'function') {
+                        window.pushStateToCloud(window.getCurrentTrackerPayload());
+                    }
+                }, (error) => {
+                    console.warn('Cloud sync listener error:', error);
+                });
+            } catch (err) {
+                console.warn('Cloud init error:', err);
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initOnlineSync();
+        });
+    </script>
 
     <script>
         const STORAGE_KEY = 'one_state_biz_tracker_v1';
@@ -921,47 +1022,30 @@
         }
 
         function loadData() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    settings = Object.assign({
-                        isMuted: false,
-                        themeMode: 'dark',
-                        mobileView: false,
-                        soundStyle: '1',
-                        characterName: 'Mr Boonperm',
-                        playerMoney: 9999999,
-                        playerGold: 68,
-                        playerLevel: 15
-                    }, parsed.settings || {});
-                    businesses = Array.isArray(parsed.businesses) && parsed.businesses.length > 0
-                        ? parsed.businesses
-                        : JSON.parse(JSON.stringify(DEFAULT_BUSINESSES));
-                } else {
-                    businesses = JSON.parse(JSON.stringify(DEFAULT_BUSINESSES));
-                }
-            } catch (e) {
-                businesses = JSON.parse(JSON.stringify(DEFAULT_BUSINESSES));
-            }
-            saveData();
+            businesses = JSON.parse(JSON.stringify(DEFAULT_BUSINESSES));
         }
 
         function saveData() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            if (typeof window.pushStateToCloud === 'function') {
+                window.pushStateToCloud({
                     settings,
                     businesses
-                }));
-            } catch (e) {
-                console.warn('Save error:', e);
+                });
             }
         }
 
-        function resetAllData() {
-            if (!confirm('ยืนยันการรีเซ็ตข้อมูลทั้งหมดกลับเป็นค่าเริ่มต้นใช่หรือไม่?')) return;
-            localStorage.removeItem(STORAGE_KEY);
-            settings = {
+        window.getCurrentTrackerPayload = function () {
+            return {
+                settings,
+                businesses
+            };
+        };
+
+        window.applyRemoteCloudData = function (data) {
+            if (!data) return;
+            const localMobileView = settings.mobileView;
+            const localThemeMode = settings.themeMode;
+            settings = Object.assign({
                 isMuted: false,
                 themeMode: 'dark',
                 mobileView: false,
@@ -970,12 +1054,56 @@
                 playerMoney: 9999999,
                 playerGold: 68,
                 playerLevel: 15
-            };
-            businesses = JSON.parse(JSON.stringify(DEFAULT_BUSINESSES));
-            activeCategory = 'all';
-            saveData();
+            }, data.settings || {});
+            settings.mobileView = localMobileView;
+            settings.themeMode = localThemeMode;
+            businesses = Array.isArray(data.businesses) && data.businesses.length > 0
+                ? data.businesses
+                : JSON.parse(JSON.stringify(DEFAULT_BUSINESSES));
             renderAll();
-            showToast('รีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้นเรียบร้อยแล้ว', 'success');
+        };
+
+        function showCustomConfirm(message, onConfirm) {
+            const modal = document.getElementById('confirm-modal');
+            const msgEl = document.getElementById('confirm-modal-message');
+            const okBtn = document.getElementById('confirm-modal-ok');
+            const cancelBtn = document.getElementById('confirm-modal-cancel');
+            if (!modal || !msgEl || !okBtn || !cancelBtn) return;
+
+            msgEl.textContent = message;
+            modal.classList.remove('hidden');
+
+            const cleanup = () => {
+                modal.classList.add('hidden');
+                okBtn.onclick = null;
+                cancelBtn.onclick = null;
+            };
+
+            cancelBtn.onclick = cleanup;
+            okBtn.onclick = () => {
+                cleanup();
+                if (typeof onConfirm === 'function') onConfirm();
+            };
+        }
+
+        function resetAllData() {
+            showCustomConfirm('ยืนยันการรีเซ็ตข้อมูลทั้งหมดกลับเป็นค่าเริ่มต้นใช่หรือไม่?', () => {
+                settings = {
+                    isMuted: false,
+                    themeMode: 'dark',
+                    mobileView: false,
+                    soundStyle: '1',
+                    characterName: 'Mr Boonperm',
+                    playerMoney: 9999999,
+                    playerGold: 68,
+                    playerLevel: 15
+                };
+                businesses = JSON.parse(JSON.stringify(DEFAULT_BUSINESSES));
+                activeCategory = 'all';
+                saveData();
+                renderAll();
+                showToast('รีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้นเรียบร้อยแล้ว', 'success');
+            });
         }
 
         function formatDurationParts(ms) {
@@ -1430,11 +1558,12 @@
         function deleteBusiness(id) {
             const biz = businesses.find(b => b.id === id);
             if (!biz) return;
-            if (!confirm(`ต้องการลบ "${biz.name}" ใช่หรือไม่?`)) return;
-            businesses = businesses.filter(b => b.id !== id);
-            saveData();
-            renderAll();
-            showToast(`ลบ "${biz.name}" แล้ว`, 'info');
+            showCustomConfirm(`ต้องการลบ "${biz.name}" ใช่หรือไม่?`, () => {
+                businesses = businesses.filter(b => b.id !== id);
+                saveData();
+                renderAll();
+                showToast(`ลบ "${biz.name}" แล้ว`, 'info');
+            });
         }
 
         function renderPresetGallery() {
