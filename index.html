@@ -329,6 +329,12 @@
                             class="px-2.5 py-2 rounded-xl bg-[#1A1F29] hover:bg-[#222834] text-emerald-400 border border-[#2D3545] transition flex items-center gap-1 text-xs font-semibold">
                             <i id="mute-icon" class="fa-solid fa-volume-high"></i>
                         </button>
+
+                        <button id="coolism-toggle-btn" onclick="toggleCoolismWidget()" title="เปิด/ปิดหน้าต่างฟังเพลง COOLISM"
+                            class="px-2.5 py-2 rounded-xl bg-[#1A1F29] hover:bg-[#222834] text-pink-400 border border-pink-500/40 transition flex items-center gap-1 text-xs font-semibold">
+                            <i class="fa-solid fa-radio"></i>
+                            <span class="hidden sm:inline">ฟังเพลง</span>
+                        </button>
                     </div>
 
                     <!-- ปุ่มซ้อนบนล่าง: เพิ่มร้าน/กิจการ + มือถือ และ รีเซ็ตค่าเริ่มต้น -->
@@ -560,6 +566,38 @@
 
     <!-- Toast Container -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2 max-w-sm"></div>
+
+    <!-- หน้าต่างฟังเพลง COOLISM แบบลากย้ายได้ -->
+    <div id="coolism-floating-window"
+        class="fixed bottom-4 left-4 z-40 w-80 sm:w-96 rounded-2xl glass-card border border-pink-500/40 shadow-2xl overflow-hidden flex flex-col">
+        <div id="coolism-drag-handle"
+            class="cursor-move select-none bg-[#1A1F29] border-b border-[#2D3545] px-3 py-2 flex items-center justify-between gap-2 touch-none">
+            <div class="flex items-center gap-2 min-w-0">
+                <i class="fa-solid fa-grip-vertical text-gray-400 text-xs"></i>
+                <i class="fa-solid fa-radio text-pink-400 text-xs"></i>
+                <span class="text-xs font-bold text-pink-300 truncate">COOLISM Radio (ลากย้ายได้)</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <a href="https://www.coolism.net/" target="_blank" rel="noopener noreferrer" title="เปิดในแท็บใหม่"
+                    class="w-6 h-6 rounded-lg bg-[#131720] hover:bg-[#222834] text-gray-300 hover:text-white flex items-center justify-center text-[11px] transition">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </a>
+                <button type="button" onclick="toggleCoolismMinimize()" title="ย่อ/ขยายหน้าต่าง"
+                    class="w-6 h-6 rounded-lg bg-[#131720] hover:bg-[#222834] text-amber-300 flex items-center justify-center text-[11px] transition">
+                    <i id="coolism-min-icon" class="fa-solid fa-minus"></i>
+                </button>
+                <button type="button" onclick="toggleCoolismWidget(false)" title="ซ่อนหน้าต่างฟังเพลง"
+                    class="w-6 h-6 rounded-lg bg-[#131720] hover:bg-red-500/20 text-gray-300 hover:text-red-400 flex items-center justify-center text-[11px] transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+        <div id="coolism-body" class="relative w-full h-56 bg-[#0B0E14]">
+            <iframe src="https://www.coolism.net/" title="COOLISM Radio Player"
+                allow="autoplay; encrypted-media"
+                class="w-full h-full border-0"></iframe>
+        </div>
+    </div>
 
     <script>
         const STORAGE_KEY = 'one_state_biz_tracker_v1';
@@ -1677,11 +1715,85 @@
             document.addEventListener('visibilitychange', () => {
                 if (!document.hidden) unlockIosAudio();
             });
+            initCoolismDraggableWindow();
             generateIosAppIcon();
             loadData();
             renderAll();
             setInterval(updateLiveTimersDOM, 1000);
         });
+
+        function toggleCoolismWidget(forceState) {
+            const win = document.getElementById('coolism-floating-window');
+            if (!win) return;
+            const shouldShow = typeof forceState === 'boolean' ? forceState : win.classList.contains('hidden');
+            win.classList.toggle('hidden', !shouldShow);
+        }
+
+        function toggleCoolismMinimize() {
+            const body = document.getElementById('coolism-body');
+            const icon = document.getElementById('coolism-min-icon');
+            if (!body || !icon) return;
+            const isHidden = body.classList.toggle('hidden');
+            icon.className = isHidden ? 'fa-solid fa-plus' : 'fa-solid fa-minus';
+        }
+
+        function initCoolismDraggableWindow() {
+            const win = document.getElementById('coolism-floating-window');
+            const handle = document.getElementById('coolism-drag-handle');
+            if (!win || !handle) return;
+
+            let isDragging = false;
+            let startX = 0;
+            let startY = 0;
+            let origLeft = 0;
+            let origTop = 0;
+
+            const onDragStart = (clientX, clientY) => {
+                isDragging = true;
+                const rect = win.getBoundingClientRect();
+                win.style.left = rect.left + 'px';
+                win.style.top = rect.top + 'px';
+                win.style.bottom = 'auto';
+                win.style.right = 'auto';
+                startX = clientX;
+                startY = clientY;
+                origLeft = rect.left;
+                origTop = rect.top;
+            };
+
+            const onDragMove = (clientX, clientY) => {
+                if (!isDragging) return;
+                const dx = clientX - startX;
+                const dy = clientY - startY;
+                const maxLeft = Math.max(0, window.innerWidth - win.offsetWidth);
+                const maxTop = Math.max(0, window.innerHeight - win.offsetHeight);
+                const nextLeft = Math.min(maxLeft, Math.max(0, origLeft + dx));
+                const nextTop = Math.min(maxTop, Math.max(0, origTop + dy));
+                win.style.left = nextLeft + 'px';
+                win.style.top = nextTop + 'px';
+            };
+
+            const onDragEnd = () => {
+                isDragging = false;
+            };
+
+            handle.addEventListener('mousedown', (e) => {
+                if (e.target.closest('button, a')) return;
+                onDragStart(e.clientX, e.clientY);
+            });
+            document.addEventListener('mousemove', (e) => onDragMove(e.clientX, e.clientY));
+            document.addEventListener('mouseup', onDragEnd);
+
+            handle.addEventListener('touchstart', (e) => {
+                if (e.target.closest('button, a') || !e.touches[0]) return;
+                onDragStart(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            document.addEventListener('touchmove', (e) => {
+                if (!isDragging || !e.touches[0]) return;
+                onDragMove(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            document.addEventListener('touchend', onDragEnd);
+        }
     </script>
 </body>
 </html>
