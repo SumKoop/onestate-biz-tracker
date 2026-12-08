@@ -703,7 +703,7 @@
 
             window.pullLatestStateFromCloud = async function () {
                 try {
-                    const res = await fetch(`${SYNC_ENDPOINT_URL}/json?poll=1&since=72h&t=${Date.now()}`, {
+                    const res = await fetch(`${SYNC_ENDPOINT_URL}/json?poll=1&since=24h&t=${Date.now()}`, {
                         cache: 'no-store'
                     });
                     if (!res.ok) return null;
@@ -719,7 +719,7 @@
                             if (!msgText) continue;
                             const data = typeof msgText === 'string' ? JSON.parse(msgText) : msgText;
                             if (data && Array.isArray(data.businesses) && data.settings) {
-                                const ts = Number(data.updatedAt) || 0;
+                                const ts = Number(data.updatedAt) || Number(outer.time) * 1000 || 0;
                                 if (!latestRemote || ts >= latestRemote.updatedAt) {
                                     latestRemote = Object.assign({}, data, { updatedAt: ts });
                                 }
@@ -748,6 +748,8 @@
 
                 window.settings = mergedSettings;
                 window.businesses = remoteData.businesses;
+                settings = window.settings;
+                businesses = window.businesses;
                 lastKnownRemoteTs = Math.max(lastKnownRemoteTs, Number(remoteData.updatedAt) || Date.now());
                 hasPendingLocalEdit = false;
 
@@ -779,9 +781,9 @@
                     const remoteData = await window.pullLatestStateFromCloud();
 
                     // หากเพิ่งแก้ไขยอดเงิน/ทอง/เลเวล หรือเพิ่ม/แก้ไข/ลบกิจการบนเครื่องนี้ ให้ส่งข้อมูลขึ้นคลาวด์ทันที
-                    if (hasPendingLocalEdit && !silentMode) {
+                    if (hasPendingLocalEdit) {
                         const pushed = await window.pushStateToCloud(localPayload);
-                        if (typeof window.showToast === 'function') {
+                        if (!silentMode && typeof window.showToast === 'function') {
                             window.showToast(
                                 pushed
                                     ? 'ยืนยันและซิงก์ข้อมูลที่แก้ไขขึ้นคลาวด์สำเร็จแล้ว'
@@ -792,14 +794,15 @@
                         return;
                     }
 
-                    if (remoteData && remoteData.updatedAt > lastKnownRemoteTs && !hasPendingLocalEdit) {
+                    // หากมีข้อมูลใหม่กว่าจากเครื่องอื่น (เช่น แก้ไขในมือถือแล้วเปิดดูใน PC) ให้อัปเดตลงเครื่องนี้ทันที
+                    if (remoteData && Number(remoteData.updatedAt) > Number(lastKnownRemoteTs)) {
                         applyRemoteDataToLocal(remoteData, true);
                         if (!silentMode && typeof window.showToast === 'function') {
                             window.showToast('ซิงก์ข้อมูลล่าสุดจากคลาวด์สำเร็จแล้ว', 'success');
                         }
-                    } else {
+                    } else if (!silentMode) {
                         const pushed = await window.pushStateToCloud(localPayload);
-                        if (!silentMode && typeof window.showToast === 'function') {
+                        if (typeof window.showToast === 'function') {
                             window.showToast(
                                 pushed
                                     ? 'ยืนยันและซิงก์ข้อมูลเรียบร้อยแล้ว'
@@ -825,19 +828,19 @@
                 autoPushTimer = setTimeout(async () => {
                     const payload = getCurrentLocalPayload();
                     await window.pushStateToCloud(payload);
-                }, 500);
+                }, 400);
             };
 
             document.addEventListener('DOMContentLoaded', () => {
                 setTimeout(() => {
                     window.confirmAndSyncNow(true);
-                }, 1000);
+                }, 800);
 
                 setInterval(() => {
                     if (!document.hidden && !isSyncingNow && !hasPendingLocalEdit) {
                         window.confirmAndSyncNow(true);
                     }
-                }, 5000);
+                }, 3000);
 
                 document.addEventListener('visibilitychange', () => {
                     if (!document.hidden && !isSyncingNow && !hasPendingLocalEdit) {
