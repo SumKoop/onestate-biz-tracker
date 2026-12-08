@@ -966,13 +966,291 @@
             }
         }
 
+        function toggleCoolismMinimize() {
+            const body = document.getElementById('coolism-body');
+            const icon = document.getElementById('coolism-min-icon');
+            if (!body) return;
+            coolismMinimized = !coolismMinimized;
+            body.classList.toggle('hidden', coolismMinimized);
+            if (icon) {
+                icon.className = coolismMinimized ? 'fa-solid fa-plus' : 'fa-solid fa-minus';
+            }
+        }
+
+        function updateCharacterName(val) {
+            settings.characterName = String(val ?? '');
+            const bannerChar = document.getElementById('onestate-banner-character');
+            if (bannerChar) {
+                bannerChar.textContent = settings.characterName || 'Mr Boonperm';
+            }
+            saveData();
+        }
+
+        function focusFormattedNumber(el, key) {
+            const num = Number(settings[key]) || 0;
+            el.value = num === 0 ? '' : String(num);
+        }
+
+        function toggleThemeMode() {
+            settings.themeMode = settings.themeMode === 'light' ? 'dark' : 'light';
+            document.body.classList.toggle('theme-light', settings.themeMode === 'light');
+            const icon = document.getElementById('theme-toggle-icon');
+            const label = document.getElementById('theme-toggle-label');
+            if (icon) {
+                icon.className = settings.themeMode === 'light' ? 'fa-solid fa-moon' : 'fa-solid fa-sun';
+            }
+            if (label) {
+                label.textContent = settings.themeMode === 'light' ? 'โหมดมืด' : 'โหมดสว่าง';
+            }
+            saveData();
+        }
+
+        function toggleMute() {
+            settings.isMuted = !Boolean(settings.isMuted);
+            const icon = document.getElementById('mute-icon');
+            if (icon) {
+                icon.className = settings.isMuted ? 'fa-solid fa-volume-xmark' : 'fa-solid fa-volume-high';
+            }
+            saveData();
+            showToast(settings.isMuted ? 'ปิดเสียงแจ้งเตือนแล้ว' : 'เปิดเสียงแจ้งเตือนแล้ว', 'info');
+        }
+
+        function changeSoundStyle(val) {
+            settings.soundStyle = String(val || '1');
+            saveData();
+            testNotificationSound();
+        }
+
+        function testNotificationSound() {
+            initAudioContext();
+            if (settings.isMuted) {
+                showToast('เสียงแจ้งเตือนกำลังถูกปิดอยู่ กดปุ่มลำโพงเพื่อเปิดเสียง', 'warning');
+                return;
+            }
+            try {
+                if (audioCtx) {
+                    const now = audioCtx.currentTime;
+                    const styleNum = Number(settings.soundStyle) || 1;
+                    const notesByStyle = {
+                        1: [523.25, 659.25, 783.99],
+                        2: [880, 1174.66, 880],
+                        3: [440, 659.25, 987.77],
+                        4: [587.33, 880, 1174.66],
+                        5: [392, 523.25, 783.99],
+                        6: [523.25, 659.25, 783.99, 1046.5],
+                        7: [698.46, 880, 698.46],
+                        8: [349.23, 440, 523.25],
+                        9: [740, 554.37, 740],
+                        10: [440, 554.37, 659.25, 880]
+                    };
+                    const freqs = notesByStyle[styleNum] || notesByStyle[1];
+                    freqs.forEach((freq, idx) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = styleNum === 3 || styleNum === 5 ? 'sawtooth' : 'sine';
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+                        gain.gain.setValueAtTime(0.001, now + idx * 0.11);
+                        gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.11 + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.11 + 0.24);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + idx * 0.11);
+                        osc.stop(now + idx * 0.11 + 0.26);
+                    });
+                }
+            } catch (e) {}
+            showToast(`ทดสอบเสียงแจ้งเตือนแบบที่ ${settings.soundStyle || '1'} แล้ว`, 'success');
+        }
+
+        function toggleMobileCompactView() {
+            settings.mobileView = !Boolean(settings.mobileView);
+            document.body.classList.toggle('mobile-compact-view', settings.mobileView);
+            saveData();
+            showToast(settings.mobileView ? 'เปิดมุมมองพอดีจอมือถือแล้ว' : 'กลับสู่มุมมองปกติแล้ว', 'info');
+        }
+
+        function toggleCategoryFields() {
+            const catEl = document.getElementById('biz-category');
+            const shopEl = document.getElementById('shop-fields');
+            const realtyEl = document.getElementById('realty-fields');
+            if (!catEl || !shopEl || !realtyEl) return;
+            const isRealty = catEl.value === 'realty';
+            shopEl.classList.toggle('hidden', isRealty);
+            realtyEl.classList.toggle('hidden', !isRealty);
+        }
+
+        function updateImagePreview() {
+            const imgInput = document.getElementById('biz-image');
+            const preview = document.getElementById('biz-image-preview');
+            const nameInput = document.getElementById('biz-name');
+            if (!preview) return;
+            const url = (imgInput && imgInput.value ? imgInput.value.trim() : '') || ONE_STATE_PRESETS[0].url;
+            const fallback = getFallbackPresetSvg((nameInput && nameInput.value) || 'One State RP');
+            preview.onerror = function () {
+                this.onerror = null;
+                this.src = fallback;
+            };
+            preview.src = url;
+        }
+
+        function renderPresetGallery(selectedUrl = '') {
+            const gallery = document.getElementById('preset-gallery');
+            const labelEl = document.getElementById('selected-preset-label');
+            if (!gallery) return;
+
+            const activePreset = ONE_STATE_PRESETS.find(p => p.url === selectedUrl);
+            if (labelEl) {
+                labelEl.textContent = activePreset ? `${activePreset.name} (${activePreset.tag})` : 'ภาพที่กำหนดเอง';
+            }
+
+            gallery.innerHTML = ONE_STATE_PRESETS.slice(0, 12).map((preset, idx) => {
+                const isSelected = preset.url === selectedUrl;
+                const fallback = getFallbackPresetSvg(preset.name);
+                return `
+                    <button type="button" onclick="selectPresetImage(${idx})" title="${escapeHtml(preset.name)}"
+                        class="group relative rounded-lg overflow-hidden border ${isSelected ? 'border-amber-400 ring-2 ring-amber-400/50' : 'border-[#2D3545] hover:border-amber-400/60'} bg-[#131720] h-12">
+                        <img src="${escapeHtml(preset.url)}" alt="${escapeHtml(preset.name)}"
+                            onerror="this.onerror=null; this.src='${fallback}';"
+                            class="w-full h-full object-cover">
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectPresetImage(index) {
+            const preset = ONE_STATE_PRESETS[index];
+            if (!preset) return;
+            const imgInput = document.getElementById('biz-image');
+            if (imgInput) {
+                imgInput.value = preset.url;
+            }
+            renderPresetGallery(preset.url);
+            updateImagePreview();
+        }
+
+        function openAddBusinessModal() {
+            const modal = document.getElementById('business-modal');
+            const titleEl = document.getElementById('modal-title');
+            const form = document.getElementById('business-form');
+            if (!modal) return;
+
+            if (form) form.reset();
+            if (titleEl) titleEl.textContent = 'เพิ่มร้าน / กิจการใหม่';
+
+            const idEl = document.getElementById('biz-id');
+            const catEl = document.getElementById('biz-category');
+            const imgEl = document.getElementById('biz-image');
+            const stockEl = document.getElementById('biz-stock');
+            const maxStockEl = document.getElementById('biz-max-stock');
+            const soldEl = document.getElementById('biz-sold');
+            const maxSoldEl = document.getElementById('biz-max-sold');
+            const hrsEl = document.getElementById('biz-prod-hours');
+            const minsEl = document.getElementById('biz-prod-minutes');
+            const secsEl = document.getElementById('biz-prod-seconds');
+            const rentEl = document.getElementById('biz-rent');
+            const tenantEl = document.getElementById('biz-tenant');
+            const balEl = document.getElementById('biz-balance');
+            const profEl = document.getElementById('biz-profit');
+            const taxEl = document.getElementById('biz-tax-amount');
+
+            if (idEl) idEl.value = '';
+            if (catEl) catEl.value = 'shop';
+            if (imgEl) imgEl.value = ONE_STATE_PRESETS[0].url;
+            if (stockEl) stockEl.value = '120';
+            if (maxStockEl) maxStockEl.value = '120';
+            if (soldEl) soldEl.value = '0';
+            if (maxSoldEl) maxSoldEl.value = '96';
+            if (hrsEl) hrsEl.value = '4';
+            if (minsEl) minsEl.value = '0';
+            if (secsEl) secsEl.value = '0';
+            if (rentEl) rentEl.value = '0';
+            if (tenantEl) tenantEl.value = 'ยังไม่มีผู้เช่า';
+            if (balEl) balEl.value = '0';
+            if (profEl) profEl.value = '0';
+            if (taxEl) taxEl.value = '0';
+
+            toggleCategoryFields();
+            renderPresetGallery(ONE_STATE_PRESETS[0].url);
+            updateImagePreview();
+            modal.classList.remove('hidden');
+        }
+
+        function closeBusinessModal() {
+            const modal = document.getElementById('business-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function handleBusinessFormSubmit(event) {
+            if (event) event.preventDefault();
+
+            const idVal = (document.getElementById('biz-id')?.value || '').trim();
+            const nameVal = (document.getElementById('biz-name')?.value || '').trim();
+            const catVal = document.getElementById('biz-category')?.value || 'shop';
+            const imgVal = (document.getElementById('biz-image')?.value || '').trim() || ONE_STATE_PRESETS[0].url;
+            const stockVal = Math.max(0, parseInt(document.getElementById('biz-stock')?.value || '0', 10) || 0);
+            const maxStockVal = Math.max(1, parseInt(document.getElementById('biz-max-stock')?.value || '120', 10) || 120);
+            const soldVal = Math.max(0, parseInt(document.getElementById('biz-sold')?.value || '0', 10) || 0);
+            const maxSoldVal = Math.max(1, parseInt(document.getElementById('biz-max-sold')?.value || '96', 10) || 96);
+            const hrsVal = Math.max(0, parseInt(document.getElementById('biz-prod-hours')?.value || '0', 10) || 0);
+            const minsVal = Math.max(0, parseInt(document.getElementById('biz-prod-minutes')?.value || '0', 10) || 0);
+            const secsVal = Math.max(0, parseInt(document.getElementById('biz-prod-seconds')?.value || '0', 10) || 0);
+            const rentVal = Math.max(0, parseInt(document.getElementById('biz-rent')?.value || '0', 10) || 0);
+            const tenantVal = (document.getElementById('biz-tenant')?.value || '').trim() || 'ยังไม่มีผู้เช่า';
+            const balanceVal = Math.max(0, parseInt(document.getElementById('biz-balance')?.value || '0', 10) || 0);
+            const profitVal = parseInt(document.getElementById('biz-profit')?.value || '0', 10) || 0;
+            const taxAmountVal = Math.max(0, parseInt(document.getElementById('biz-tax-amount')?.value || '0', 10) || 0);
+
+            if (!nameVal) {
+                showToast('กรุณากรอกชื่อร้าน / กิจการ', 'warning');
+                return;
+            }
+
+            const prodDurationMs = (hrsVal * 3600 + minsVal * 60 + secsVal) * 1000;
+            const newItem = {
+                id: idVal || `biz-${Date.now()}`,
+                name: nameVal,
+                category: catVal,
+                image: imgVal,
+                stock: stockVal,
+                maxStock: maxStockVal,
+                sold: soldVal,
+                maxSold: maxSoldVal,
+                rent: rentVal,
+                tenant: tenantVal,
+                balance: balanceVal,
+                profit: profitVal,
+                taxAmount: taxAmountVal,
+                prodEndsAt: Date.now() + (prodDurationMs > 0 ? prodDurationMs : 4 * 3600 * 1000),
+                taxEndsAt: Date.now() + 38 * 3600 * 1000,
+                alertedProdZero: false,
+                alertedTaxZero: false,
+                lastRentCycleKey: ''
+            };
+
+            const existingIdx = businesses.findIndex(b => b.id === newItem.id);
+            if (existingIdx >= 0) {
+                businesses[existingIdx] = Object.assign({}, businesses[existingIdx], newItem);
+                showToast(`อัปเดต "${nameVal}" เรียบร้อยแล้ว`, 'success');
+            } else {
+                businesses.push(newItem);
+                showToast(`เพิ่ม "${nameVal}" เรียบร้อยแล้ว`, 'success');
+            }
+
+            window.businesses = businesses;
+            saveData();
+            closeBusinessModal();
+            renderAll();
+        }
+
         function resetAllData() {
             const modal = document.getElementById('confirm-modal');
             const msgEl = document.getElementById('confirm-modal-message');
             const okBtn = document.getElementById('confirm-modal-ok');
             const cancelBtn = document.getElementById('confirm-modal-cancel');
 
-            if (!modal || !okBtn || !cancelBtn) {
+            const applyReset = () => {
                 settings = {
                     isMuted: false,
                     themeMode: 'dark',
@@ -983,10 +1261,34 @@
                     playerGold: 68,
                     playerLevel: 15
                 };
+                window.settings = settings;
                 businesses = JSON.parse(JSON.stringify(DEFAULT_BUSINESSES));
+                window.businesses = businesses;
                 saveData();
                 renderAll();
                 showToast('รีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้นแล้ว', 'info');
+            };
+
+            if (!modal || !okBtn || !cancelBtn) {
+                applyReset();
+                return;
+            }
+
+            if (msgEl) {
+                msgEl.textContent = 'ต้องการรีเซ็ตข้อมูลกิจการและยอดเงินทั้งหมดกลับเป็นค่าเริ่มต้นใช่หรือไม่?';
+            }
+            modal.classList.remove('hidden');
+
+            const closeConfirm = () => {
+                modal.classList.add('hidden');
+                okBtn.onclick = null;
+                cancelBtn.onclick = null;
+            };
+
+            cancelBtn.onclick = closeConfirm;
+            okBtn.onclick = () => {
+                closeConfirm();
+                applyReset();
             };
         }
 
