@@ -707,10 +707,6 @@
 
             window.confirmAndSyncNow = async function () {
                 if (isSyncingNow) return;
-                const confirmed = await (window.showCustomConfirm
-                    ? window.showCustomConfirm('ยืนยันการซิงก์ข้อมูลระหว่าง PC และมือถือในตอนนี้ใช่หรือไม่?')
-                    : Promise.resolve(true));
-                if (!confirmed) return;
 
                 isSyncingNow = true;
                 const btn = document.getElementById('manual-sync-btn');
@@ -733,11 +729,14 @@
                             }));
                         } catch (e) {}
 
-                        if (typeof window.applyRemoteState === 'function') {
-                            window.applyRemoteState({
-                                settings: remoteData.settings,
-                                businesses: remoteData.businesses
-                            });
+                        if (typeof window.settings === 'object' && remoteData.settings) {
+                            Object.assign(window.settings, remoteData.settings);
+                        }
+                        if (Array.isArray(remoteData.businesses)) {
+                            window.businesses = remoteData.businesses;
+                        }
+                        if (typeof window.renderAll === 'function') {
+                            window.renderAll();
                         }
                         if (typeof window.showToast === 'function') {
                             window.showToast('ยืนยันและซิงก์ข้อมูลล่าสุดจากคลาวด์สำเร็จแล้ว', 'success');
@@ -765,4 +764,1108 @@
     </script>
 
     <script>
-// ... existing code ... -->
+        const STORAGE_KEY = 'one_state_biz_tracker_v1';
+
+        const ONE_STATE_PRESETS = [
+            { name: 'ร้านขายของชำชายหาด 1', tag: 'Shop', url: 'https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=800&q=80' },
+            { name: 'ร้านค้าปลีกมินิมาร์ท', tag: 'Shop', url: 'https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&w=800&q=80' },
+            { name: 'ร้านบูติกและแฟชั่น', tag: 'Shop', url: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=800&q=80' },
+            { name: 'ร้านอุปกรณ์อิเล็กทรอนิกส์', tag: 'Shop', url: 'https://images.unsplash.com/photo-1531297484001-80022131f5a1?auto=format&fit=crop&w=800&q=80' },
+            { name: 'ร้านจำหน่ายอาวุธ & ยุทธภัณฑ์', tag: 'Shop', url: 'https://images.unsplash.com/photo-1595590424283-b8f17842773f?auto=format&fit=crop&w=800&q=80' },
+            { name: 'คอนโดหรูใจกลางเมือง', tag: 'Condo', url: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80' },
+            { name: 'คอนโดตึกสูงวิวเมือง', tag: 'Condo', url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=80' },
+            { name: 'คอนโดโมเดิร์นกลางเมือง', tag: 'Condo', url: 'https://images.unsplash.com/photo-1515263487990-61b07816b324?auto=format&fit=crop&w=800&q=80' },
+            { name: 'บ้านเดี่ยวริมทะเล', tag: 'House', url: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=80' },
+            { name: 'บ้านเดี่ยวสไตล์โมเดิร์น', tag: 'House', url: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80' },
+            { name: 'คฤหาสน์หรูมีสระว่ายน้ำ', tag: 'House', url: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=800&q=80' },
+            { name: 'ชายหาดเกลนเดลยามเช้า', tag: 'Beach', url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80' },
+            { name: 'ชายหาดน้ำใสและต้นปาล์ม', tag: 'Beach', url: 'https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=800&q=80' },
+            { name: 'บีชคลับริมทะเล', tag: 'Beach', url: 'https://images.unsplash.com/photo-1473116763249-2faaef81ccda?auto=format&fit=crop&w=800&q=80' },
+            { name: 'คาเฟ่และร้านอาหาร', tag: 'Food', url: 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&q=80' },
+            { name: 'ร้านอาหารฟาสต์ฟู้ด & เบอร์เกอร์', tag: 'Food', url: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80' },
+            { name: 'ร้านอาหารหรูยามค่ำคืน', tag: 'Food', url: 'https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=800&q=80' },
+            { name: 'ปั๊มน้ำมันและจุดบริการรถ', tag: 'Gas Station', url: 'https://images.unsplash.com/photo-1565793298595-6a879b1d9492?auto=format&fit=crop&w=800&q=80' },
+            { name: 'สถานีบริการเชื้อเพลิงทางหลวง', tag: 'Gas Station', url: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=800&q=80' },
+            { name: 'รถสายตรวจตำรวจ 911', tag: 'Police', url: 'https://images.unsplash.com/photo-1593950315186-76a92975b60c?auto=format&fit=crop&w=800&q=80' },
+            { name: 'หน่วยลาดตระเวนตำรวจเมือง', tag: 'Police', url: 'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=800&q=80' },
+            { name: 'สถานีตำรวจและศูนย์บัญชาการ', tag: 'Police', url: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80' },
+            { name: 'โรงพยาบาลและศูนย์การแพทย์', tag: 'Hospital', url: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=800&q=80' },
+            { name: 'อาคารโรงพยาบาลประจำเมือง', tag: 'Hospital', url: 'https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=800&q=80' },
+            { name: 'หมอและทีมแพทย์ฉุกเฉิน', tag: 'Doctor', url: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=800&q=80' },
+            { name: 'รถพยาบาลฉุกเฉินการแพทย์', tag: 'Doctor', url: 'https://images.unsplash.com/photo-1587745416684-47953f16f02f?auto=format&fit=crop&w=800&q=80' },
+            { name: 'สนามกีฬาและลานแข่งขัน', tag: 'Stadium', url: 'https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=800&q=80' },
+            { name: 'สนามกีฬาขนาดใหญ่ยามค่ำคืน', tag: 'Stadium', url: 'https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?auto=format&fit=crop&w=800&q=80' },
+            { name: 'โชว์รูมรถสปอร์ต', tag: 'Auto', url: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80' },
+            { name: 'อู่ซ่อมรถและตกแต่งเครื่องยนต์', tag: 'Auto', url: 'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=800&q=80' },
+            { name: 'ธนาคารและศูนย์การเงิน', tag: 'Bank', url: 'https://images.unsplash.com/photo-1501167786227-4cba60f6d58f?auto=format&fit=crop&w=800&q=80' },
+            { name: 'คลับ & บาร์ยามค่ำคืน', tag: 'Nightlife', url: 'https://images.unsplash.com/photo-1566417713940-fe7c737a9ef2?auto=format&fit=crop&w=800&q=80' }
+        ];
+
+        const DEFAULT_BUSINESSES = [
+            {
+                id: 'biz-1',
+                name: 'ร้านขายของชำ (ชายหาด)',
+                category: 'shop',
+                image: ONE_STATE_PRESETS[0].url,
+                stock: 120,
+                maxStock: 120,
+                sold: 0,
+                maxSold: 96,
+                balance: 185000,
+                profit: 42500,
+                taxAmount: 4500,
+                prodEndsAt: Date.now() + 2 * 3600 * 1000 + 35 * 60 * 1000 + 20 * 1000,
+                taxEndsAt: Date.now() + 38 * 3600 * 1000,
+                alertedProdZero: false,
+                alertedTaxZero: false,
+                lastRentCycleKey: ''
+            }
+        ];
+
+        function getFallbackPresetSvg(labelText = 'One State RP') {
+            const safeText = String(labelText || 'One State RP').slice(0, 24);
+            return 'data:image/svg+xml;utf8,' + encodeURIComponent(
+                `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">` +
+                `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1E293B"/><stop offset="100%" stop-color="#0F172A"/></linearGradient></defs>` +
+                `<rect width="800" height="450" fill="url(#g)"/>` +
+                `<rect x="24" y="24" width="752" height="402" rx="24" fill="none" stroke="#F59E0B" stroke-width="3" stroke-opacity="0.45"/>` +
+                `<text x="400" y="210" text-anchor="middle" fill="#FBBF24" font-family="sans-serif" font-size="34" font-weight="bold">ONE STATE RP</text>` +
+                `<text x="400" y="260" text-anchor="middle" fill="#E2E8F0" font-family="sans-serif" font-size="24">${escapeHtml(safeText)}</text>` +
+                `</svg>`
+            );
+        }
+
+        window.settings = window.settings || {
+            isMuted: false,
+            themeMode: 'dark',
+            mobileView: false,
+            soundStyle: '1',
+            characterName: 'Mr Boonperm',
+            playerMoney: 9999999,
+            playerGold: 68,
+            playerLevel: 15
+        };
+        let settings = window.settings;
+
+        window.businesses = Array.isArray(window.businesses) ? window.businesses : [];
+        let businesses = window.businesses;
+        let activeCategory = 'all';
+        let audioCtx = null;
+        let lastAlertBannerKey = '';
+        let coolismVisible = false;
+        let coolismMinimized = false;
+
+        function initAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+        }
+
+        function toggleCoolismWidget(forceState) {
+            const win = document.getElementById('coolism-floating-window');
+            if (!win) return;
+            coolismVisible = typeof forceState === 'boolean' ? forceState : !coolismVisible;
+            win.classList.toggle('hidden', !coolismVisible);
+        }
+
+        function toggleCoolismMinimize() {
+            const body = document.getElementById('coolism-body');
+            const icon = document.getElementById('coolism-min-icon');
+            if (!body) return;
+            coolismMinimized = !coolismMinimized;
+            body.classList.toggle('hidden', coolismMinimized);
+            if (icon) {
+                icon.className = coolismMinimized ? 'fa-solid fa-plus' : 'fa-solid fa-minus';
+            }
+        }
+
+        function setupCoolismDraggable() {
+            const win = document.getElementById('coolism-floating-window');
+            const handle = document.getElementById('coolism-drag-handle');
+            if (!win || !handle) return;
+
+            let dragging = false;
+            let startX = 0;
+            let startY = 0;
+            let origLeft = 0;
+            let origTop = 0;
+
+            function onStart(e) {
+                if (e.target.closest('button, a')) return;
+                const pt = e.touches && e.touches[0] ? e.touches[0] : e;
+                const rect = win.getBoundingClientRect();
+                dragging = true;
+                startX = pt.clientX;
+                startY = pt.clientY;
+                origLeft = rect.left;
+                origTop = rect.top;
+                win.style.left = `${origLeft}px`;
+                win.style.top = `${origTop}px`;
+                win.style.right = 'auto';
+                win.style.bottom = 'auto';
+            }
+
+            function onMove(e) {
+                if (!dragging) return;
+                const pt = e.touches && e.touches[0] ? e.touches[0] : e;
+                const maxX = Math.max(0, window.innerWidth - win.offsetWidth);
+                const maxY = Math.max(0, window.innerHeight - win.offsetHeight);
+                const nextX = Math.min(maxX, Math.max(0, origLeft + (pt.clientX - startX)));
+                const nextY = Math.min(maxY, Math.max(0, origTop + (pt.clientY - startY)));
+                win.style.left = `${nextX}px`;
+                win.style.top = `${nextY}px`;
+            }
+
+            function onEnd() {
+                dragging = false;
+            }
+
+            handle.addEventListener('mousedown', onStart);
+            handle.addEventListener('touchstart', onStart, { passive: true });
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('touchmove', onMove, { passive: true });
+            window.addEventListener('mouseup', onEnd);
+            window.addEventListener('touchend', onEnd);
+        }
+
+        function syncSoundStyleUI() {
+            const selectEl = document.getElementById('sound-style-select');
+            if (selectEl) {
+                selectEl.value = String(settings.soundStyle || '1');
+            }
+        }
+
+        function changeSoundStyle(styleId) {
+            settings.soundStyle = String(styleId || '1');
+            settings.isMuted = false;
+            updateMuteUI();
+            syncSoundStyleUI();
+            saveData();
+            playAlertTone('prod');
+            const selectEl = document.getElementById('sound-style-select');
+            const label = selectEl?.selectedOptions?.[0]?.text || `แบบที่ ${settings.soundStyle}`;
+            showToast(`เลือกเสียงแจ้งเตือน: ${label}`, 'info');
+        }
+
+        function playAlertTone(type = 'prod') {
+            if (settings.isMuted) return;
+            initAudioContext();
+            if (!audioCtx) return;
+
+            try {
+                const now = audioCtx.currentTime;
+                const style = String(settings.soundStyle || '1');
+
+                const soundPresets = {
+                    '1': { wave: 'triangle', notes: [587.33, 783.99, 1046.50], step: 0.14, dur: 0.34, gain: 0.22 },
+                    '2': { wave: 'square', notes: [880.00, 1174.66, 880.00, 1174.66], step: 0.10, dur: 0.18, gain: 0.13 },
+                    '3': { wave: 'sawtooth', notes: [440.00, 659.25, 987.77, 1318.51], step: 0.09, dur: 0.22, gain: 0.12 },
+                    '4': { wave: 'sine', notes: [1046.50, 1318.51, 1567.98], step: 0.18, dur: 0.48, gain: 0.24 },
+                    '5': { wave: 'triangle', notes: [523.25, 523.25, 783.99, 783.99], step: 0.11, dur: 0.16, gain: 0.22 },
+                    '6': { wave: 'triangle', notes: [523.25, 659.25, 783.99, 1046.50, 1318.51], step: 0.12, dur: 0.32, gain: 0.22 },
+                    '7': { wave: 'sine', notes: [740.00, 1108.73, 740.00], step: 0.20, dur: 0.36, gain: 0.20 },
+                    '8': { wave: 'sine', notes: [392.00, 493.88, 587.33, 783.99], step: 0.15, dur: 0.30, gain: 0.23 },
+                    '9': { wave: 'sawtooth', notes: [480.00, 620.00, 480.00, 620.00], step: 0.16, dur: 0.24, gain: 0.11 },
+                    '10': { wave: 'triangle', notes: [659.25, 830.61, 987.77, 1244.51, 1661.22], step: 0.10, dur: 0.28, gain: 0.20 }
+                };
+
+                const chosen = soundPresets[style] || soundPresets['1'];
+                const notes = type === 'tax' ? [523.25, 392.00, 523.25] : chosen.notes;
+                const waveType = type === 'tax' ? 'triangle' : chosen.wave;
+
+                notes.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = waveType;
+                    osc.frequency.setValueAtTime(freq, now + idx * chosen.step);
+
+                    gain.gain.setValueAtTime(0.001, now + idx * chosen.step);
+                    gain.gain.exponentialRampToValueAtTime(chosen.gain, now + idx * chosen.step + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * chosen.step + chosen.dur);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + idx * chosen.step);
+                    osc.stop(now + idx * chosen.step + chosen.dur + 0.02);
+                });
+            } catch (e) {
+                console.warn('Audio error:', e);
+            }
+        }
+
+        function testNotificationSound() {
+            settings.isMuted = false;
+            updateMuteUI();
+            saveData();
+            playAlertTone('prod');
+            const selectEl = document.getElementById('sound-style-select');
+            const label = selectEl?.selectedOptions?.[0]?.text || `แบบที่ ${settings.soundStyle}`;
+            showToast(`ทดสอบเสียงแจ้งเตือนสำเร็จ (${label})`, 'success');
+        }
+
+        function toggleMute() {
+            settings.isMuted = !settings.isMuted;
+            updateMuteUI();
+            saveData();
+            if (!settings.isMuted) {
+                playAlertTone('prod');
+                showToast('เปิดเสียงแจ้งเตือนแล้ว', 'info');
+            } else {
+                showToast('ปิดเสียงแจ้งเตือนชั่วคราว', 'warning');
+            }
+        }
+
+        function updateMuteUI() {
+            const icon = document.getElementById('mute-icon');
+            const btn = document.getElementById('mute-btn');
+            if (!icon || !btn) return;
+            if (settings.isMuted) {
+                icon.className = 'fa-solid fa-volume-xmark text-red-400';
+                btn.classList.add('border-red-500/40');
+            } else {
+                icon.className = 'fa-solid fa-volume-high text-emerald-400';
+                btn.classList.remove('border-red-500/40');
+            }
+        }
+
+        function applyThemeMode() {
+            const isLight = settings.themeMode === 'light';
+            document.body.classList.toggle('theme-light', isLight);
+            const icon = document.getElementById('theme-toggle-icon');
+            const label = document.getElementById('theme-toggle-label');
+            if (icon) {
+                icon.className = isLight ? 'fa-solid fa-moon' : 'fa-solid fa-sun';
+            }
+            if (label) {
+                label.textContent = isLight ? 'โหมดมืด' : 'โหมดสว่าง';
+            }
+        }
+
+        function toggleThemeMode() {
+            settings.themeMode = settings.themeMode === 'light' ? 'dark' : 'light';
+            applyThemeMode();
+            saveData();
+            showToast(settings.themeMode === 'light' ? 'เปลี่ยนเป็นโหมดสว่างแล้ว' : 'เปลี่ยนเป็นโหมดมืดแล้ว', 'info');
+        }
+
+        function applyMobileViewMode() {
+            const isMobile = Boolean(settings.mobileView);
+            document.body.classList.toggle('mobile-compact-view', isMobile);
+            const btn = document.getElementById('mobile-view-toggle-btn');
+            if (btn) {
+                btn.className = isMobile
+                    ? 'px-2.5 py-2 rounded-xl bg-sky-500 text-black border border-sky-300 text-xs font-extrabold transition flex items-center justify-center gap-1 whitespace-nowrap shadow'
+                    : 'px-2.5 py-2 rounded-xl bg-[#1A1F29] hover:bg-[#222834] text-sky-400 border border-sky-500/40 text-xs font-bold transition flex items-center justify-center gap-1 whitespace-nowrap';
+            }
+        }
+
+        function toggleMobileCompactView() {
+            settings.mobileView = !settings.mobileView;
+            applyMobileViewMode();
+            saveData();
+            showToast(settings.mobileView ? 'เปิดมุมมองพอดีจอมือถือแล้ว' : 'กลับสู่มุมมองปกติแล้ว', 'info');
+        }
+
+        function updateCharacterName(val) {
+            settings.characterName = val;
+            syncCharacterUI();
+            saveData();
+        }
+
+        function syncCharacterUI() {
+            const input = document.getElementById('character-name-input');
+            if (input && document.activeElement !== input) {
+                input.value = settings.characterName ?? '';
+            }
+            const displayName = (settings.characterName || '').trim() || 'Mr Boonperm';
+            const bannerChar = document.getElementById('onestate-banner-character');
+            if (bannerChar) {
+                bannerChar.textContent = displayName;
+            }
+            const bannerSub = document.getElementById('onestate-banner-subtitle');
+            if (bannerSub) {
+                bannerSub.textContent = `ระบบบริหารอาณาจักรธุรกิจ ร้านค้า และอสังหาริมทรัพย์แห่งเมือง Glendale • ${displayName}`;
+            }
+        }
+
+        function formatCommaNumber(num) {
+            const n = Number(num) || 0;
+            return n.toLocaleString('en-US');
+        }
+
+        function syncPlayerStatsInputs() {
+            const moneyEl = document.getElementById('player-money-input');
+            const goldEl = document.getElementById('player-gold-input');
+            const levelEl = document.getElementById('player-level-input');
+            if (moneyEl && document.activeElement !== moneyEl) {
+                moneyEl.value = formatCommaNumber(settings.playerMoney);
+            }
+            if (goldEl && document.activeElement !== goldEl) {
+                goldEl.value = formatCommaNumber(settings.playerGold);
+            }
+            if (levelEl && document.activeElement !== levelEl) {
+                levelEl.value = formatCommaNumber(settings.playerLevel);
+            }
+        }
+
+        function focusFormattedNumber(el, key) {
+            el.value = String(Number(settings[key]) || 0);
+        }
+
+        function handleFormattedNumberInput(el, key) {
+            const cleaned = el.value.replace(/[^0-9]/g, '');
+            const num = cleaned === '' ? 0 : parseInt(cleaned, 10);
+            settings[key] = Number.isNaN(num) ? 0 : num;
+            saveData();
+        }
+
+        function blurFormattedNumber(el, key) {
+            const num = Number(settings[key]) || 0;
+            settings[key] = num;
+            el.value = formatCommaNumber(num);
+            saveData();
+        }
+
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    settings = Object.assign({
+                        isMuted: false,
+                        themeMode: 'dark',
+                        mobileView: false,
+                        soundStyle: '1',
+                        characterName: 'Mr Boonperm',
+                        playerMoney: 9999999,
+                        playerGold: 68,
+                        playerLevel: 15
+                    }, parsed.settings || {});
+                    businesses = Array.isArray(parsed.businesses) && parsed.businesses.length > 0
+                        ? parsed.businesses
+                        : JSON.parse(JSON.stringify(DEFAULT_BUSINESSES));
+                } else {
+                    businesses = JSON.parse(JSON.stringify(DEFAULT_BUSINESSES));
+                }
+            } catch (e) {
+                businesses = JSON.parse(JSON.stringify(DEFAULT_BUSINESSES));
+            }
+            window.settings = settings;
+            window.businesses = businesses;
+            saveData();
+        }
+
+        function saveData() {
+            window.settings = settings;
+            window.businesses = businesses;
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    settings,
+                    businesses
+                }));
+            } catch (e) {
+                console.warn('Save error:', e);
+            }
+        }
+
+        function resetAllData() {
+            localStorage.removeItem(STORAGE_KEY);
+            settings = {
+                isMuted: false,
+                themeMode: 'dark',
+                mobileView: false,
+                soundStyle: '1',
+                characterName: 'Mr Boonperm',
+                playerMoney: 9999999,
+                playerGold: 68,
+                playerLevel: 15
+            };
+            businesses = JSON.parse(JSON.stringify(DEFAULT_BUSINESSES));
+            activeCategory = 'all';
+            saveData();
+            renderAll();
+            showToast('รีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้นเรียบร้อยแล้ว', 'success');
+        }
+
+        function formatDurationParts(ms) {
+            const totalSec = Math.max(0, Math.floor(ms / 1000));
+            const days = Math.floor(totalSec / 86400);
+            const hours = Math.floor((totalSec % 86400) / 3600);
+            const minutes = Math.floor((totalSec % 3600) / 60);
+            const seconds = totalSec % 60;
+            return { days, hours, minutes, seconds, totalSec };
+        }
+
+        function formatHMS(ms) {
+            const totalSec = Math.max(0, Math.floor(ms / 1000));
+            const h = Math.floor(totalSec / 3600);
+            const m = Math.floor((totalSec % 3600) / 60);
+            const s = totalSec % 60;
+            return `${h} ชม. ${m} นาที ${s} วิ.`;
+        }
+
+        function getNextMonday7AMThaiMs(nowMs = Date.now()) {
+            const THAI_OFFSET_MS = 7 * 3600 * 1000;
+            const WEEK_MS = 7 * 24 * 3600 * 1000;
+            const thaiDate = new Date(nowMs + THAI_OFFSET_MS);
+            const utcDay = thaiDate.getUTCDay();
+            const daysUntilMonday = (1 - utcDay + 7) % 7;
+
+            const candidateThaiMidnight = Date.UTC(
+                thaiDate.getUTCFullYear(),
+                thaiDate.getUTCMonth(),
+                thaiDate.getUTCDate() + daysUntilMonday,
+                7, 0, 0, 0
+            );
+            let targetUtcMs = candidateThaiMidnight - THAI_OFFSET_MS;
+            if (targetUtcMs <= nowMs) {
+                targetUtcMs += WEEK_MS;
+            }
+            return Math.max(0, targetUtcMs - nowMs);
+        }
+
+        function getCurrentMondayRentCycleKey(nowMs = Date.now()) {
+            const THAI_OFFSET_MS = 7 * 3600 * 1000;
+            const WEEK_MS = 7 * 24 * 3600 * 1000;
+            const thaiDate = new Date(nowMs + THAI_OFFSET_MS);
+            const utcDay = thaiDate.getUTCDay();
+            const daysSinceMonday = (utcDay + 6) % 7;
+
+            let cycleThaiMidnight = Date.UTC(
+                thaiDate.getUTCFullYear(),
+                thaiDate.getUTCMonth(),
+                thaiDate.getUTCDate() - daysSinceMonday,
+                7, 0, 0, 0
+            );
+            let cycleUtcMs = cycleThaiMidnight - THAI_OFFSET_MS;
+            if (nowMs < cycleUtcMs) {
+                cycleUtcMs -= WEEK_MS;
+            }
+            return String(cycleUtcMs);
+        }
+
+        function formatMondayRentCountdown(nowMs = Date.now()) {
+            const rem = getNextMonday7AMThaiMs(nowMs);
+            const { days, hours, minutes, seconds } = formatDurationParts(rem);
+            return `${days} วัน ${hours} ชม. ${minutes} นาที ${seconds} วิ.`;
+        }
+
+        function formatMondayTaxCountdown(nowMs = Date.now()) {
+            const rem = getNextMonday7AMThaiMs(nowMs);
+            const { days, hours, minutes, seconds } = formatDurationParts(rem);
+            return `${days} วัน ${hours} ชม. ${minutes} นาที ${seconds} วิ.`;
+        }
+
+        function formatCurrency(val) {
+            const n = Number(val) || 0;
+            return (n < 0 ? '-' : '') + '$' + Math.abs(n).toLocaleString('en-US');
+        }
+
+        function renderCategoryTabs() {
+            const tabsEl = document.getElementById('category-tabs');
+            if (!tabsEl) return;
+            const cats = [
+                { id: 'all', label: 'ทั้งหมด' },
+                { id: 'shop', label: 'ร้านค้า / กิจการทั่วไป' },
+                { id: 'realty', label: 'อสังหาริมทรัพย์' }
+            ];
+            tabsEl.innerHTML = cats.map(c => {
+                const active = activeCategory === c.id;
+                return `<button onclick="setCategory('${c.id}')"
+                    class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition ${
+                        active
+                            ? 'bg-amber-500 text-black shadow'
+                            : 'bg-[#131720] text-gray-300 border border-[#22283A] hover:border-amber-500/40'
+                    }">${c.label}</button>`;
+            }).join('');
+        }
+
+        function setCategory(cat) {
+            activeCategory = cat;
+            renderCategoryTabs();
+            renderBusinessesGrid();
+        }
+
+        function renderBusinessesGrid() {
+            const grid = document.getElementById('businesses-grid');
+            if (!grid) return;
+
+            const filtered = activeCategory === 'all'
+                ? businesses
+                : businesses.filter(b => b.category === activeCategory);
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full glass-card rounded-2xl p-10 text-center space-y-3">
+                        <i class="fa-solid fa-store-slash text-3xl text-gray-500"></i>
+                        <p class="text-gray-400 text-sm">ยังไม่มีร้านหรือกิจการในหมวดหมู่นี้</p>
+                        <button onclick="openAddBusinessModal()" class="px-4 py-2 rounded-xl bg-amber-500 text-black font-bold text-xs">+ เพิ่มร้าน/กิจการ</button>
+                    </div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(biz => {
+                const isRealty = biz.category === 'realty';
+                const catLabel = isRealty ? 'อสังหาริมทรัพย์' : 'ร้านค้า / กิจการ';
+                const catBadgeClass = isRealty
+                    ? 'bg-sky-500/15 text-sky-400 border-sky-500/30'
+                    : 'bg-amber-500/15 text-amber-400 border-amber-500/30';
+
+                const bodySection = isRealty ? `
+                    <div class="grid grid-cols-2 gap-1.5 bg-[#1A1F29]/70 p-2 rounded-lg border border-[#22283A]">
+                        <div>
+                            <div class="text-[10px] text-gray-400 leading-none">ค่าเช่าปัจจุบัน</div>
+                            <div class="text-xs font-bold text-emerald-400 mt-0.5 tabular-nums">${formatCurrency(biz.rent || 0)}</div>
+                        </div>
+                        <div>
+                            <div class="text-[10px] text-gray-400 leading-none">ผู้เช่าปัจจุบัน</div>
+                            <div class="text-[11px] font-semibold text-white mt-0.5 truncate">${escapeHtml(biz.tenant || 'ไม่มีผู้เช่า')}</div>
+                        </div>
+                        <div class="col-span-2 pt-1 border-t border-[#22283A]">
+                            <div class="text-[10px] text-sky-400 font-semibold leading-none">เก็บค่าเช่าทุกวันจันทร์ 07:00 น. (เวลาไทย UTC+7)</div>
+                            <div id="rent-timer-${biz.id}" class="text-[11px] font-bold text-white mt-0.5 tabular-nums">${formatMondayRentCountdown()}</div>
+                        </div>
+                    </div>
+                ` : `
+                    <div class="grid grid-cols-2 gap-1.5 bg-[#1A1F29]/70 p-2 rounded-lg border border-[#22283A]">
+                        <div>
+                            <div class="text-[10px] text-gray-400 leading-none">สินค้าปัจจุบัน</div>
+                            <div id="stock-val-${biz.id}" class="text-xs font-bold text-white mt-0.5 tabular-nums">${biz.stock ?? 0}</div>
+                        </div>
+                        <div>
+                            <div class="text-[10px] text-gray-400 leading-none">สินค้าสูงสุด</div>
+                            <div class="text-xs font-bold text-gray-300 mt-0.5 tabular-nums">${biz.maxStock ?? 120}</div>
+                        </div>
+                        <div>
+                            <div class="text-[10px] text-gray-400 leading-none">ยอดขาย (ชิ้น)</div>
+                            <div id="sold-val-${biz.id}" class="text-xs font-bold text-emerald-400 mt-0.5 tabular-nums">${biz.sold ?? 0}</div>
+                        </div>
+                        <div>
+                            <div class="text-[10px] text-gray-400 leading-none">เป้าขายสูงสุด</div>
+                            <div class="text-xs font-bold text-gray-300 mt-0.5 tabular-nums">${biz.maxSold ?? 96}</div>
+                        </div>
+                    </div>
+                `;
+
+                const prodTimerSection = isRealty ? '' : `
+                    <div id="prod-box-${biz.id}" class="p-2 rounded-lg bg-[#1A1F29]/60 border border-[#22283A] transition-colors">
+                        <div class="flex items-center justify-between text-[11px] mb-1">
+                            <span class="text-gray-400">เวลาเติมสินค้า</span>
+                            <span id="prod-timer-${biz.id}" class="font-bold text-amber-300 tabular-nums">${formatHMS((biz.prodEndsAt || Date.now()) - Date.now())}</span>
+                        </div>
+                        <div class="w-full h-1.5 rounded-full bg-[#0B0E14] overflow-hidden">
+                            <div id="prod-bar-${biz.id}" class="h-full bg-amber-400 progress-striped transition-all duration-500" style="width: 50%"></div>
+                        </div>
+                        <div id="prod-alert-${biz.id}" class="hidden mt-1.5 px-2 py-1 rounded bg-red-600 text-white text-[11px] font-extrabold text-center urgent-glow">
+                            ถึงเวลาเติมสินค้าแล้ว! (0 ชม. 0 นาที 0 วิ.)
+                        </div>
+                    </div>
+                `;
+
+                const leftActionButtons = isRealty ? '' : `
+                    <div class="flex items-center gap-1">
+                        <button onclick="resetShopProductionTimer('${biz.id}')" class="px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-[11px] font-bold transition flex items-center gap-1">
+                            <i class="fa-solid fa-rotate-right"></i>
+                            <span>รีเซ็ต</span>
+                        </button>
+                        <button onclick="sellShopItems('${biz.id}')" class="px-2 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-[11px] font-bold transition flex items-center gap-1">
+                            <i class="fa-solid fa-cash-register"></i>
+                            <span>ขายสินค้า</span>
+                        </button>
+                    </div>
+                `;
+
+                return `
+                    <article id="card-${biz.id}" class="glass-card rounded-xl overflow-hidden flex flex-col justify-between transition hover:border-amber-500/40">
+                        <div>
+                            <div class="relative h-24 w-full bg-[#1A1F29] overflow-hidden">
+                                <img src="${escapeHtml(biz.image || ONE_STATE_PRESETS[0].url)}" alt="${escapeHtml(biz.name)}"
+                                    onerror="this.onerror=null; this.src='${ONE_STATE_PRESETS[0].url}';"
+                                    class="w-full h-full object-cover">
+                                <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-bold border ${catBadgeClass} backdrop-blur-md">
+                                    ${catLabel}
+                                </span>
+                            </div>
+
+                            <div class="p-2.5 space-y-2">
+                                <div class="grid grid-cols-3 gap-1.5 text-center">
+                                    <div class="p-1.5 rounded-lg bg-[#1A1F29]/80 border border-[#22283A]">
+                                        <div class="text-[10px] text-gray-400 leading-none">ยอดกิจการ</div>
+                                        <div class="text-sm sm:text-base font-extrabold text-emerald-400 mt-0.5 tabular-nums">${formatCurrency(biz.balance)}</div>
+                                    </div>
+                                    <div class="p-1.5 rounded-lg bg-[#1A1F29]/80 border border-[#22283A]">
+                                        <div class="text-[10px] text-gray-400 leading-none">กำไรสุทธิ</div>
+                                        <div class="text-sm sm:text-base font-extrabold text-yellow-300 mt-0.5 tabular-nums">${formatCurrency(biz.profit)}</div>
+                                    </div>
+                                    <div class="p-1.5 rounded-lg bg-[#1A1F29]/80 border border-[#22283A]">
+                                        <div class="text-[10px] text-gray-400 leading-none">ค่าภาษี</div>
+                                        <div class="text-sm sm:text-base font-extrabold text-sky-400 mt-0.5 tabular-nums">${formatCurrency(biz.taxAmount || 0)}</div>
+                                    </div>
+                                </div>
+
+                                ${bodySection}
+                                ${prodTimerSection}
+                            </div>
+                        </div>
+
+                        <div class="px-2.5 pb-2.5 pt-1.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-[#22283A]/60">
+                            ${leftActionButtons}
+
+                            <div class="flex items-center gap-1 ml-auto">
+                                <button onclick="openEditBusinessModal('${biz.id}')" class="px-2 py-1 rounded-lg bg-[#1A1F29] hover:bg-[#222834] text-amber-300 border border-[#2D3545] text-[11px] font-semibold transition">
+                                    แก้ไขชื่อร้านและข้อมูล
+                                </button>
+                                <button onclick="deleteBusiness('${biz.id}')" title="ลบกิจการ" class="px-2 py-1 rounded-lg bg-[#1A1F29] hover:bg-red-500/20 text-gray-400 hover:text-red-400 border border-[#2D3545] text-[11px] transition">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function updateLiveTimersDOM() {
+            const now = Date.now();
+            const currentRentCycleKey = getCurrentMondayRentCycleKey(now);
+            let totalBalance = 0;
+            let totalProfit = 0;
+            let shopCount = 0;
+            let realtyCount = 0;
+            let totalTaxAmount = 0;
+            const alertMessages = [];
+            let needSave = false;
+            let needGridRerender = false;
+
+            const navTaxEl = document.getElementById('navbar-tax-countdown');
+            if (navTaxEl) {
+                navTaxEl.textContent = formatMondayTaxCountdown(now);
+            }
+
+            businesses.forEach(biz => {
+                totalBalance += Number(biz.balance) || 0;
+                totalTaxAmount += Number(biz.taxAmount) || 0;
+
+                if (biz.category === 'realty') {
+                    realtyCount++;
+                    if (biz.lastRentCycleKey && biz.lastRentCycleKey !== currentRentCycleKey) {
+                        const rentVal = Number(biz.rent) || 0;
+                        biz.profit = (Number(biz.profit) || 0) + rentVal;
+                        biz.lastRentCycleKey = currentRentCycleKey;
+                        needSave = true;
+                        needGridRerender = true;
+                        showToast(`เก็บค่าเช่า "${biz.name}" +${formatCurrency(rentVal)} เข้ากำไรสุทธิแล้ว`, 'success');
+                    } else if (!biz.lastRentCycleKey) {
+                        biz.lastRentCycleKey = currentRentCycleKey;
+                        needSave = true;
+                    }
+                } else {
+                    shopCount++;
+                }
+
+                totalProfit += Number(biz.profit) || 0;
+
+                const rentEl = document.getElementById(`rent-timer-${biz.id}`);
+                if (rentEl) {
+                    rentEl.textContent = formatMondayRentCountdown(now);
+                }
+
+                if (biz.category !== 'realty') {
+                    const prodRem = Math.max(0, (biz.prodEndsAt || now) - now);
+                    const prodTimerEl = document.getElementById(`prod-timer-${biz.id}`);
+                    if (prodTimerEl) {
+                        prodTimerEl.textContent = formatHMS(prodRem);
+                    }
+
+                    if (prodRem === 0) {
+                        const targetSold = Math.min(Number(biz.maxSold) || 96, 60);
+                        if ((Number(biz.sold) || 0) !== targetSold) {
+                            biz.sold = targetSold;
+                            needSave = true;
+                        }
+                        const soldEl = document.getElementById(`sold-val-${biz.id}`);
+                        if (soldEl) soldEl.textContent = String(biz.sold);
+
+                        const cardEl = document.getElementById(`card-${biz.id}`);
+                        const prodBoxEl = document.getElementById(`prod-box-${biz.id}`);
+                        const prodAlertEl = document.getElementById(`prod-alert-${biz.id}`);
+                        if (cardEl) {
+                            cardEl.classList.add('border-2', 'border-red-500', 'bg-red-950/20', 'urgent-glow');
+                        }
+                        if (prodBoxEl) {
+                            prodBoxEl.className = 'p-2 rounded-lg bg-red-500/20 border-2 border-red-500 transition-colors';
+                        }
+                        if (prodTimerEl) {
+                            prodTimerEl.className = 'font-extrabold text-red-400 tabular-nums';
+                        }
+                        if (prodAlertEl) {
+                            prodAlertEl.classList.remove('hidden');
+                        }
+
+                        if (!biz.alertedProdZero) {
+                            biz.alertedProdZero = true;
+                            needSave = true;
+                            playAlertTone('prod');
+                            showToast(`${biz.name} ถึงเวลาเติมสินค้าแล้ว`, 'warning');
+                        }
+                        alertMessages.push(`${biz.name} ถึงเวลาเติมสินค้าแล้ว`);
+                    } else {
+                        const cardEl = document.getElementById(`card-${biz.id}`);
+                        const prodBoxEl = document.getElementById(`prod-box-${biz.id}`);
+                        const prodAlertEl = document.getElementById(`prod-alert-${biz.id}`);
+                        if (cardEl) {
+                            cardEl.classList.remove('border-2', 'border-red-500', 'bg-red-950/20', 'urgent-glow');
+                        }
+                        if (prodBoxEl) {
+                            prodBoxEl.className = 'p-2 rounded-lg bg-[#1A1F29]/60 border border-[#22283A] transition-colors';
+                        }
+                        if (prodTimerEl) {
+                            prodTimerEl.className = 'font-bold text-amber-300 tabular-nums';
+                        }
+                        if (prodAlertEl) {
+                            prodAlertEl.classList.add('hidden');
+                        }
+                    }
+                }
+
+                const taxRem = getNextMonday7AMThaiMs(now);
+                const taxTimerEl = document.getElementById(`tax-timer-${biz.id}`);
+                if (taxTimerEl) {
+                    taxTimerEl.textContent = formatMondayTaxCountdown(now);
+                }
+                if (taxRem === 0) {
+                    if (!biz.alertedTaxZero) {
+                        biz.alertedTaxZero = true;
+                        needSave = true;
+                        playAlertTone('tax');
+                        showToast(`${biz.name} ถึงเวลาจ่ายภาษีแล้ว`, 'error');
+                    }
+                    alertMessages.push(`${biz.name} ถึงเวลาจ่ายภาษีแล้ว`);
+                }
+            });
+
+            if (needSave) {
+                saveData();
+            }
+            if (needGridRerender) {
+                renderBusinessesGrid();
+            }
+
+            const countEl = document.getElementById('summary-total-count');
+            const balEl = document.getElementById('summary-total-balance');
+            const profEl = document.getElementById('summary-total-profit');
+            const shopCountEl = document.getElementById('summary-shop-count');
+            const realtyCountEl = document.getElementById('summary-realty-count');
+            const totalTaxEl = document.getElementById('summary-total-tax');
+
+            if (countEl) countEl.textContent = String(businesses.length);
+            if (balEl) balEl.textContent = formatCurrency(totalBalance);
+            if (profEl) profEl.textContent = formatCurrency(totalProfit);
+            if (shopCountEl) shopCountEl.textContent = `${shopCount} ร้าน`;
+            if (realtyCountEl) realtyCountEl.textContent = `${realtyCount} แห่ง`;
+            if (totalTaxEl) totalTaxEl.textContent = formatCurrency(totalTaxAmount);
+
+            const banner = document.getElementById('alerts-banner');
+            if (banner) {
+                const key = alertMessages.join('|');
+                if (alertMessages.length > 0) {
+                    banner.classList.remove('hidden');
+                    if (key !== lastAlertBannerKey) {
+                        lastAlertBannerKey = key;
+                        banner.innerHTML = alertMessages.map(msg => `
+                            <div class="px-4 py-2.5 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-xs sm:text-sm font-semibold flex items-center gap-2 urgent-glow">
+                                <i class="fa-solid fa-triangle-exclamation text-red-400"></i>
+                                <span>${escapeHtml(msg)}</span>
+                            </div>
+                        `).join('');
+                    }
+                } else {
+                    lastAlertBannerKey = '';
+                    banner.classList.add('hidden');
+                    banner.innerHTML = '';
+                }
+            }
+        }
+
+        function resetShopProductionTimer(id) {
+            const biz = businesses.find(b => b.id === id);
+            if (!biz || biz.category === 'realty') return;
+            biz.prodEndsAt = Date.now() + 5 * 3600 * 1000;
+            biz.alertedProdZero = false;
+            biz.balance = (Number(biz.balance) || 0) - 6000;
+            saveData();
+            renderBusinessesGrid();
+            updateLiveTimersDOM();
+            showToast(`รีเซ็ตเวลาเติมสินค้า "${biz.name}" และหักยอดกิจการ -$6,000 แล้ว`, 'success');
+        }
+
+        function sellShopItems(id) {
+            const biz = businesses.find(b => b.id === id);
+            if (!biz || biz.category === 'realty') return;
+            biz.sold = 0;
+            biz.profit = (Number(biz.profit) || 0) + 18900;
+            saveData();
+            renderBusinessesGrid();
+            updateLiveTimersDOM();
+            showToast(`ขายสินค้า "${biz.name}" แล้ว บวกกำไรสุทธิ +$18,900`, 'success');
+        }
+
+        function deleteBusiness(id) {
+            const biz = businesses.find(b => b.id === id);
+            if (!biz) return;
+            businesses = businesses.filter(b => b.id !== id);
+            saveData();
+            renderAll();
+            showToast(`ลบ "${biz.name}" แล้ว`, 'info');
+        }
+
+        function renderPresetGallery() {
+            const gallery = document.getElementById('preset-gallery');
+            if (!gallery) return;
+            const currentUrl = document.getElementById('biz-image')?.value || '';
+            gallery.innerHTML = ONE_STATE_PRESETS.map((p, idx) => {
+                const selected = currentUrl === p.url;
+                const fallbackSrc = getFallbackPresetSvg(p.name);
+                return `
+                    <button type="button" onclick="selectPresetImage(${idx})"
+                        class="group relative rounded-lg overflow-hidden border ${selected ? 'border-amber-400 ring-2 ring-amber-400/50' : 'border-[#2D3545]'} bg-[#131720] text-left">
+                        <img src="${p.url}" alt="${escapeHtml(p.name)}"
+                            onerror="this.onerror=null; this.src='${fallbackSrc}';"
+                            class="w-full h-12 object-cover group-hover:scale-105 transition">
+                        <div class="p-1 text-[10px] text-gray-300 truncate">${escapeHtml(p.name)}</div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectPresetImage(idx) {
+            const preset = ONE_STATE_PRESETS[idx];
+            if (!preset) return;
+            const input = document.getElementById('biz-image');
+            const label = document.getElementById('selected-preset-label');
+            if (input) input.value = preset.url;
+            if (label) label.textContent = `เลือก: ${preset.name} (${preset.tag})`;
+            updateImagePreview();
+            renderPresetGallery();
+        }
+
+        function updateImagePreview() {
+            const input = document.getElementById('biz-image');
+            const preview = document.getElementById('biz-image-preview');
+            if (!input || !preview) return;
+            const val = input.value.trim() || ONE_STATE_PRESETS[0].url;
+            const matched = ONE_STATE_PRESETS.find(p => p.url === val);
+            preview.onerror = function () {
+                this.onerror = null;
+                this.src = getFallbackPresetSvg(matched ? matched.name : 'ตัวอย่างรูปภาพ');
+            };
+            preview.src = val;
+        }
+
+        function toggleCategoryFields() {
+            const cat = document.getElementById('biz-category')?.value || 'shop';
+            const shopFields = document.getElementById('shop-fields');
+            const realtyFields = document.getElementById('realty-fields');
+            if (shopFields) shopFields.classList.toggle('hidden', cat === 'realty');
+            if (realtyFields) realtyFields.classList.toggle('hidden', cat !== 'realty');
+        }
+
+        function openAddBusinessModal() {
+            document.getElementById('modal-title').textContent = 'เพิ่มร้าน / กิจการใหม่';
+            document.getElementById('biz-id').value = '';
+            document.getElementById('biz-name').value = '';
+            document.getElementById('biz-category').value = activeCategory === 'realty' ? 'realty' : 'shop';
+            document.getElementById('biz-image').value = ONE_STATE_PRESETS[0].url;
+            document.getElementById('selected-preset-label').textContent = `เลือก: ${ONE_STATE_PRESETS[0].name}`;
+            document.getElementById('biz-stock').value = 120;
+            document.getElementById('biz-max-stock').value = 120;
+            document.getElementById('biz-sold').value = 0;
+            document.getElementById('biz-max-sold').value = 96;
+            document.getElementById('biz-prod-hours').value = 4;
+            document.getElementById('biz-prod-minutes').value = 0;
+            document.getElementById('biz-prod-seconds').value = 0;
+            document.getElementById('biz-rent').value = 0;
+            document.getElementById('biz-tenant').value = '';
+            document.getElementById('biz-balance').value = 0;
+            document.getElementById('biz-profit').value = 0;
+            document.getElementById('biz-tax-amount').value = 0;
+
+            toggleCategoryFields();
+            renderPresetGallery();
+            updateImagePreview();
+            document.getElementById('business-modal').classList.remove('hidden');
+        }
+
+        function openEditBusinessModal(id) {
+            const biz = businesses.find(b => b.id === id);
+            if (!biz) return;
+
+            const now = Date.now();
+            const prodRem = formatDurationParts(Math.max(0, (biz.prodEndsAt || now) - now));
+
+            document.getElementById('modal-title').textContent = 'แก้ไขชื่อร้านและข้อมูล';
+            document.getElementById('biz-id').value = biz.id;
+            document.getElementById('biz-name').value = biz.name || '';
+            document.getElementById('biz-category').value = biz.category || 'shop';
+            document.getElementById('biz-image').value = biz.image || ONE_STATE_PRESETS[0].url;
+            document.getElementById('selected-preset-label').textContent = '';
+            document.getElementById('biz-stock').value = biz.stock ?? 120;
+            document.getElementById('biz-max-stock').value = biz.maxStock ?? 120;
+            document.getElementById('biz-sold').value = biz.sold ?? 0;
+            document.getElementById('biz-max-sold').value = biz.maxSold ?? 96;
+            document.getElementById('biz-prod-hours').value = prodRem.days * 24 + prodRem.hours;
+            document.getElementById('biz-prod-minutes').value = prodRem.minutes;
+            document.getElementById('biz-prod-seconds').value = prodRem.seconds;
+            document.getElementById('biz-rent').value = biz.rent ?? 0;
+            document.getElementById('biz-tenant').value = biz.tenant || '';
+            document.getElementById('biz-balance').value = biz.balance ?? 0;
+            document.getElementById('biz-profit').value = biz.profit ?? 0;
+            document.getElementById('biz-tax-amount').value = biz.taxAmount ?? 0;
+
+            toggleCategoryFields();
+            renderPresetGallery();
+            updateImagePreview();
+            document.getElementById('business-modal').classList.remove('hidden');
+        }
+
+        function closeBusinessModal() {
+            document.getElementById('business-modal').classList.add('hidden');
+        }
+
+        function handleBusinessFormSubmit(e) {
+            e.preventDefault();
+            const idVal = document.getElementById('biz-id').value;
+            const name = document.getElementById('biz-name').value.trim();
+            const category = document.getElementById('biz-category').value;
+            const image = document.getElementById('biz-image').value.trim() || ONE_STATE_PRESETS[0].url;
+            const balance = Number(document.getElementById('biz-balance').value) || 0;
+            const profit = Number(document.getElementById('biz-profit').value) || 0;
+            const taxAmount = Number(document.getElementById('biz-tax-amount').value) || 0;
+
+            if (!name) return;
+
+            if (idVal) {
+                const idx = businesses.findIndex(b => b.id === idVal);
+                if (idx !== -1) {
+                    const existing = businesses[idx];
+                    const updated = Object.assign({}, existing, {
+                        name,
+                        category,
+                        image,
+                        balance,
+                        profit,
+                        taxAmount
+                    });
+
+                    if (category === 'realty') {
+                        updated.rent = Number(document.getElementById('biz-rent').value) || 0;
+                        updated.tenant = document.getElementById('biz-tenant').value.trim() || 'ไม่มีผู้เช่า';
+                        updated.lastRentCycleKey = existing.lastRentCycleKey || getCurrentMondayRentCycleKey(Date.now());
+                    } else {
+                        const pH = Math.max(0, Number(document.getElementById('biz-prod-hours').value) || 0);
+                        const pM = Math.min(59, Math.max(0, Number(document.getElementById('biz-prod-minutes').value) || 0));
+                        const pS = Math.min(59, Math.max(0, Number(document.getElementById('biz-prod-seconds').value) || 0));
+                        const prodMs = (pH * 3600 + pM * 60 + pS) * 1000;
+                        updated.stock = Number(document.getElementById('biz-stock').value) || 0;
+                        updated.maxStock = Math.max(1, Number(document.getElementById('biz-max-stock').value) || 120);
+                        updated.sold = Number(document.getElementById('biz-sold').value) || 0;
+                        updated.maxSold = Math.max(1, Number(document.getElementById('biz-max-sold').value) || 96);
+                        updated.prodEndsAt = Date.now() + prodMs;
+                        updated.alertedProdZero = prodMs > 0 ? false : existing.alertedProdZero;
+                    }
+                    businesses[idx] = updated;
+                }
+                showToast(`อัปเดต "${name}" เรียบร้อยแล้ว`, 'success');
+            } else {
+                const newBiz = {
+                    id: 'biz-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                    name,
+                    category,
+                    image,
+                    balance,
+                    profit,
+                    taxAmount,
+                    taxEndsAt: Date.now() + 48 * 3600 * 1000,
+                    alertedTaxZero: false,
+                    lastRentCycleKey: getCurrentMondayRentCycleKey(Date.now())
+                };
+
+                if (category === 'realty') {
+                    newBiz.rent = Number(document.getElementById('biz-rent').value) || 0;
+                    newBiz.tenant = document.getElementById('biz-tenant').value.trim() || 'ไม่มีผู้เช่า';
+                } else {
+                    const pH = Math.max(0, Number(document.getElementById('biz-prod-hours').value) || 0);
+                    const pM = Math.min(59, Math.max(0, Number(document.getElementById('biz-prod-minutes').value) || 0));
+                    const pS = Math.min(59, Math.max(0, Number(document.getElementById('biz-prod-seconds').value) || 0));
+                    newBiz.stock = Number(document.getElementById('biz-stock').value) || 120;
+                    newBiz.maxStock = Math.max(1, Number(document.getElementById('biz-max-stock').value) || 120);
+                    newBiz.sold = Number(document.getElementById('biz-sold').value) || 0;
+                    newBiz.maxSold = Math.max(1, Number(document.getElementById('biz-max-sold').value) || 96);
+                    newBiz.prodEndsAt = Date.now() + (pH * 3600 + pM * 60 + pS) * 1000;
+                    newBiz.alertedProdZero = false;
+                }
+                businesses.push(newBiz);
+                showToast(`เพิ่ม "${name}" เรียบร้อยแล้ว`, 'success');
+            }
+
+            saveData();
+            closeBusinessModal();
+            renderAll();
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const colors = {
+                success: 'bg-emerald-500/20 border-emerald-500/50 text-emerald-200',
+                warning: 'bg-amber-500/20 border-amber-500/50 text-amber-200',
+                error: 'bg-red-500/20 border-red-500/50 text-red-200',
+                info: 'bg-sky-500/20 border-sky-500/50 text-sky-200'
+            };
+            const toast = document.createElement('div');
+            toast.className = `px-4 py-2.5 rounded-xl border backdrop-blur-md text-xs sm:text-sm font-semibold shadow-lg transition ${colors[type] || colors.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.remove();
+            }, 3500);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function renderAll() {
+            applyThemeMode();
+            applyMobileViewMode();
+            syncSoundStyleUI();
+            syncPlayerStatsInputs();
+            syncCharacterUI();
+            renderCategoryTabs();
+            renderBusinessesGrid();
+            updateLiveTimersDOM();
+        }
+
+        window.renderAll = renderAll;
+        window.showToast = showToast;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            setupCoolismDraggable();
+            renderAll();
+            setInterval(updateLiveTimersDOM, 1000);
+        });
+    </script>
+</body>
+</html>
