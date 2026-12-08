@@ -693,11 +693,11 @@
     <script>
         // ระบบซิงก์ข้อมูลออนไลน์ข้ามอุปกรณ์ (ส่ง/รับข้อมูลเมื่อกดยืนยัน/ซิงค์)
         (function () {
-            const CHANNEL_ID = 'SumKoop_OneStateBizTracker_Glendale_Sync_2026';
-            const NTFY_URL = `https://ntfy.sh/${CHANNEL_ID}`;
-            const LOCAL_TS_KEY = 'one_state_biz_tracker_updated_at_v1';
+            const SYNC_CHANNEL_ID = 'SumKoop_OneStateBizTracker_Glendale_Sync_2026';
+            const SYNC_ENDPOINT_URL = `https://ntfy.sh/${SYNC_CHANNEL_ID}`;
+            const SYNC_TS_STORAGE_KEY = 'one_state_biz_tracker_updated_at_v1';
             let isSyncingNow = false;
-            let lastRemoteTimestamp = Number(localStorage.getItem(LOCAL_TS_KEY) || 0);
+            let lastKnownRemoteTs = Number(localStorage.getItem(SYNC_TS_STORAGE_KEY) || 0);
 
             function getCurrentLocalPayload() {
                 try {
@@ -719,11 +719,11 @@
                 if (!payload) return false;
                 const nowTs = Date.now();
                 try {
-                    localStorage.setItem(LOCAL_TS_KEY, String(nowTs));
+                    localStorage.setItem(SYNC_TS_STORAGE_KEY, String(nowTs));
                 } catch (e) {}
 
                 try {
-                    const res = await fetch(NTFY_URL, {
+                    const res = await fetch(SYNC_ENDPOINT_URL, {
                         method: 'POST',
                         headers: {
                             'Title': 'OneStateBizSync',
@@ -743,7 +743,7 @@
 
             window.pullLatestStateFromCloud = async function () {
                 try {
-                    const res = await fetch(`${NTFY_URL}/json?poll=1&since=48h`, {
+                    const res = await fetch(`${SYNC_ENDPOINT_URL}/json?poll=1&since=48h`, {
                         cache: 'no-store'
                     });
                     if (!res.ok) return null;
@@ -790,10 +790,10 @@
                     const localPayload = getCurrentLocalPayload();
                     const remoteData = await window.pullLatestStateFromCloud();
 
-                    if (remoteData && remoteData.updatedAt > lastRemoteTimestamp) {
-                        lastRemoteTimestamp = remoteData.updatedAt;
+                    if (remoteData && remoteData.updatedAt > lastKnownRemoteTs) {
+                        lastKnownRemoteTs = remoteData.updatedAt;
                         try {
-                            localStorage.setItem(LOCAL_TS_KEY, String(remoteData.updatedAt));
+                            localStorage.setItem(SYNC_TS_STORAGE_KEY, String(remoteData.updatedAt));
                             localStorage.setItem('one_state_biz_tracker_v1', JSON.stringify({
                                 settings: remoteData.settings,
                                 businesses: remoteData.businesses
