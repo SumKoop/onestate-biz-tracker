@@ -691,4 +691,145 @@
     </script>
 
     <script>
+        // ระบบซิงก์ข้อมูลออนไลน์ข้ามอุปกรณ์ (ส่ง/รับข้อมูลเมื่อกดยืนยัน/ซิงค์)
+        (function () {
+            const CHANNEL_ID = 'SumKoop_OneStateBizTracker_Glendale_Sync_2026';
+            const NTFY_URL = `https://ntfy.sh/${CHANNEL_ID}`;
+            const LOCAL_TS_KEY = 'one_state_biz_tracker_updated_at_v1';
+            let isSyncingNow = false;
+            let lastRemoteTimestamp = Number(localStorage.getItem(LOCAL_TS_KEY) || 0);
+
+            function getCurrentLocalPayload() {
+                try {
+                    const raw = localStorage.getItem('one_state_biz_tracker_v1');
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && parsed.settings && Array.isArray(parsed.businesses)) {
+                            return parsed;
+                        }
+                    }
+                } catch (e) {}
+                return {
+                    settings: window.settings || {},
+                    businesses: window.businesses || []
+                };
+            }
+
+            window.pushStateToCloud = async function (payload) {
+                if (!payload) return false;
+                const nowTs = Date.now();
+                try {
+                    localStorage.setItem(LOCAL_TS_KEY, String(nowTs));
+                } catch (e) {}
+
+                try {
+                    const res = await fetch(NTFY_URL, {
+                        method: 'POST',
+                        headers: {
+                            'Title': 'OneStateBizSync',
+                            'Priority': 'min'
+                        },
+                        body: JSON.stringify({
+                            settings: payload.settings,
+                            businesses: payload.businesses,
+                            updatedAt: nowTs
+                        })
+                    });
+                    return res.ok;
+                } catch (e) {
+                    return false;
+                }
+            };
+
+            window.pullLatestStateFromCloud = async function () {
+                try {
+                    const res = await fetch(`${NTFY_URL}/json?poll=1&since=48h`, {
+                        cache: 'no-store'
+                    });
+                    if (!res.ok) return null;
+                    const text = await res.text();
+                    const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+                    let latestRemote = null;
+
+                    for (const line of lines) {
+                        try {
+                            const outer = JSON.parse(line);
+                            if (outer.event && outer.event !== 'message') continue;
+                            const msgText = outer.message;
+                            if (!msgText) continue;
+                            const data = typeof msgText === 'string' ? JSON.parse(msgText) : msgText;
+                            if (data && Array.isArray(data.businesses) && data.settings) {
+                                const ts = Number(data.updatedAt) || 0;
+                                if (!latestRemote || ts >= latestRemote.updatedAt) {
+                                    latestRemote = Object.assign({}, data, { updatedAt: ts });
+                                }
+                            }
+                        } catch (e) {}
+                    }
+                    return latestRemote;
+                } catch (e) {
+                    return null;
+                }
+            };
+
+            window.confirmAndSyncNow = async function () {
+                if (isSyncingNow) return;
+                const confirmed = await (window.showCustomConfirm
+                    ? window.showCustomConfirm('ยืนยันการซิงก์ข้อมูลระหว่าง PC และมือถือในตอนนี้ใช่หรือไม่?')
+                    : Promise.resolve(true));
+                if (!confirmed) return;
+
+                isSyncingNow = true;
+                const btn = document.getElementById('manual-sync-btn');
+                if (btn) {
+                    btn.disabled = true;
+                    btn.classList.add('opacity-60');
+                }
+
+                try {
+                    const localPayload = getCurrentLocalPayload();
+                    const remoteData = await window.pullLatestStateFromCloud();
+
+                    if (remoteData && remoteData.updatedAt > lastRemoteTimestamp) {
+                        lastRemoteTimestamp = remoteData.updatedAt;
+                        try {
+                            localStorage.setItem(LOCAL_TS_KEY, String(remoteData.updatedAt));
+                            localStorage.setItem('one_state_biz_tracker_v1', JSON.stringify({
+                                settings: remoteData.settings,
+                                businesses: remoteData.businesses
+                            }));
+                        } catch (e) {}
+
+                        if (typeof window.applyRemoteState === 'function') {
+                            window.applyRemoteState({
+                                settings: remoteData.settings,
+                                businesses: remoteData.businesses
+                            });
+                        }
+                        if (typeof window.showToast === 'function') {
+                            window.showToast('ยืนยันและซิงก์ข้อมูลล่าสุดจากคลาวด์สำเร็จแล้ว', 'success');
+                        }
+                    } else {
+                        const pushed = await window.pushStateToCloud(localPayload);
+                        if (typeof window.showToast === 'function') {
+                            window.showToast(
+                                pushed
+                                    ? 'ยืนยันและส่งข้อมูลล่าสุดขึ้นระบบซิงก์เรียบร้อยแล้ว'
+                                    : 'บันทึกข้อมูลในเครื่องแล้ว (รอการเชื่อมต่อเครือข่าย)',
+                                pushed ? 'success' : 'warning'
+                            );
+                        }
+                    }
+                } finally {
+                    isSyncingNow = false;
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.classList.remove('opacity-60');
+                    }
+                }
+            };
+        })();
+    </script>
+
+    <script>
 // ... existing code ... -->
