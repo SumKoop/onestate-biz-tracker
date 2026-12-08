@@ -624,33 +624,56 @@
     </div>
 
     <script>
-        // ระบบซิงก์ข้อมูลออนไลน์ข้ามอุปกรณ์ (ส่ง/รับข้อมูลเมื่อกดยืนยัน/ซิงค์)
+        // ระบบซิงก์ข้อมูลออนไลน์ข้ามอุปกรณ์ (ไม่เปลี่ยนโหมดมือถือ และซิงก์ข้อมูลอัตโนมัติ)
         (function () {
             const SYNC_CHANNEL_ID = 'SumKoop_OneStateBizTracker_Glendale_Sync_2026';
             const SYNC_ENDPOINT_URL = `https://ntfy.sh/${SYNC_CHANNEL_ID}`;
             const SYNC_TS_STORAGE_KEY = 'one_state_biz_tracker_updated_at_v1';
+            const MAIN_STORAGE_KEY = 'one_state_biz_tracker_v1';
             let isSyncingNow = false;
             let lastKnownRemoteTs = Number(localStorage.getItem(SYNC_TS_STORAGE_KEY) || 0);
+            let autoPushTimer = null;
+
+            function sanitizeSettingsWithoutMobile(rawSettings) {
+                const copy = Object.assign({}, rawSettings || {});
+                // กันไม่ให้โหมดมือถือถูกเปลี่ยนโดยการซิงก์ข้ามเครื่อง
+                delete copy.mobileView;
+                return copy;
+            }
 
             function getCurrentLocalPayload() {
+                let base = null;
                 try {
-                    const raw = localStorage.getItem('one_state_biz_tracker_v1');
+                    const raw = localStorage.getItem(MAIN_STORAGE_KEY);
                     if (raw) {
                         const parsed = JSON.parse(raw);
                         if (parsed && parsed.settings && Array.isArray(parsed.businesses)) {
-                            return parsed;
+                            base = parsed;
                         }
                     }
                 } catch (e) {}
+
+                const liveSettings = Object.assign(
+                    {},
+                    (base && base.settings) || {},
+                    window.settings || {}
+                );
+                if (typeof window.settings === 'object' && window.settings && typeof window.settings.mobileView === 'boolean') {
+                    liveSettings.mobileView = window.settings.mobileView;
+                }
+
                 return {
-                    settings: window.settings || {},
-                    businesses: window.businesses || []
+                    settings: liveSettings,
+                    businesses: Array.isArray(window.businesses)
+                        ? window.businesses
+                        : ((base && base.businesses) || [])
                 };
             }
 
             window.pushStateToCloud = async function (payload) {
                 if (!payload) return false;
                 const nowTs = Date.now();
+                lastKnownRemoteTs = Math.max(lastKnownRemoteTs, nowTs);
                 try {
                     localStorage.setItem(SYNC_TS_STORAGE_KEY, String(nowTs));
                 } catch (e) {}
@@ -663,7 +686,7 @@
                             'Priority': 'min'
                         },
                         body: JSON.stringify({
-                            settings: payload.settings,
+                            settings: sanitizeSettingsWithoutMobile(payload.settings),
                             businesses: payload.businesses,
                             updatedAt: nowTs
                         })
@@ -676,7 +699,7 @@
 
             window.pullLatestStateFromCloud = async function () {
                 try {
-                    const res = await fetch(`${SYNC_ENDPOINT_URL}/json?poll=1&since=48h`, {
+                    const res = await fetch(`${SYNC_ENDPOINT_URL}/json?poll=1&since=72h`, {
                         cache: 'no-store'
                     });
                     if (!res.ok) return null;
@@ -705,7 +728,38 @@
                 }
             };
 
-            window.confirmAndSyncNow = async function () {
+            function applyRemoteDataToLocal(remoteData, preserveLocalMobileView = true) {
+                if (!remoteData || !Array.isArray(remoteData.businesses) || !remoteData.settings) return;
+
+                const currentMobileView = preserveLocalMobileView
+                    ? Boolean((window.settings && window.settings.mobileView))
+                    : Boolean(remoteData.settings.mobileView);
+
+                const mergedSettings = Object.assign(
+                    {},
+                    window.settings || {},
+                    sanitizeSettingsWithoutMobile(remoteData.settings),
+                    { mobileView: currentMobileView }
+                );
+
+                window.settings = mergedSettings;
+                window.businesses = remoteData.businesses;
+                lastKnownRemoteTs = Math.max(lastKnownRemoteTs, Number(remoteData.updatedAt) || Date.now());
+
+                try {
+                    localStorage.setItem(SYNC_TS_STORAGE_KEY, String(lastKnownRemoteTs));
+                    localStorage.setItem(MAIN_STORAGE_KEY, JSON.stringify({
+                        settings: mergedSettings,
+                        businesses: remoteData.businesses
+                    }));
+                } catch (e) {}
+
+                if (typeof window.renderAll === 'function') {
+                    window.renderAll();
+                }
+            }
+
+            window.confirmAndSyncNow = async function (silentMode = false) {
                 if (isSyncingNow) return;
 
                 isSyncingNow = true;
@@ -720,33 +774,16 @@
                     const remoteData = await window.pullLatestStateFromCloud();
 
                     if (remoteData && remoteData.updatedAt > lastKnownRemoteTs) {
-                        lastKnownRemoteTs = remoteData.updatedAt;
-                        try {
-                            localStorage.setItem(SYNC_TS_STORAGE_KEY, String(remoteData.updatedAt));
-                            localStorage.setItem('one_state_biz_tracker_v1', JSON.stringify({
-                                settings: remoteData.settings,
-                                businesses: remoteData.businesses
-                            }));
-                        } catch (e) {}
-
-                        if (typeof window.settings === 'object' && remoteData.settings) {
-                            Object.assign(window.settings, remoteData.settings);
-                        }
-                        if (Array.isArray(remoteData.businesses)) {
-                            window.businesses = remoteData.businesses;
-                        }
-                        if (typeof window.renderAll === 'function') {
-                            window.renderAll();
-                        }
-                        if (typeof window.showToast === 'function') {
-                            window.showToast('ยืนยันและซิงก์ข้อมูลล่าสุดจากคลาวด์สำเร็จแล้ว', 'success');
+                        applyRemoteDataToLocal(remoteData, true);
+                        if (!silentMode && typeof window.showToast === 'function') {
+                            window.showToast('ซิงก์ข้อมูลล่าสุดจากคลาวด์สำเร็จแล้ว', 'success');
                         }
                     } else {
                         const pushed = await window.pushStateToCloud(localPayload);
-                        if (typeof window.showToast === 'function') {
+                        if (!silentMode && typeof window.showToast === 'function') {
                             window.showToast(
                                 pushed
-                                    ? 'ยืนยันและส่งข้อมูลล่าสุดขึ้นระบบซิงก์เรียบร้อยแล้ว'
+                                    ? 'ยืนยันและซิงก์ข้อมูลขึ้นคลาวด์สำเร็จแล้ว'
                                     : 'บันทึกข้อมูลในเครื่องแล้ว (รอการเชื่อมต่อเครือข่าย)',
                                 pushed ? 'success' : 'warning'
                             );
@@ -760,6 +797,34 @@
                     }
                 }
             };
+
+            window.scheduleAutoCloudSync = function () {
+                if (autoPushTimer) {
+                    clearTimeout(autoPushTimer);
+                }
+                autoPushTimer = setTimeout(async () => {
+                    const payload = getCurrentLocalPayload();
+                    await window.pushStateToCloud(payload);
+                }, 800);
+            };
+
+            document.addEventListener('DOMContentLoaded', () => {
+                setTimeout(() => {
+                    window.confirmAndSyncNow(true);
+                }, 1200);
+
+                setInterval(() => {
+                    if (!document.hidden && !isSyncingNow) {
+                        window.confirmAndSyncNow(true);
+                    }
+                }, 6000);
+
+                document.addEventListener('visibilitychange', () => {
+                    if (!document.hidden && !isSyncingNow) {
+                        window.confirmAndSyncNow(true);
+                    }
+                });
+            });
         })();
     </script>
 
@@ -1172,424 +1237,8 @@
             } catch (e) {
                 console.warn('Save error:', e);
             }
-        }
-
-        function resetAllData() {
-            localStorage.removeItem(STORAGE_KEY);
-            settings = {
-                isMuted: false,
-                themeMode: 'dark',
-                mobileView: false,
-                soundStyle: '1',
-                characterName: 'Mr Boonperm',
-                playerMoney: 9999999,
-                playerGold: 68,
-                playerLevel: 15
-            };
-            businesses = JSON.parse(JSON.stringify(DEFAULT_BUSINESSES));
-            activeCategory = 'all';
-            saveData();
-            renderAll();
-            showToast('รีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้นเรียบร้อยแล้ว', 'success');
-        }
-
-        function formatDurationParts(ms) {
-            const totalSec = Math.max(0, Math.floor(ms / 1000));
-            const days = Math.floor(totalSec / 86400);
-            const hours = Math.floor((totalSec % 86400) / 3600);
-            const minutes = Math.floor((totalSec % 3600) / 60);
-            const seconds = totalSec % 60;
-            return { days, hours, minutes, seconds, totalSec };
-        }
-
-        function formatHMS(ms) {
-            const totalSec = Math.max(0, Math.floor(ms / 1000));
-            const h = Math.floor(totalSec / 3600);
-            const m = Math.floor((totalSec % 3600) / 60);
-            const s = totalSec % 60;
-            return `${h} ชม. ${m} นาที ${s} วิ.`;
-        }
-
-        function getNextMonday7AMThaiMs(nowMs = Date.now()) {
-            const THAI_OFFSET_MS = 7 * 3600 * 1000;
-            const WEEK_MS = 7 * 24 * 3600 * 1000;
-            const thaiDate = new Date(nowMs + THAI_OFFSET_MS);
-            const utcDay = thaiDate.getUTCDay();
-            const daysUntilMonday = (1 - utcDay + 7) % 7;
-
-            const candidateThaiMidnight = Date.UTC(
-                thaiDate.getUTCFullYear(),
-                thaiDate.getUTCMonth(),
-                thaiDate.getUTCDate() + daysUntilMonday,
-                7, 0, 0, 0
-            );
-            let targetUtcMs = candidateThaiMidnight - THAI_OFFSET_MS;
-            if (targetUtcMs <= nowMs) {
-                targetUtcMs += WEEK_MS;
-            }
-            return Math.max(0, targetUtcMs - nowMs);
-        }
-
-        function getCurrentMondayRentCycleKey(nowMs = Date.now()) {
-            const THAI_OFFSET_MS = 7 * 3600 * 1000;
-            const WEEK_MS = 7 * 24 * 3600 * 1000;
-            const thaiDate = new Date(nowMs + THAI_OFFSET_MS);
-            const utcDay = thaiDate.getUTCDay();
-            const daysSinceMonday = (utcDay + 6) % 7;
-
-            let cycleThaiMidnight = Date.UTC(
-                thaiDate.getUTCFullYear(),
-                thaiDate.getUTCMonth(),
-                thaiDate.getUTCDate() - daysSinceMonday,
-                7, 0, 0, 0
-            );
-            let cycleUtcMs = cycleThaiMidnight - THAI_OFFSET_MS;
-            if (nowMs < cycleUtcMs) {
-                cycleUtcMs -= WEEK_MS;
-            }
-            return String(cycleUtcMs);
-        }
-
-        function formatMondayRentCountdown(nowMs = Date.now()) {
-            const rem = getNextMonday7AMThaiMs(nowMs);
-            const { days, hours, minutes, seconds } = formatDurationParts(rem);
-            return `${days} วัน ${hours} ชม. ${minutes} นาที ${seconds} วิ.`;
-        }
-
-        function formatMondayTaxCountdown(nowMs = Date.now()) {
-            const rem = getNextMonday7AMThaiMs(nowMs);
-            const { days, hours, minutes, seconds } = formatDurationParts(rem);
-            return `${days} วัน ${hours} ชม. ${minutes} นาที ${seconds} วิ.`;
-        }
-
-        function formatCurrency(val) {
-            const n = Number(val) || 0;
-            return (n < 0 ? '-' : '') + '$' + Math.abs(n).toLocaleString('en-US');
-        }
-
-        function renderCategoryTabs() {
-            const tabsEl = document.getElementById('category-tabs');
-            if (!tabsEl) return;
-            const cats = [
-                { id: 'all', label: 'ทั้งหมด' },
-                { id: 'shop', label: 'ร้านค้า / กิจการทั่วไป' },
-                { id: 'realty', label: 'อสังหาริมทรัพย์' }
-            ];
-            tabsEl.innerHTML = cats.map(c => {
-                const active = activeCategory === c.id;
-                return `<button onclick="setCategory('${c.id}')"
-                    class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition ${
-                        active
-                            ? 'bg-amber-500 text-black shadow'
-                            : 'bg-[#131720] text-gray-300 border border-[#22283A] hover:border-amber-500/40'
-                    }">${c.label}</button>`;
-            }).join('');
-        }
-
-        function setCategory(cat) {
-            activeCategory = cat;
-            renderCategoryTabs();
-            renderBusinessesGrid();
-        }
-
-        function renderBusinessesGrid() {
-            const grid = document.getElementById('businesses-grid');
-            if (!grid) return;
-
-            const filtered = activeCategory === 'all'
-                ? businesses
-                : businesses.filter(b => b.category === activeCategory);
-
-            if (filtered.length === 0) {
-                grid.innerHTML = `
-                    <div class="col-span-full glass-card rounded-2xl p-10 text-center space-y-3">
-                        <i class="fa-solid fa-store-slash text-3xl text-gray-500"></i>
-                        <p class="text-gray-400 text-sm">ยังไม่มีร้านหรือกิจการในหมวดหมู่นี้</p>
-                        <button onclick="openAddBusinessModal()" class="px-4 py-2 rounded-xl bg-amber-500 text-black font-bold text-xs">+ เพิ่มร้าน/กิจการ</button>
-                    </div>`;
-                return;
-            }
-
-            grid.innerHTML = filtered.map(biz => {
-                const isRealty = biz.category === 'realty';
-                const catLabel = isRealty ? 'อสังหาริมทรัพย์' : 'ร้านค้า / กิจการ';
-                const catBadgeClass = isRealty
-                    ? 'bg-sky-500/15 text-sky-400 border-sky-500/30'
-                    : 'bg-amber-500/15 text-amber-400 border-amber-500/30';
-
-                const bodySection = isRealty ? `
-                    <div class="grid grid-cols-2 gap-1.5 bg-[#1A1F29]/70 p-2 rounded-lg border border-[#22283A]">
-                        <div>
-                            <div class="text-[10px] text-gray-400 leading-none">ค่าเช่าปัจจุบัน</div>
-                            <div class="text-xs font-bold text-emerald-400 mt-0.5 tabular-nums">${formatCurrency(biz.rent || 0)}</div>
-                        </div>
-                        <div>
-                            <div class="text-[10px] text-gray-400 leading-none">ผู้เช่าปัจจุบัน</div>
-                            <div class="text-[11px] font-semibold text-white mt-0.5 truncate">${escapeHtml(biz.tenant || 'ไม่มีผู้เช่า')}</div>
-                        </div>
-                        <div class="col-span-2 pt-1 border-t border-[#22283A]">
-                            <div class="text-[10px] text-sky-400 font-semibold leading-none">เก็บค่าเช่าทุกวันจันทร์ 07:00 น. (เวลาไทย UTC+7)</div>
-                            <div id="rent-timer-${biz.id}" class="text-[11px] font-bold text-white mt-0.5 tabular-nums">${formatMondayRentCountdown()}</div>
-                        </div>
-                    </div>
-                ` : `
-                    <div class="grid grid-cols-2 gap-1.5 bg-[#1A1F29]/70 p-2 rounded-lg border border-[#22283A]">
-                        <div>
-                            <div class="text-[10px] text-gray-400 leading-none">สินค้าปัจจุบัน</div>
-                            <div id="stock-val-${biz.id}" class="text-xs font-bold text-white mt-0.5 tabular-nums">${biz.stock ?? 0}</div>
-                        </div>
-                        <div>
-                            <div class="text-[10px] text-gray-400 leading-none">สินค้าสูงสุด</div>
-                            <div class="text-xs font-bold text-gray-300 mt-0.5 tabular-nums">${biz.maxStock ?? 120}</div>
-                        </div>
-                        <div>
-                            <div class="text-[10px] text-gray-400 leading-none">ยอดขาย (ชิ้น)</div>
-                            <div id="sold-val-${biz.id}" class="text-xs font-bold text-emerald-400 mt-0.5 tabular-nums">${biz.sold ?? 0}</div>
-                        </div>
-                        <div>
-                            <div class="text-[10px] text-gray-400 leading-none">เป้าขายสูงสุด</div>
-                            <div class="text-xs font-bold text-gray-300 mt-0.5 tabular-nums">${biz.maxSold ?? 96}</div>
-                        </div>
-                    </div>
-                `;
-
-                const prodTimerSection = isRealty ? '' : `
-                    <div id="prod-box-${biz.id}" class="p-2 rounded-lg bg-[#1A1F29]/60 border border-[#22283A] transition-colors">
-                        <div class="flex items-center justify-between text-[11px] mb-1">
-                            <span class="text-gray-400">เวลาเติมสินค้า</span>
-                            <span id="prod-timer-${biz.id}" class="font-bold text-amber-300 tabular-nums">${formatHMS((biz.prodEndsAt || Date.now()) - Date.now())}</span>
-                        </div>
-                        <div class="w-full h-1.5 rounded-full bg-[#0B0E14] overflow-hidden">
-                            <div id="prod-bar-${biz.id}" class="h-full bg-amber-400 progress-striped transition-all duration-500" style="width: 50%"></div>
-                        </div>
-                        <div id="prod-alert-${biz.id}" class="hidden mt-1.5 px-2 py-1 rounded bg-red-600 text-white text-[11px] font-extrabold text-center urgent-glow">
-                            ถึงเวลาเติมสินค้าแล้ว! (0 ชม. 0 นาที 0 วิ.)
-                        </div>
-                    </div>
-                `;
-
-                const leftActionButtons = isRealty ? '' : `
-                    <div class="flex items-center gap-1">
-                        <button onclick="resetShopProductionTimer('${biz.id}')" class="px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-[11px] font-bold transition flex items-center gap-1">
-                            <i class="fa-solid fa-rotate-right"></i>
-                            <span>รีเซ็ต</span>
-                        </button>
-                        <button onclick="sellShopItems('${biz.id}')" class="px-2 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-[11px] font-bold transition flex items-center gap-1">
-                            <i class="fa-solid fa-cash-register"></i>
-                            <span>ขายสินค้า</span>
-                        </button>
-                    </div>
-                `;
-
-                return `
-                    <article id="card-${biz.id}" class="glass-card rounded-xl overflow-hidden flex flex-col justify-between transition hover:border-amber-500/40">
-                        <div>
-                            <div class="relative h-24 w-full bg-[#1A1F29] overflow-hidden">
-                                <img src="${escapeHtml(biz.image || ONE_STATE_PRESETS[0].url)}" alt="${escapeHtml(biz.name)}"
-                                    onerror="this.onerror=null; this.src='${ONE_STATE_PRESETS[0].url}';"
-                                    class="w-full h-full object-cover">
-                                <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-bold border ${catBadgeClass} backdrop-blur-md">
-                                    ${catLabel}
-                                </span>
-                            </div>
-
-                            <div class="p-2.5 space-y-2">
-                                <div class="grid grid-cols-3 gap-1.5 text-center">
-                                    <div class="p-1.5 rounded-lg bg-[#1A1F29]/80 border border-[#22283A]">
-                                        <div class="text-[10px] text-gray-400 leading-none">ยอดกิจการ</div>
-                                        <div class="text-sm sm:text-base font-extrabold text-emerald-400 mt-0.5 tabular-nums">${formatCurrency(biz.balance)}</div>
-                                    </div>
-                                    <div class="p-1.5 rounded-lg bg-[#1A1F29]/80 border border-[#22283A]">
-                                        <div class="text-[10px] text-gray-400 leading-none">กำไรสุทธิ</div>
-                                        <div class="text-sm sm:text-base font-extrabold text-yellow-300 mt-0.5 tabular-nums">${formatCurrency(biz.profit)}</div>
-                                    </div>
-                                    <div class="p-1.5 rounded-lg bg-[#1A1F29]/80 border border-[#22283A]">
-                                        <div class="text-[10px] text-gray-400 leading-none">ค่าภาษี</div>
-                                        <div class="text-sm sm:text-base font-extrabold text-sky-400 mt-0.5 tabular-nums">${formatCurrency(biz.taxAmount || 0)}</div>
-                                    </div>
-                                </div>
-
-                                ${bodySection}
-                                ${prodTimerSection}
-                            </div>
-                        </div>
-
-                        <div class="px-2.5 pb-2.5 pt-1.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-[#22283A]/60">
-                            ${leftActionButtons}
-
-                            <div class="flex items-center gap-1 ml-auto">
-                                <button onclick="openEditBusinessModal('${biz.id}')" class="px-2 py-1 rounded-lg bg-[#1A1F29] hover:bg-[#222834] text-amber-300 border border-[#2D3545] text-[11px] font-semibold transition">
-                                    แก้ไขชื่อร้านและข้อมูล
-                                </button>
-                                <button onclick="deleteBusiness('${biz.id}')" title="ลบกิจการ" class="px-2 py-1 rounded-lg bg-[#1A1F29] hover:bg-red-500/20 text-gray-400 hover:text-red-400 border border-[#2D3545] text-[11px] transition">
-                                    <i class="fa-solid fa-trash"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </article>
-                `;
-            }).join('');
-        }
-
-        function updateLiveTimersDOM() {
-            const now = Date.now();
-            const currentRentCycleKey = getCurrentMondayRentCycleKey(now);
-            let totalBalance = 0;
-            let totalProfit = 0;
-            let shopCount = 0;
-            let realtyCount = 0;
-            let totalTaxAmount = 0;
-            const alertMessages = [];
-            let needSave = false;
-            let needGridRerender = false;
-
-            const navTaxEl = document.getElementById('navbar-tax-countdown');
-            if (navTaxEl) {
-                navTaxEl.textContent = formatMondayTaxCountdown(now);
-            }
-
-            businesses.forEach(biz => {
-                totalBalance += Number(biz.balance) || 0;
-                totalTaxAmount += Number(biz.taxAmount) || 0;
-
-                if (biz.category === 'realty') {
-                    realtyCount++;
-                    if (biz.lastRentCycleKey && biz.lastRentCycleKey !== currentRentCycleKey) {
-                        const rentVal = Number(biz.rent) || 0;
-                        biz.profit = (Number(biz.profit) || 0) + rentVal;
-                        biz.lastRentCycleKey = currentRentCycleKey;
-                        needSave = true;
-                        needGridRerender = true;
-                        showToast(`เก็บค่าเช่า "${biz.name}" +${formatCurrency(rentVal)} เข้ากำไรสุทธิแล้ว`, 'success');
-                    } else if (!biz.lastRentCycleKey) {
-                        biz.lastRentCycleKey = currentRentCycleKey;
-                        needSave = true;
-                    }
-                } else {
-                    shopCount++;
-                }
-
-                totalProfit += Number(biz.profit) || 0;
-
-                const rentEl = document.getElementById(`rent-timer-${biz.id}`);
-                if (rentEl) {
-                    rentEl.textContent = formatMondayRentCountdown(now);
-                }
-
-                if (biz.category !== 'realty') {
-                    const prodRem = Math.max(0, (biz.prodEndsAt || now) - now);
-                    const prodTimerEl = document.getElementById(`prod-timer-${biz.id}`);
-                    if (prodTimerEl) {
-                        prodTimerEl.textContent = formatHMS(prodRem);
-                    }
-
-                    if (prodRem === 0) {
-                        const targetSold = Math.min(Number(biz.maxSold) || 96, 60);
-                        if ((Number(biz.sold) || 0) !== targetSold) {
-                            biz.sold = targetSold;
-                            needSave = true;
-                        }
-                        const soldEl = document.getElementById(`sold-val-${biz.id}`);
-                        if (soldEl) soldEl.textContent = String(biz.sold);
-
-                        const cardEl = document.getElementById(`card-${biz.id}`);
-                        const prodBoxEl = document.getElementById(`prod-box-${biz.id}`);
-                        const prodAlertEl = document.getElementById(`prod-alert-${biz.id}`);
-                        if (cardEl) {
-                            cardEl.classList.add('border-2', 'border-red-500', 'bg-red-950/20', 'urgent-glow');
-                        }
-                        if (prodBoxEl) {
-                            prodBoxEl.className = 'p-2 rounded-lg bg-red-500/20 border-2 border-red-500 transition-colors';
-                        }
-                        if (prodTimerEl) {
-                            prodTimerEl.className = 'font-extrabold text-red-400 tabular-nums';
-                        }
-                        if (prodAlertEl) {
-                            prodAlertEl.classList.remove('hidden');
-                        }
-
-                        if (!biz.alertedProdZero) {
-                            biz.alertedProdZero = true;
-                            needSave = true;
-                            playAlertTone('prod');
-                            showToast(`${biz.name} ถึงเวลาเติมสินค้าแล้ว`, 'warning');
-                        }
-                        alertMessages.push(`${biz.name} ถึงเวลาเติมสินค้าแล้ว`);
-                    } else {
-                        const cardEl = document.getElementById(`card-${biz.id}`);
-                        const prodBoxEl = document.getElementById(`prod-box-${biz.id}`);
-                        const prodAlertEl = document.getElementById(`prod-alert-${biz.id}`);
-                        if (cardEl) {
-                            cardEl.classList.remove('border-2', 'border-red-500', 'bg-red-950/20', 'urgent-glow');
-                        }
-                        if (prodBoxEl) {
-                            prodBoxEl.className = 'p-2 rounded-lg bg-[#1A1F29]/60 border border-[#22283A] transition-colors';
-                        }
-                        if (prodTimerEl) {
-                            prodTimerEl.className = 'font-bold text-amber-300 tabular-nums';
-                        }
-                        if (prodAlertEl) {
-                            prodAlertEl.classList.add('hidden');
-                        }
-                    }
-                }
-
-                const taxRem = getNextMonday7AMThaiMs(now);
-                const taxTimerEl = document.getElementById(`tax-timer-${biz.id}`);
-                if (taxTimerEl) {
-                    taxTimerEl.textContent = formatMondayTaxCountdown(now);
-                }
-                if (taxRem === 0) {
-                    if (!biz.alertedTaxZero) {
-                        biz.alertedTaxZero = true;
-                        needSave = true;
-                        playAlertTone('tax');
-                        showToast(`${biz.name} ถึงเวลาจ่ายภาษีแล้ว`, 'error');
-                    }
-                    alertMessages.push(`${biz.name} ถึงเวลาจ่ายภาษีแล้ว`);
-                }
-            });
-
-            if (needSave) {
-                saveData();
-            }
-            if (needGridRerender) {
-                renderBusinessesGrid();
-            }
-
-            const countEl = document.getElementById('summary-total-count');
-            const balEl = document.getElementById('summary-total-balance');
-            const profEl = document.getElementById('summary-total-profit');
-            const shopCountEl = document.getElementById('summary-shop-count');
-            const realtyCountEl = document.getElementById('summary-realty-count');
-            const totalTaxEl = document.getElementById('summary-total-tax');
-
-            if (countEl) countEl.textContent = String(businesses.length);
-            if (balEl) balEl.textContent = formatCurrency(totalBalance);
-            if (profEl) profEl.textContent = formatCurrency(totalProfit);
-            if (shopCountEl) shopCountEl.textContent = `${shopCount} ร้าน`;
-            if (realtyCountEl) realtyCountEl.textContent = `${realtyCount} แห่ง`;
-            if (totalTaxEl) totalTaxEl.textContent = formatCurrency(totalTaxAmount);
-
-            const banner = document.getElementById('alerts-banner');
-            if (banner) {
-                const key = alertMessages.join('|');
-                if (alertMessages.length > 0) {
-                    banner.classList.remove('hidden');
-                    if (key !== lastAlertBannerKey) {
-                        lastAlertBannerKey = key;
-                        banner.innerHTML = alertMessages.map(msg => `
-                            <div class="px-4 py-2.5 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-xs sm:text-sm font-semibold flex items-center gap-2 urgent-glow">
-                                <i class="fa-solid fa-triangle-exclamation text-red-400"></i>
-                                <span>${escapeHtml(msg)}</span>
-                            </div>
-                        `).join('');
-                    }
-                } else {
-                    lastAlertBannerKey = '';
-                    banner.classList.add('hidden');
-                    banner.innerHTML = '';
-                }
+            if (typeof window.scheduleAutoCloudSync === 'function') {
+                window.scheduleAutoCloudSync();
             }
         }
 
@@ -1844,6 +1493,334 @@
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;')
                 .replace(/'/g, '&#39;');
+        }
+
+        function getCurrentMondayRentCycleKey(nowMs = Date.now()) {
+            const utcPlus7Offset = 7 * 3600 * 1000;
+            const d = new Date(nowMs + utcPlus7Offset);
+            const day = d.getUTCDay();
+            const daysSinceMonday = (day + 6) % 7;
+            const mondayStart = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - daysSinceMonday, 0, 0, 0, 0));
+            return `${mondayStart.getUTCFullYear()}-${mondayStart.getUTCMonth() + 1}-${mondayStart.getUTCDate()}`;
+        }
+
+        function formatDurationParts(ms) {
+            const safeMs = Math.max(0, Number(ms) || 0);
+            const totalSeconds = Math.floor(safeMs / 1000);
+            const days = Math.floor(totalSeconds / 86400);
+            const hours = Math.floor((totalSeconds % 86400) / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+            return { days, hours, minutes, seconds, totalSeconds };
+        }
+
+        function formatCountdownText(ms) {
+            const p = formatDurationParts(ms);
+            if (p.totalSeconds <= 0) return 'ครบกำหนดแล้ว';
+            const hh = String(p.hours).padStart(2, '0');
+            const mm = String(p.minutes).padStart(2, '0');
+            const ss = String(p.seconds).padStart(2, '0');
+            return p.days > 0 ? `${p.days}ว ${hh}:${mm}:${ss}` : `${hh}:${mm}:${ss}`;
+        }
+
+        function renderCategoryTabs() {
+            const container = document.getElementById('category-tabs');
+            if (!container) return;
+            const tabs = [
+                { id: 'all', label: 'ทั้งหมด' },
+                { id: 'shop', label: 'ร้านค้า / กิจการ' },
+                { id: 'realty', label: 'อสังหาริมทรัพย์' }
+            ];
+            container.innerHTML = tabs.map(tab => {
+                const isActive = activeCategory === tab.id;
+                return `
+                    <button type="button" onclick="setActiveCategory('${tab.id}')"
+                        class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition ${isActive ? 'bg-amber-500 text-black shadow' : 'bg-[#1A1F29] hover:bg-[#222834] text-gray-300 border border-[#2D3545]'}">
+                        ${tab.label}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function setActiveCategory(cat) {
+            activeCategory = cat || 'all';
+            renderCategoryTabs();
+            renderBusinessesGrid();
+            updateLiveTimersDOM();
+        }
+
+        function renderBusinessesGrid() {
+            const grid = document.getElementById('businesses-grid');
+            if (!grid) return;
+
+            const filtered = activeCategory === 'all'
+                ? businesses
+                : businesses.filter(b => (b.category || 'shop') === activeCategory);
+
+            if (!Array.isArray(filtered) || filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full glass-card rounded-2xl p-8 text-center text-gray-400 text-sm">
+                        ยังไม่มีรายการในหมวดหมู่นี้ กดปุ่ม <span class="text-amber-300 font-bold">เพิ่มร้าน/กิจการ</span> เพื่อเริ่มต้นใช้งานครับ
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(biz => {
+                const isRealty = biz.category === 'realty';
+                const safeName = escapeHtml(biz.name || 'กิจการ');
+                const safeImg = escapeHtml(biz.image || ONE_STATE_PRESETS[0].url);
+                const fallbackImg = getFallbackPresetSvg(biz.name || 'One State RP');
+
+                if (isRealty) {
+                    return `
+                        <article class="glass-card rounded-2xl overflow-hidden flex flex-col justify-between border border-sky-500/20">
+                            <div>
+                                <div class="relative h-28 bg-[#1A1F29] overflow-hidden">
+                                    <img src="${safeImg}" alt="${safeName}"
+                                        onerror="this.onerror=null; this.src='${fallbackImg}';"
+                                        class="w-full h-full object-cover">
+                                    <span class="absolute top-2 left-2 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-sky-500/25 text-sky-300 border border-sky-400/40">อสังหาริมทรัพย์</span>
+                                </div>
+                                <div class="p-3.5 space-y-2">
+                                    <h3 class="font-bold text-sm sm:text-base text-white truncate">${safeName}</h3>
+                                    <div class="flex items-center justify-between text-xs text-gray-300">
+                                        <span>ผู้เช่า:</span>
+                                        <span class="font-semibold text-sky-300 truncate max-w-[60%]">${escapeHtml(biz.tenant || 'ไม่มีผู้เช่า')}</span>
+                                    </div>
+                                    <div class="flex items-center justify-between text-xs text-gray-300">
+                                        <span>ค่าเช่า:</span>
+                                        <span class="font-bold text-emerald-400 tabular-nums">$${formatCommaNumber(biz.rent || 0)}</span>
+                                    </div>
+                                    <div class="flex items-center justify-between text-xs text-gray-300">
+                                        <span>ยอดกิจการ:</span>
+                                        <span class="font-bold text-emerald-400 tabular-nums">$${formatCommaNumber(biz.balance || 0)}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="px-3.5 py-2.5 bg-[#1A1F29]/60 border-t border-[#22283A] flex items-center justify-between gap-2">
+                                <button type="button" onclick="openEditBusinessModal('${biz.id}')"
+                                    class="flex-1 py-1.5 rounded-lg bg-[#222834] hover:bg-[#2D3545] text-xs font-semibold text-gray-200 transition">แก้ไข</button>
+                                <button type="button" onclick="deleteBusiness('${biz.id}')"
+                                    class="px-2.5 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-xs font-semibold text-red-300 transition">ลบ</button>
+                            </div>
+                        </article>
+                    `;
+                }
+
+                const stock = Number(biz.stock) || 0;
+                const maxStock = Math.max(1, Number(biz.maxStock) || 120);
+                const sold = Number(biz.sold) || 0;
+                const maxSold = Math.max(1, Number(biz.maxSold) || 96);
+                const stockPct = Math.min(100, Math.max(0, Math.round((stock / maxStock) * 100)));
+                const soldPct = Math.min(100, Math.max(0, Math.round((sold / maxSold) * 100)));
+
+                return `
+                    <article class="glass-card rounded-2xl overflow-hidden flex flex-col justify-between border border-amber-500/20">
+                        <div>
+                            <div class="relative h-28 bg-[#1A1F29] overflow-hidden">
+                                <img src="${safeImg}" alt="${safeName}"
+                                    onerror="this.onerror=null; this.src='${fallbackImg}';"
+                                    class="w-full h-full object-cover">
+                                <span class="absolute top-2 left-2 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-amber-500/25 text-amber-300 border border-amber-400/40">ร้านค้า / กิจการ</span>
+                            </div>
+                            <div class="p-3.5 space-y-2.5">
+                                <h3 class="font-bold text-sm sm:text-base text-white truncate">${safeName}</h3>
+
+                                <div class="space-y-1">
+                                    <div class="flex items-center justify-between text-[11px] text-gray-300">
+                                        <span>สินค้าคงเหลือ</span>
+                                        <span class="font-bold text-amber-300 tabular-nums">${formatCommaNumber(stock)} / ${formatCommaNumber(maxStock)}</span>
+                                    </div>
+                                    <div class="w-full h-2 rounded-full bg-[#1A1F29] overflow-hidden">
+                                        <div class="h-full bg-amber-400 progress-striped transition-all" style="width: ${stockPct}%"></div>
+                                    </div>
+                                </div>
+
+                                <div class="space-y-1">
+                                    <div class="flex items-center justify-between text-[11px] text-gray-300">
+                                        <span>ยอดขาย</span>
+                                        <span class="font-bold text-emerald-400 tabular-nums">${formatCommaNumber(sold)} / ${formatCommaNumber(maxSold)}</span>
+                                    </div>
+                                    <div class="w-full h-2 rounded-full bg-[#1A1F29] overflow-hidden">
+                                        <div class="h-full bg-emerald-400 progress-striped transition-all" style="width: ${soldPct}%"></div>
+                                    </div>
+                                </div>
+
+                                <div class="pt-1 space-y-1 text-xs">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-gray-400">เติมสินค้าใน:</span>
+                                        <span data-prod-timer-id="${biz.id}" class="font-bold text-yellow-300 tabular-nums">--:--:--</span>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-gray-400">ยอดกิจการ:</span>
+                                        <span class="font-bold text-emerald-400 tabular-nums">$${formatCommaNumber(biz.balance || 0)}</span>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-gray-400">กำไรสุทธิ:</span>
+                                        <span class="font-bold text-yellow-300 tabular-nums">$${formatCommaNumber(biz.profit || 0)}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-3 bg-[#1A1F29]/60 border-t border-[#22283A] space-y-1.5">
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button type="button" onclick="resetShopProductionTimer('${biz.id}')"
+                                    class="py-1.5 px-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 text-[11px] font-bold transition">
+                                    เติมสินค้า (-$6k)
+                                </button>
+                                <button type="button" onclick="sellShopItems('${biz.id}')"
+                                    class="py-1.5 px-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold transition">
+                                    ขายของ (+$18.9k)
+                                </button>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="openEditBusinessModal('${biz.id}')"
+                                    class="flex-1 py-1.5 rounded-lg bg-[#222834] hover:bg-[#2D3545] text-xs font-semibold text-gray-200 transition">แก้ไข</button>
+                                <button type="button" onclick="deleteBusiness('${biz.id}')"
+                                    class="px-2.5 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-xs font-semibold text-red-300 transition">ลบ</button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function updateLiveTimersDOM() {
+            const now = Date.now();
+            let totalBalance = 0;
+            let totalProfit = 0;
+            let totalTax = 0;
+            let shopCount = 0;
+            let realtyCount = 0;
+            let earliestTaxEndsAt = null;
+            const urgentAlerts = [];
+
+            businesses.forEach(biz => {
+                totalBalance += Number(biz.balance) || 0;
+                totalProfit += Number(biz.profit) || 0;
+                totalTax += Number(biz.taxAmount) || 0;
+
+                if (biz.category === 'realty') {
+                    realtyCount += 1;
+                } else {
+                    shopCount += 1;
+                    const remProd = (Number(biz.prodEndsAt) || now) - now;
+                    const timerEl = document.querySelector(`[data-prod-timer-id="${biz.id}"]`);
+                    if (timerEl) {
+                        timerEl.textContent = formatCountdownText(remProd);
+                    }
+                    if (remProd <= 0) {
+                        urgentAlerts.push(`สินค้าพร้อมเติม: ${biz.name || 'กิจการ'}`);
+                        if (!biz.alertedProdZero) {
+                            biz.alertedProdZero = true;
+                            playAlertTone('prod');
+                            saveData();
+                        }
+                    }
+                }
+
+                if (typeof biz.taxEndsAt === 'number' && biz.taxEndsAt > 0) {
+                    if (earliestTaxEndsAt === null || biz.taxEndsAt < earliestTaxEndsAt) {
+                        earliestTaxEndsAt = biz.taxEndsAt;
+                    }
+                }
+            });
+
+            const countEl = document.getElementById('summary-total-count');
+            const balEl = document.getElementById('summary-total-balance');
+            const profEl = document.getElementById('summary-total-profit');
+            const shopEl = document.getElementById('summary-shop-count');
+            const realtyEl = document.getElementById('summary-realty-count');
+            const taxEl = document.getElementById('summary-total-tax');
+            const navTaxEl = document.getElementById('navbar-tax-countdown');
+
+            if (countEl) countEl.textContent = String(businesses.length);
+            if (balEl) balEl.textContent = `$${formatCommaNumber(totalBalance)}`;
+            if (profEl) profEl.textContent = `$${formatCommaNumber(totalProfit)}`;
+            if (shopEl) shopEl.textContent = `${shopCount} ร้าน`;
+            if (realtyEl) realtyEl.textContent = `${realtyCount} แห่ง`;
+            if (taxEl) taxEl.textContent = `$${formatCommaNumber(totalTax)}`;
+            if (navTaxEl) {
+                navTaxEl.textContent = earliestTaxEndsAt ? formatCountdownText(earliestTaxEndsAt - now) : '48:00:00';
+            }
+
+            const banner = document.getElementById('alerts-banner');
+            if (banner) {
+                const alertKey = urgentAlerts.join('|');
+                if (urgentAlerts.length > 0) {
+                    banner.classList.remove('hidden');
+                    if (alertKey !== lastAlertBannerKey) {
+                        lastAlertBannerKey = alertKey;
+                        banner.innerHTML = urgentAlerts.map(msg => `
+                            <div class="px-4 py-2.5 rounded-xl bg-red-500/15 border border-red-500/40 text-red-200 text-xs sm:text-sm font-bold flex items-center gap-2 urgent-glow">
+                                <i class="fa-solid fa-bell text-red-400"></i>
+                                <span>${escapeHtml(msg)}</span>
+                            </div>
+                        `).join('');
+                    }
+                } else {
+                    lastAlertBannerKey = '';
+                    banner.classList.add('hidden');
+                    banner.innerHTML = '';
+                }
+            }
+        }
+
+        function resetAllData() {
+            const modal = document.getElementById('confirm-modal');
+            const msgEl = document.getElementById('confirm-modal-message');
+            const okBtn = document.getElementById('confirm-modal-ok');
+            const cancelBtn = document.getElementById('confirm-modal-cancel');
+
+            if (!modal || !okBtn || !cancelBtn) {
+                settings = {
+                    isMuted: false,
+                    themeMode: 'dark',
+                    mobileView: Boolean(settings.mobileView),
+                    soundStyle: '1',
+                    characterName: 'Mr Boonperm',
+                    playerMoney: 9999999,
+                    playerGold: 68,
+                    playerLevel: 15
+                };
+                businesses = JSON.parse(JSON.stringify(DEFAULT_BUSINESSES));
+                saveData();
+                renderAll();
+                showToast('รีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้นแล้ว', 'info');
+                return;
+            }
+
+            if (msgEl) {
+                msgEl.textContent = 'ต้องการรีเซ็ตข้อมูลตัวละครและรายการกิจการทั้งหมดกลับเป็นค่าเริ่มต้นใช่หรือไม่?';
+            }
+            modal.classList.remove('hidden');
+
+            const cleanup = () => {
+                modal.classList.add('hidden');
+                okBtn.onclick = null;
+                cancelBtn.onclick = null;
+            };
+
+            cancelBtn.onclick = cleanup;
+            okBtn.onclick = () => {
+                cleanup();
+                settings = {
+                    isMuted: false,
+                    themeMode: 'dark',
+                    mobileView: Boolean(settings.mobileView),
+                    soundStyle: '1',
+                    characterName: 'Mr Boonperm',
+                    playerMoney: 9999999,
+                    playerGold: 68,
+                    playerLevel: 15
+                };
+                businesses = JSON.parse(JSON.stringify(DEFAULT_BUSINESSES));
+                saveData();
+                renderAll();
+                showToast('รีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้นแล้ว', 'info');
+            };
         }
 
         function renderAll() {
