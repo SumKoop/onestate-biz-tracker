@@ -618,16 +618,17 @@
     </div>
 
     <script>
-        // ระบบซิงก์ข้อมูลออนไลน์ข้ามอุปกรณ์ (ทำงานได้ทั้งบน GitHub Pages, PC และมือถือ)
+        // ระบบซิงก์ข้อมูลออนไลน์ข้ามอุปกรณ์แบบเรียลไทม์ (ทำงานได้ทั้งบน GitHub Pages, PC และมือถือ)
         (function () {
-            const CLOUD_BUCKET_ID = 'SumKoop_OneStateBizTracker_Glendale_v1';
-            const CLOUD_ENDPOINT = `https://kvdb.io/A2x9kLmPqR7vN3wYz8BcDe/${encodeURIComponent(CLOUD_BUCKET_ID)}`;
-            const FALLBACK_BLOB_KEY = 'onestate_cloud_blob_url_v1';
+            const CHANNEL_ID = 'SumKoop_OneStateBizTracker_Glendale_Sync_2026';
+            const NTFY_URL = `https://ntfy.sh/${CHANNEL_ID}`;
+            const LOCAL_TS_KEY = 'one_state_biz_tracker_updated_at_v1';
             let isSyncingUp = false;
             let isApplyingRemote = false;
-            let lastRemoteTimestamp = 0;
+            let lastRemoteTimestamp = Number(localStorage.getItem(LOCAL_TS_KEY) || 0);
             let lastPushedHash = '';
             let pendingPayload = null;
+            let sseSource = null;
 
             function getPayloadHash(payload) {
                 return JSON.stringify({
@@ -657,6 +658,9 @@
                 lastPushedHash = hash;
                 const nowTs = Date.now();
                 lastRemoteTimestamp = nowTs;
+                try {
+                    localStorage.setItem(LOCAL_TS_KEY, String(nowTs));
+                } catch (e) {}
 
                 const bodyData = JSON.stringify({
                     settings: payload.settings,
@@ -665,11 +669,13 @@
                 });
 
                 try {
-                    await fetch(CLOUD_ENDPOINT, {
+                    await fetch(NTFY_URL, {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: bodyData,
-                        cache: 'no-store'
+                        headers: {
+                            'Title': 'OneStateBizSync',
+                            'Priority': 'min'
+                        },
+                        body: bodyData
                     });
                 } catch (err) {
                     console.warn('Cloud push warning:', err);
@@ -683,22 +689,10 @@
                 }
             };
 
-            async function pullStateFromCloud(isInitial = false) {
-                if (isSyncingUp) return;
+            function processIncomingRecord(rawMessage) {
+                if (!rawMessage) return;
                 try {
-                    const res = await fetch(`${CLOUD_ENDPOINT}?t=${Date.now()}`, {
-                        method: 'GET',
-                        cache: 'no-store'
-                    });
-
-                    if (!res.ok) {
-                        if (res.status === 404 && isInitial && typeof window.getCurrentTrackerPayload === 'function') {
-                            window.pushStateToCloud(window.getCurrentTrackerPayload());
-                        }
-                        return;
-                    }
-
-                    const data = await res.json();
+                    const data = typeof rawMessage === 'string' ? JSON.parse(rawMessage) : rawMessage;
                     if (!data || !data.settings || !Array.isArray(data.businesses)) return;
 
                     const remoteTs = Number(data.updatedAt) || 0;
@@ -707,6 +701,9 @@
                     if (remoteTs > lastRemoteTimestamp && incomingHash !== lastPushedHash) {
                         lastRemoteTimestamp = remoteTs;
                         lastPushedHash = incomingHash;
+                        try {
+                            localStorage.setItem(LOCAL_TS_KEY, String(remoteTs));
+                        } catch (e) {}
                         isApplyingRemote = true;
                         try {
                             if (typeof window.applyRemoteCloudData === 'function') {
@@ -715,7 +712,42 @@
                         } finally {
                             isApplyingRemote = false;
                         }
-                    } else if (isInitial && remoteTs === 0 && typeof window.getCurrentTrackerPayload === 'function') {
+                    }
+                } catch (e) {}
+            }
+
+            async function pullStateFromCloud(isInitial = false) {
+                if (isSyncingUp) return;
+                try {
+                    const res = await fetch(`${NTFY_URL}/json?poll=1&since=all&t=${Date.now()}`, {
+                        method: 'GET',
+                        cache: 'no-store'
+                    });
+
+                    if (!res.ok) return;
+                    const text = await res.text();
+                    const lines = text.trim().split('\n').filter(Boolean);
+
+                    let latestValidData = null;
+                    let latestTs = 0;
+
+                    for (const line of lines) {
+                        try {
+                            const evt = JSON.parse(line);
+                            if (evt && evt.event === 'message' && evt.message) {
+                                const parsed = JSON.parse(evt.message);
+                                const ts = Number(parsed?.updatedAt) || 0;
+                                if (parsed && parsed.settings && Array.isArray(parsed.businesses) && ts >= latestTs) {
+                                    latestTs = ts;
+                                    latestValidData = parsed;
+                                }
+                            }
+                        } catch (e) {}
+                    }
+
+                    if (latestValidData && latestTs > lastRemoteTimestamp) {
+                        processIncomingRecord(latestValidData);
+                    } else if (isInitial && !latestValidData && typeof window.getCurrentTrackerPayload === 'function') {
                         window.pushStateToCloud(window.getCurrentTrackerPayload());
                     }
                 } catch (err) {
@@ -723,11 +755,38 @@
                 }
             }
 
+            function startRealtimeStream() {
+                if (sseSource) {
+                    try { sseSource.close(); } catch (e) {}
+                }
+                try {
+                    sseSource = new EventSource(`${NTFY_URL}/sse?since=all`);
+                    sseSource.onmessage = function (event) {
+                        try {
+                            const evt = JSON.parse(event.data);
+                            if (evt && evt.event === 'message' && evt.message) {
+                                processIncomingRecord(evt.message);
+                            }
+                        } catch (e) {}
+                    };
+                    sseSource.onerror = function () {
+                        try { sseSource.close(); } catch (e) {}
+                        sseSource = null;
+                    };
+                } catch (e) {}
+            }
+
             window.addEventListener('DOMContentLoaded', () => {
-                setTimeout(() => pullStateFromCloud(true), 400);
+                setTimeout(() => {
+                    pullStateFromCloud(true);
+                    startRealtimeStream();
+                }, 300);
                 setInterval(() => pullStateFromCloud(false), 3000);
                 document.addEventListener('visibilitychange', () => {
-                    if (!document.hidden) pullStateFromCloud(false);
+                    if (!document.hidden) {
+                        pullStateFromCloud(false);
+                        if (!sseSource) startRealtimeStream();
+                    }
                 });
             });
         })();
