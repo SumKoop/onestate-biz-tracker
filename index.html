@@ -229,12 +229,26 @@
                     <div class="onestate-scanline absolute inset-y-0 left-0 w-1/3 pointer-events-none bg-gradient-to-r from-transparent via-amber-400/20 to-transparent"></div>
 
                     <!-- รถจริงขับไปมาภายในกรอบ -->
-                    <div class="absolute inset-x-0 bottom-1 h-9 pointer-events-none overflow-hidden z-10">
+                    <div class="absolute inset-x-0 bottom-0.5 h-8 pointer-events-none overflow-hidden z-10 opacity-85">
                         <div class="onestate-car-ltr absolute bottom-0 left-0 flex items-center">
                             <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=240&q=70"
                                 alt="รถสปอร์ตขับไปทางขวา"
-                                class="w-14 h-8 object-cover rounded-md border border-white/30 shadow-[0_0_12px_rgba(251,191,36,0.55)]">
+                                class="w-12 h-6 object-cover rounded-md border border-white/30 shadow-[0_0_12px_rgba(251,191,36,0.55)]">
                         </div>
+                        <div class="onestate-car-rtl absolute bottom-0.5 left-0 flex items-center">
+                            <img src="https://images.unsplash.com/photo-1593950315186-76a92975b60c?auto=format&fit=crop&w=240&q=70"
+                                alt="รถสายตรวจขับไปทางซ้าย"
+                                class="w-11 h-6 object-cover rounded-md border border-sky-300/30 shadow-[0_0_10px_rgba(56,189,248,0.45)]">
+                        </div>
+                    </div>
+
+                    <div class="relative z-20 flex flex-col justify-start gap-1.5 h-full pt-0.5 pb-7 min-w-0 pr-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2 py-0.5 rounded-md bg-amber-400/20 border border-amber-400/50 text-amber-300 text-[11px] font-extrabold tracking-wide uppercase whitespace-nowrap">ONE STATE RP</span>
+                            <span id="onestate-banner-character" class="text-white/80 text-xs sm:text-sm font-bold tracking-wide whitespace-nowrap">Mr Boonperm</span>
+                        </div>
+                        <p id="onestate-banner-subtitle" class="text-[11px] sm:text-xs font-semibold text-white/75 truncate">ระบบบริหารอาณาจักรธุรกิจ ร้านค้า และอสังหาริมทรัพย์แห่งเมือง Glendale • Mr Boonperm</p>
+                    </div>
                         <div class="onestate-car-rtl absolute bottom-1 left-0 flex items-center">
                             <img src="https://images.unsplash.com/photo-1593950315186-76a92975b60c?auto=format&fit=crop&w=240&q=70"
                                 alt="รถสายตรวจขับไปทางซ้าย"
@@ -341,11 +355,11 @@
                             <button onclick="openAddBusinessModal()"
                                 class="px-3 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-black font-bold text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-1 whitespace-nowrap active:scale-95">
                                 <span>เพิ่มร้าน/กิจการ</span>
-                            </button>
-                    <!-- ปุ่มซ้อนบนล่าง: เพิ่มร้าน/กิจการ + มือถือ และ รีเซ็ตค่าเริ่มต้น -->
-                    <div class="flex flex-col gap-2 w-full sm:w-auto sm:min-w-[172px]">
+                    <!-- ปุ่มซ้อนบนล่าง: เพิ่มร้าน/กิจการ และ รีเซ็ตค่าเริ่มต้น -->
+                    <div class="flex flex-col gap-2 w-full sm:w-auto sm:min-w-[180px]">
                         <button onclick="openAddBusinessModal()"
-                            class="w-full px-3 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-black font-bold text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-1 whitespace-nowrap active:scale-95">
+                            class="w-full px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-black font-bold text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-1.5 whitespace-nowrap active:scale-95">
+                            <i class="fa-solid fa-plus"></i>
                             <span>เพิ่มร้าน/กิจการ</span>
                         </button>
                         <button onclick="resetAllData()" title="รีเซ็ตข้อมูลทั้งหมดกลับเป็นค่าเริ่มต้น"
@@ -367,46 +381,46 @@
 
         <!-- สรุปภาพรวมกิจการ -->
         <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
-            <div class="glass-card rounded-2xl p-4 flex flex-col items-center justify-between text-center">
-                <span class="text-xs text-gray-400">จำนวนกิจการทั้งหมด</span>
-                <div class="mt-2 flex items-center justify-center">
-                    <span id="summary-total-count" class="font-bold text-white tabular-nums leading-none" style="font-size: 2.25rem;">0</span>
+            <div class="glass-card rounded-2xl p-4 min-h-[132px] flex flex-col items-center justify-between text-center">
+                <span class="text-xs sm:text-sm font-medium text-gray-400">จำนวนกิจการทั้งหมด</span>
+                <div class="my-auto py-2 flex items-center justify-center">
+                    <span id="summary-total-count" class="text-4xl sm:text-5xl font-extrabold text-white tabular-nums leading-none">0</span>
                 </div>
             </div>
 
-            <div class="glass-card rounded-2xl p-4 flex flex-col items-center justify-between text-center">
-                <span class="text-xs text-gray-400">ยอดกิจการรวม</span>
-                <div class="mt-2 flex items-center justify-center">
-                    <span id="summary-total-balance" class="font-extrabold text-emerald-400 text-center tabular-nums leading-none" style="font-size: 1.95rem;">$0</span>
+            <div class="glass-card rounded-2xl p-4 min-h-[132px] flex flex-col items-center justify-between text-center">
+                <span class="text-xs sm:text-sm font-medium text-gray-400">ยอดกิจการรวม</span>
+                <div class="my-auto py-2 flex items-center justify-center">
+                    <span id="summary-total-balance" class="text-2xl sm:text-3xl xl:text-4xl font-extrabold text-emerald-400 text-center tabular-nums leading-none">$0</span>
                 </div>
             </div>
 
-            <div class="glass-card rounded-2xl p-4 flex flex-col items-center justify-between text-center">
-                <span class="text-xs text-gray-400">กำไรสุทธิรวม</span>
-                <div class="mt-2 flex items-center justify-center">
-                    <span id="summary-total-profit" class="font-extrabold text-yellow-300 text-center tabular-nums leading-none" style="font-size: 1.95rem;">$0</span>
+            <div class="glass-card rounded-2xl p-4 min-h-[132px] flex flex-col items-center justify-between text-center">
+                <span class="text-xs sm:text-sm font-medium text-gray-400">กำไรสุทธิรวม</span>
+                <div class="my-auto py-2 flex items-center justify-center">
+                    <span id="summary-total-profit" class="text-2xl sm:text-3xl xl:text-4xl font-extrabold text-yellow-300 text-center tabular-nums leading-none">$0</span>
                 </div>
             </div>
 
-            <div class="glass-card rounded-2xl p-4 flex flex-col items-center justify-between text-center">
-                <span class="text-xs text-gray-400">สถานะกิจการ</span>
-                <div class="mt-2 space-y-1.5 w-full px-1" style="font-size: 1.5rem; line-height: 1.25;">
-                    <div class="flex items-center justify-between gap-2 w-full">
-                        <span class="text-amber-300 font-semibold text-left">ร้านค้า/กิจการ</span>
-                        <span id="summary-shop-count" class="font-extrabold text-amber-300 tabular-nums text-right">0 ร้าน</span>
+            <div class="glass-card rounded-2xl p-4 min-h-[132px] flex flex-col items-center justify-between text-center">
+                <span class="text-xs sm:text-sm font-medium text-gray-400">สถานะกิจการ</span>
+                <div class="my-auto py-1 space-y-2 w-full px-1">
+                    <div class="flex items-center justify-between gap-2 w-full text-sm sm:text-base">
+                        <span class="text-amber-300 font-semibold text-left whitespace-nowrap">ร้านค้า/กิจการ</span>
+                        <span id="summary-shop-count" class="text-lg sm:text-xl font-extrabold text-amber-300 tabular-nums text-right whitespace-nowrap">0 ร้าน</span>
                     </div>
-                    <div class="flex items-center justify-between gap-2 w-full">
-                        <span class="text-sky-400 font-semibold text-left">อสังหาริมทรัพย์</span>
-                        <span id="summary-realty-count" class="font-extrabold text-sky-400 tabular-nums text-right">0 แห่ง</span>
+                    <div class="flex items-center justify-between gap-2 w-full text-sm sm:text-base">
+                        <span class="text-sky-400 font-semibold text-left whitespace-nowrap">อสังหาริมทรัพย์</span>
+                        <span id="summary-realty-count" class="text-lg sm:text-xl font-extrabold text-sky-400 tabular-nums text-right whitespace-nowrap">0 แห่ง</span>
                     </div>
                 </div>
             </div>
 
-            <div class="glass-card rounded-2xl p-4 flex flex-col items-center justify-between text-center">
-                <span class="text-xs text-gray-400">ภาษี</span>
-                <div class="mt-2 flex items-center justify-center gap-2">
-                    <span id="summary-total-tax" class="text-xl font-extrabold text-sky-400 tabular-nums">$0</span>
-                    <i class="fa-solid fa-landmark text-sky-400"></i>
+            <div class="glass-card rounded-2xl p-4 min-h-[132px] flex flex-col items-center justify-between text-center">
+                <span class="text-xs sm:text-sm font-medium text-gray-400">ภาษี</span>
+                <div class="my-auto py-2 flex items-center justify-center gap-2">
+                    <span id="summary-total-tax" class="text-2xl sm:text-3xl xl:text-4xl font-extrabold text-sky-400 tabular-nums leading-none">$0</span>
+                    <i class="fa-solid fa-landmark text-sky-400 text-xl sm:text-2xl"></i>
                 </div>
             </div>
         </section>
