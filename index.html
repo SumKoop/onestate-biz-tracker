@@ -1206,10 +1206,69 @@
                                 <i class="fa-solid fa-coins"></i>
                                 <span>ขายสินค้า</span>
                             </button>
+                            <button type="button" onclick="openEditBusinessModal('${escapeHtml(biz.id)}')"
+                                class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 text-xs font-bold transition flex items-center justify-center gap-1">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                                <span>แก้ไขกิจการ</span>
+                            </button>
+                            <button type="button" onclick="deleteBusinessItem('${escapeHtml(biz.id)}')"
+                                class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 text-xs font-bold transition flex items-center justify-center gap-1">
+                                <i class="fa-solid fa-trash-can"></i>
+                                <span>ลบกิจการ</span>
+                            </button>
                         </div>
                     </article>
                 `;
             }).join('');
+        }
+
+        function openEditBusinessModal(bizId) {
+            const target = businesses.find(b => b.id === bizId);
+            if (!target) return;
+
+            const modal = document.getElementById('business-modal');
+            const titleEl = document.getElementById('modal-title');
+            if (!modal) return;
+
+            if (titleEl) titleEl.textContent = 'แก้ไขข้อมูลกิจการ';
+
+            document.getElementById('biz-id').value = target.id || '';
+            document.getElementById('biz-name').value = target.name || '';
+            document.getElementById('biz-category').value = target.category || 'shop';
+            const imgUrl = target.image || ONE_STATE_PRESETS[0].url;
+            document.getElementById('biz-image').value = imgUrl;
+            document.getElementById('biz-stock').value = String(target.stock ?? 120);
+            document.getElementById('biz-max-stock').value = String(target.maxStock ?? 120);
+            document.getElementById('biz-sold').value = String(target.sold ?? 0);
+            document.getElementById('biz-max-sold').value = String(target.maxSold ?? 96);
+
+            const remProdMs = Math.max(0, (Number(target.prodEndsAt) || 0) - Date.now());
+            const remProdSec = Math.floor(remProdMs / 1000);
+            document.getElementById('biz-prod-hours').value = String(Math.floor(remProdSec / 3600));
+            document.getElementById('biz-prod-minutes').value = String(Math.floor((remProdSec % 3600) / 60));
+            document.getElementById('biz-prod-seconds').value = String(remProdSec % 60);
+
+            document.getElementById('biz-rent').value = String(target.rent ?? 0);
+            document.getElementById('biz-tenant').value = target.tenant || 'ยังไม่มีผู้เช่า';
+            document.getElementById('biz-balance').value = String(target.balance ?? 0);
+            document.getElementById('biz-profit').value = String(target.profit ?? 0);
+            document.getElementById('biz-tax-amount').value = String(target.taxAmount ?? 0);
+
+            toggleCategoryFields();
+            renderPresetGallery(imgUrl);
+            updateImagePreview();
+            modal.classList.remove('hidden');
+        }
+
+        function deleteBusinessItem(bizId) {
+            const idx = businesses.findIndex(b => b.id === bizId);
+            if (idx < 0) return;
+            const removedName = businesses[idx].name || 'รายการกิจการ';
+            businesses.splice(idx, 1);
+            window.businesses = businesses;
+            saveData();
+            renderAll();
+            showToast(`ลบ "${removedName}" เรียบร้อยแล้ว`, 'info');
         }
 
         function resetBusinessBalance(bizId) {
