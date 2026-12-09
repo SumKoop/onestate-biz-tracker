@@ -306,17 +306,11 @@
 
                 <!-- ขวา: ปุ่มโหมด/เสียง + เพิ่มร้าน/รีเซ็ต -->
                 <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 w-full lg:w-auto">
-                    <div class="grid grid-cols-5 sm:flex sm:items-center gap-1.5 w-full sm:w-auto">
+                    <div class="grid grid-cols-4 sm:flex sm:items-center gap-1.5 w-full sm:w-auto">
                         <button id="theme-toggle-btn" onclick="toggleThemeMode()" title="สลับโหมดมืด / โหมดสว่าง"
                             class="col-span-1 sm:w-auto px-2 py-2 rounded-xl bg-[#1A1F29] hover:bg-[#222834] text-amber-300 border border-[#2D3545] transition flex items-center justify-center gap-1 text-xs font-semibold">
                             <i id="theme-toggle-icon" class="fa-solid fa-sun"></i>
                             <span id="theme-toggle-label" class="hidden sm:inline">โหมดสว่าง</span>
-                        </button>
-
-                        <button onclick="testNotificationSound()" title="ทดสอบเสียงแจ้งเตือน"
-                            class="col-span-1 sm:w-auto px-2 py-2 rounded-xl bg-[#1A1F29] hover:bg-[#222834] active:scale-95 text-yellow-300 border border-[#2D3545] transition flex items-center justify-center gap-1 text-xs font-semibold">
-                            <i class="fa-solid fa-bell-concierge"></i>
-                            <span class="hidden sm:inline">ทดสอบเสียง</span>
                         </button>
 
                         <select id="sound-style-select" onchange="changeSoundStyle(this.value)" title="เลือกเสียงแจ้งเตือน 10 แบบ"
@@ -647,6 +641,7 @@
                 balance: 185000,
                 profit: 42500,
                 taxAmount: 4500,
+                prodDurationMs: 4 * 3600 * 1000,
                 prodEndsAt: Date.now() + 2 * 3600 * 1000 + 35 * 60 * 1000 + 20 * 1000,
                 taxEndsAt: Date.now() + 38 * 3600 * 1000,
                 alertedProdZero: false,
@@ -763,48 +758,6 @@
         function changeSoundStyle(val) {
             settings.soundStyle = String(val || '1');
             saveData();
-            testNotificationSound();
-        }
-
-        function testNotificationSound() {
-            initAudioContext();
-            if (settings.isMuted) {
-                showToast('เสียงแจ้งเตือนกำลังถูกปิดอยู่ กดปุ่มลำโพงเพื่อเปิดเสียง', 'warning');
-                return;
-            }
-            try {
-                if (audioCtx) {
-                    const now = audioCtx.currentTime;
-                    const styleNum = Number(settings.soundStyle) || 1;
-                    const notesByStyle = {
-                        1: [523.25, 659.25, 783.99],
-                        2: [880, 1174.66, 880],
-                        3: [440, 659.25, 987.77],
-                        4: [587.33, 880, 1174.66],
-                        5: [392, 523.25, 783.99],
-                        6: [523.25, 659.25, 783.99, 1046.5],
-                        7: [698.46, 880, 698.46],
-                        8: [349.23, 440, 523.25],
-                        9: [740, 554.37, 740],
-                        10: [440, 554.37, 659.25, 880]
-                    };
-                    const freqs = notesByStyle[styleNum] || notesByStyle[1];
-                    freqs.forEach((freq, idx) => {
-                        const osc = audioCtx.createOscillator();
-                        const gain = audioCtx.createGain();
-                        osc.type = styleNum === 3 || styleNum === 5 ? 'sawtooth' : 'sine';
-                        osc.frequency.setValueAtTime(freq, now + idx * 0.11);
-                        gain.gain.setValueAtTime(0.001, now + idx * 0.11);
-                        gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.11 + 0.02);
-                        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.11 + 0.24);
-                        osc.connect(gain);
-                        gain.connect(audioCtx.destination);
-                        osc.start(now + idx * 0.11);
-                        osc.stop(now + idx * 0.11 + 0.26);
-                    });
-                }
-            } catch (e) {}
-            showToast(`ทดสอบเสียงแจ้งเตือนแบบที่ ${settings.soundStyle || '1'} แล้ว`, 'success');
         }
 
         function toggleMobileCompactView() {
@@ -951,6 +904,7 @@
                 balance: balanceVal,
                 profit: profitVal,
                 taxAmount: taxAmountVal,
+                prodDurationMs: prodDurationMs > 0 ? prodDurationMs : 4 * 3600 * 1000,
                 prodEndsAt: Date.now() + (prodDurationMs > 0 ? prodDurationMs : 4 * 3600 * 1000),
                 taxEndsAt: Date.now() + 38 * 3600 * 1000,
                 alertedProdZero: false,
@@ -1192,6 +1146,19 @@
                                     <span>ภาษี</span>
                                     <span class="font-bold text-sky-400 tabular-nums">$${formatCommaNumber(biz.taxAmount || 0)}</span>
                                 </div>
+                                ${!isRealty ? (() => {
+                                    const progress = getProdCountdownProgress(biz);
+                                    return `
+                                <div class="pt-1 border-t border-[#22283A]/80 space-y-1.5">
+                                    <div class="flex items-center justify-between text-xs text-gray-300">
+                                        <span class="flex items-center gap-1"><i class="fa-regular fa-clock text-amber-400"></i> เวลานับถอยหลัง</span>
+                                        <span id="biz-prod-timer-${escapeHtml(biz.id)}" class="font-bold ${progress.textClass} tabular-nums">${formatProdCountdown(biz.prodEndsAt)}</span>
+                                    </div>
+                                    <div class="w-full h-2 rounded-full bg-[#1A1F29] border border-[#2D3545] overflow-hidden">
+                                        <div id="biz-prod-bar-${escapeHtml(biz.id)}" class="h-full rounded-full transition-all duration-500 ${progress.barClass}" style="width: ${progress.pct}%"></div>
+                                    </div>
+                                </div>`;
+                                })() : ''}
                             </div>
                         </div>
                         <div class="px-4 pb-4 pt-2 border-t border-[#22283A] grid grid-cols-2 gap-2">
@@ -1274,11 +1241,36 @@
             const target = businesses.find(b => b.id === bizId);
             if (!target) return;
             const currentBal = Number(target.balance) || 0;
+            const duration = Number(target.prodDurationMs) > 0 ? Number(target.prodDurationMs) : 4 * 3600 * 1000;
             target.balance = Math.max(0, currentBal - 6000);
+            target.prodDurationMs = duration;
+            target.prodEndsAt = Date.now() + duration;
             window.businesses = businesses;
             saveData();
             renderAll();
-            showToast(`หักยอดกิจการ "${target.name}" ลง $6,000 แล้ว`, 'info');
+            showToast(`หักยอดกิจการ "${target.name}" ลง $6,000 และรีเซ็ตเวลานับถอยหลังแล้ว`, 'info');
+        }
+
+        function getProdCountdownProgress(biz) {
+            const remMs = Math.max(0, (Number(biz.prodEndsAt) || 0) - Date.now());
+            const totalMs = Math.max(1000, Number(biz.prodDurationMs) || (4 * 3600 * 1000));
+            const pct = Math.max(0, Math.min(100, (remMs / totalMs) * 100));
+            if (pct > 50) {
+                return { pct: pct.toFixed(1), barClass: 'bg-gradient-to-r from-emerald-500 to-green-400', textClass: 'text-emerald-400' };
+            }
+            if (pct > 20) {
+                return { pct: pct.toFixed(1), barClass: 'bg-gradient-to-r from-amber-500 to-yellow-400', textClass: 'text-amber-300' };
+            }
+            return { pct: pct.toFixed(1), barClass: 'bg-gradient-to-r from-rose-600 to-red-400', textClass: 'text-rose-400' };
+        }
+
+        function formatProdCountdown(endsAtMs) {
+            const remSec = Math.max(0, Math.floor(((Number(endsAtMs) || 0) - Date.now()) / 1000));
+            if (remSec <= 0) return 'ครบกำหนดแล้ว';
+            const hrs = Math.floor(remSec / 3600);
+            const mins = Math.floor((remSec % 3600) / 60);
+            const secs = remSec % 60;
+            return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
         }
 
         function sellBusinessGoods(bizId) {
@@ -1348,6 +1340,21 @@
             const seconds = totalSeconds % 60;
 
             taxCountdownEl.textContent = `อีก ${days} วัน ${String(hours).padStart(2, '0')} ชม. ${String(minutes).padStart(2, '0')} นาที ${String(seconds).padStart(2, '0')} วินาที`;
+
+            businesses.forEach(biz => {
+                if (biz.category === 'realty') return;
+                const progress = getProdCountdownProgress(biz);
+                const timerEl = document.getElementById(`biz-prod-timer-${biz.id}`);
+                if (timerEl) {
+                    timerEl.textContent = formatProdCountdown(biz.prodEndsAt);
+                    timerEl.className = `font-bold ${progress.textClass} tabular-nums`;
+                }
+                const barEl = document.getElementById(`biz-prod-bar-${biz.id}`);
+                if (barEl) {
+                    barEl.style.width = `${progress.pct}%`;
+                    barEl.className = `h-full rounded-full transition-all duration-500 ${progress.barClass}`;
+                }
+            });
         }
 
         function renderAll() {
