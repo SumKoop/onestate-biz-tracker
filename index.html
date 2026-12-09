@@ -493,7 +493,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div>
                             <label class="block text-xs text-gray-300 mb-1">เวลาเติมสินค้า (ชั่วโมง)</label>
-                            <input id="biz-prod-hours" type="number" min="0" value="4"
+                            <input id="biz-prod-hours" type="number" min="0" value="5"
                                 class="w-full px-3 py-2 rounded-xl bg-[#1A1F29] border border-[#2D3545] text-white text-sm">
                         </div>
                         <div>
@@ -641,8 +641,8 @@
                 balance: 185000,
                 profit: 42500,
                 taxAmount: 4500,
-                prodDurationMs: 4 * 3600 * 1000,
-                prodEndsAt: Date.now() + 2 * 3600 * 1000 + 35 * 60 * 1000 + 20 * 1000,
+                prodDurationMs: 5 * 3600 * 1000,
+                prodEndsAt: Date.now() + 5 * 3600 * 1000,
                 taxEndsAt: Date.now() + 38 * 3600 * 1000,
                 alertedProdZero: false,
                 alertedTaxZero: false,
@@ -842,7 +842,7 @@
             document.getElementById('biz-max-stock').value = '120';
             document.getElementById('biz-sold').value = '0';
             document.getElementById('biz-max-sold').value = '96';
-            document.getElementById('biz-prod-hours').value = '4';
+            document.getElementById('biz-prod-hours').value = '5';
             document.getElementById('biz-prod-minutes').value = '0';
             document.getElementById('biz-prod-seconds').value = '0';
             document.getElementById('biz-rent').value = '0';
@@ -904,8 +904,8 @@
                 balance: balanceVal,
                 profit: profitVal,
                 taxAmount: taxAmountVal,
-                prodDurationMs: prodDurationMs > 0 ? prodDurationMs : 4 * 3600 * 1000,
-                prodEndsAt: Date.now() + (prodDurationMs > 0 ? prodDurationMs : 4 * 3600 * 1000),
+                prodDurationMs: prodDurationMs > 0 ? prodDurationMs : 5 * 3600 * 1000,
+                prodEndsAt: Date.now() + (prodDurationMs > 0 ? prodDurationMs : 5 * 3600 * 1000),
                 taxEndsAt: Date.now() + 38 * 3600 * 1000,
                 alertedProdZero: false,
                 alertedTaxZero: false,
@@ -1241,19 +1241,19 @@
             const target = businesses.find(b => b.id === bizId);
             if (!target) return;
             const currentBal = Number(target.balance) || 0;
-            const duration = Number(target.prodDurationMs) > 0 ? Number(target.prodDurationMs) : 4 * 3600 * 1000;
+            const duration = 5 * 3600 * 1000;
             target.balance = Math.max(0, currentBal - 6000);
             target.prodDurationMs = duration;
             target.prodEndsAt = Date.now() + duration;
             window.businesses = businesses;
             saveData();
             renderAll();
-            showToast(`หักยอดกิจการ "${target.name}" ลง $6,000 และรีเซ็ตเวลานับถอยหลังแล้ว`, 'info');
+            showToast(`หักยอดกิจการ "${target.name}" ลง $6,000 และรีเซ็ตเวลานับถอยหลัง 05:00:00 แล้ว`, 'info');
         }
 
         function getProdCountdownProgress(biz) {
             const remMs = Math.max(0, (Number(biz.prodEndsAt) || 0) - Date.now());
-            const totalMs = Math.max(1000, Number(biz.prodDurationMs) || (4 * 3600 * 1000));
+            const totalMs = Math.max(1000, Number(biz.prodDurationMs) || (5 * 3600 * 1000));
             const pct = Math.max(0, Math.min(100, (remMs / totalMs) * 100));
             if (pct > 50) {
                 return { pct: pct.toFixed(1), barClass: 'bg-gradient-to-r from-emerald-500 to-green-400', textClass: 'text-emerald-400' };
