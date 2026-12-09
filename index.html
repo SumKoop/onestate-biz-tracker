@@ -394,7 +394,7 @@
                         </button>
                     </div>
 
-                    <!-- ปุ่มหลัก: เพิ่มร้าน/กิจการ และ รีเซ็ตค่าเริ่มต้น (เรียงคู่กันบนมือถือ, ซ้อนบนล่างบนจอใหญ่) -->
+                    <!-- ปุ่มหลัก: เพิ่มร้าน/กิจการ และ รีเซ็ตค่าเริ่มต้น -->
                     <div class="grid grid-cols-2 sm:flex sm:flex-col gap-2 w-full sm:w-auto sm:min-w-[180px]">
                         <button onclick="openAddBusinessModal()"
                             class="w-full px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-black font-bold text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-1.5 whitespace-nowrap active:scale-95">
@@ -413,7 +413,7 @@
         <!-- แถบแจ้งเตือนเร่งด่วน -->
         <div id="alerts-banner" class="hidden space-y-2"></div>
 
-        <!-- สรุปภาพรวมกิจการ: จัดกริด 2 คอลัมน์บนมือถือให้ดูง่ายไม่ยืดยาวเกินไป -->
+        <!-- สรุปภาพรวมกิจการ -->
         <section class="grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-4">
             <div class="glass-card rounded-2xl p-3.5 sm:p-4 min-h-[112px] sm:min-h-[132px] flex flex-col items-center justify-between text-center">
                 <span style="font-size: 1.4em;" class="text-xs sm:text-sm font-medium text-gray-400">จำนวนกิจการทั้งหมด</span>
@@ -812,6 +812,7 @@
         const STORAGE_KEY = 'one_state_biz_tracker_v1';
         const DEFAULT_PROD_DURATION_MS = 5 * 3600 * 1000; // 5 ชั่วโมง 0 นาที 0 วินาที
 
+        // นำรายการรูปภาพที่แสดงผลได้จริงมาใส่ใน PRESET_IMAGES (ตัดภาพที่เสียออกตามจุดที่ 1)
         const PRESET_IMAGES = [
             {
                 label: 'ร้านขายของชำ',
@@ -848,10 +849,6 @@
             {
                 label: 'ลาสเวกัส สตริป',
                 url: 'https://images.unsplash.com/photo-1605833556294-ea5c7a74f57d?auto=format&fit=crop&w=600&q=80'
-            },
-            {
-                label: 'ลอสแอนเจลิส ดาวน์ทาวน์',
-                url: 'https://images.unsplash.com/photo-1515896769650-317339d37300?auto=format&fit=crop&w=600&q=80'
             },
             {
                 label: 'ป้ายฮอลลีวูด แอลเอ',
@@ -907,15 +904,11 @@
             },
             {
                 label: 'ฟิลาเดลเฟีย ซิตี้ฮอลล์',
-                url: 'https://images.unsplash.com/photo-1569949381669-ecf31ae8e613?auto=format&fit=crop&w=600&q=80'
+                url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=600&q=80'
             },
             {
                 label: 'พอร์ตแลนด์ โอเรกอน',
                 url: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=600&q=80'
-            },
-            {
-                label: 'ออร์แลนโด ฟลอริดา',
-                url: 'https://images.unsplash.com/photo-1575986767340-5d17ae767786?auto=format&fit=crop&w=600&q=80'
             }
         ];
 
@@ -947,6 +940,18 @@
                 balance: 48500,
                 profit: 18900,
                 taxAmount: 2400
+            },
+            {
+                id: 'biz-realty-1',
+                name: 'คอนโดหรู ใจกลาง Glendale',
+                category: 'realty',
+                image: PRESET_IMAGES[4].url,
+                rent: 12500,
+                tenant: 'คุณณัฐพล (ผู้เช่าประจำ)',
+                lastAutoRentCycleUtcMs: null,
+                balance: 120000,
+                profit: 25000,
+                taxAmount: 4200
             }
         ];
 
@@ -980,6 +985,7 @@
             return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
         }
 
+        // จุดที่ 2: ฟังก์ชันคำนวณเวลาวันจันทร์ 07:00 น. เวลาไทย และระบบเก็บค่าเช่าอัตโนมัติ
         function getNextTaxDeadlineMs() {
             const now = new Date();
             const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
@@ -996,13 +1002,69 @@
             return targetUtc - now.getTime();
         }
 
+        function getLatestMondaySevenAmBangkokUtcMs() {
+            const now = new Date();
+            const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
+            const bkkNow = new Date(utcMs + 7 * 3600000);
+            const mondaySeven = new Date(bkkNow);
+            const day = bkkNow.getDay();
+            const diffSinceMonday = (day + 6) % 7;
+            mondaySeven.setDate(bkkNow.getDate() - diffSinceMonday);
+            mondaySeven.setHours(7, 0, 0, 0);
+            if (mondaySeven.getTime() > bkkNow.getTime()) {
+                mondaySeven.setDate(mondaySeven.getDate() - 7);
+            }
+            return mondaySeven.getTime() - 7 * 3600000;
+        }
+
+        function processAutoRealtyRentCollection() {
+            const latestCycleUtcMs = getLatestMondaySevenAmBangkokUtcMs();
+            let collectedCount = 0;
+            let collectedSum = 0;
+            let changed = false;
+
+            businesses.forEach(biz => {
+                if (biz.category !== 'realty') return;
+                if (typeof biz.lastAutoRentCycleUtcMs !== 'number') {
+                    biz.lastAutoRentCycleUtcMs = latestCycleUtcMs;
+                    changed = true;
+                    return;
+                }
+                if (latestCycleUtcMs > biz.lastAutoRentCycleUtcMs) {
+                    const rent = Number(biz.rent) || 0;
+                    if (rent > 0) {
+                        biz.profit = (Number(biz.profit) || 0) + rent;
+                        collectedCount += 1;
+                        collectedSum += rent;
+                    }
+                    biz.lastAutoRentCycleUtcMs = latestCycleUtcMs;
+                    changed = true;
+                }
+            });
+
+            if (changed) {
+                window.businesses = businesses;
+                saveData();
+                if (collectedCount > 0) {
+                    renderSummaryCards();
+                    renderBusinessesGrid();
+                    openSmartAlertPopup(
+                        'เก็บค่าเช่าอสังหาริมทรัพย์อัตโนมัติ (จันทร์ 07:00 น.)',
+                        `เรียกเก็บยอดผู้เช่าอัตโนมัติจากอสังหาริมทรัพย์ ${collectedCount} แห่ง รวม $${formatCommaNumber(collectedSum)} เข้ากำไรสุทธิเรียบร้อยแล้ว`,
+                        'info'
+                    );
+                }
+            }
+        }
+
         function formatTaxCountdownText(ms) {
-            const totalSec = Math.max(0, Math.floor(ms / 1000));
-            const days = Math.floor(totalSec / 86400);
-            const hours = Math.floor((totalSec % 86400) / 3600);
-            const mins = Math.floor((totalSec % 3600) / 60);
-            const secs = totalSec % 60;
-            return `${days} วัน ${String(hours).padStart(2, '0')} ชม. ${String(mins).padStart(2, '0')} น. ${String(secs).padStart(2, '0')} วิ`;
+            if (ms <= 0) return '0 วัน 00 ชม. 00 นาที 00 วิ';
+            const totalSeconds = Math.floor(ms / 1000);
+            const days = Math.floor(totalSeconds / 86400);
+            const hours = Math.floor((totalSeconds % 86400) / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+            return `${days} วัน ${String(hours).padStart(2, '0')} ชม. ${String(minutes).padStart(2, '0')} นาที ${String(seconds).padStart(2, '0')} วิ`;
         }
 
         function loadData() {
@@ -1640,6 +1702,7 @@
                             </div>
 
                             <div class="p-3.5 space-y-3 text-xs">
+                                <!-- จุดที่ 3: การ์ดอสังหาริมทรัพย์พร้อมแถบแจ้งเตือนนับถอยหลังถึงวันจันทร์ 07:00 น. เวลาไทย -->
                                 ${isRealty ? `
                                     <div class="p-2.5 rounded-xl bg-[#1A1F29] border border-[#2D3545] space-y-1.5">
                                         <div class="flex justify-between">
@@ -1649,6 +1712,17 @@
                                         <div class="flex justify-between">
                                             <span class="text-gray-400">ผู้เช่า:</span>
                                             <span class="font-bold text-gray-200 truncate max-w-[160px]">${escapeHtml(biz.tenant || 'ยังไม่มีผู้เช่า')}</span>
+                                        </div>
+                                        <div class="pt-1.5 border-t border-[#2D3545]/80 space-y-1">
+                                            <div class="flex items-center justify-between text-[11px]">
+                                                <span class="text-sky-300 font-semibold flex items-center gap-1">
+                                                    <i class="fa-solid fa-clock-rotate-left"></i>
+                                                    <span>เก็บค่าเช่าอัตโนมัติ (จ. 07:00)</span>
+                                                </span>
+                                            </div>
+                                            <div id="realty-auto-rent-countdown-${biz.id}" class="text-[11px] font-extrabold text-amber-300 tabular-nums bg-[#0B0E14]/80 px-2 py-1 rounded-lg border border-amber-400/30 text-center">
+                                                กำลังคำนวณ...
+                                            </div>
                                         </div>
                                     </div>
                                 ` : `
@@ -1713,17 +1787,11 @@
                                     <i class="fa-solid fa-bolt"></i>
                                     <span>เติม+ขาย</span>
                                 </button>
-                            ` : `
-                                <button type="button" onclick="collectRealtyRent('${biz.id}')"
-                                    class="flex-1 py-2 px-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-white font-extrabold text-xs transition flex items-center justify-center gap-1.5">
-                                    <i class="fa-solid fa-hand-holding-dollar"></i>
-                                    <span>เก็บค่าเช่า</span>
+                                <button type="button" onclick="collectBusinessProfit('${biz.id}')" title="เก็บกำไรเข้าตัว"
+                                    class="py-2 px-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-bold text-xs transition">
+                                    <i class="fa-solid fa-sack-dollar"></i>
                                 </button>
-                            `}
-                            <button type="button" onclick="collectBusinessProfit('${biz.id}')" title="เก็บกำไรเข้าตัว"
-                                class="py-2 px-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-bold text-xs transition">
-                                <i class="fa-solid fa-sack-dollar"></i>
-                            </button>
+                            ` : ``}
                         </div>
                     </div>
                 `;
@@ -1757,6 +1825,11 @@
             saveData();
             renderAll();
             showToast(`ขายสินค้า "${target.name}" สำเร็จ สต็อกสินค้ากลับมาที่ 0 และกำไรสุทธิเพิ่มขึ้น $18,900`, 'success');
+        }
+
+        function restockAndSellBusiness(id) {
+            restockBusiness(id);
+            sellBusinessProduct(id);
         }
 
         function collectRealtyRent(id) {
@@ -1899,6 +1972,8 @@
             const secs = Math.max(0, Number(document.getElementById('biz-prod-seconds').value) || 0);
             const customDurationMs = ((hours * 3600) + (mins * 60) + secs) * 1000 || DEFAULT_PROD_DURATION_MS;
 
+            const existingBiz = id ? businesses.find(b => b.id === id) : null;
+
             const payload = {
                 id: id || `biz-${Date.now()}`,
                 name,
@@ -1913,6 +1988,7 @@
                 alertedProdZero: false,
                 rent: Math.max(0, Number(document.getElementById('biz-rent').value) || 0),
                 tenant: document.getElementById('biz-tenant').value.trim(),
+                lastAutoRentCycleUtcMs: existingBiz?.lastAutoRentCycleUtcMs ?? getLatestMondaySevenAmBangkokUtcMs(),
                 balance: Math.max(0, Number(document.getElementById('biz-balance').value) || 0),
                 profit: Number(document.getElementById('biz-profit').value) || 0,
                 taxAmount: Math.max(0, Number(document.getElementById('biz-tax-amount').value) || 0)
@@ -1933,14 +2009,24 @@
             renderAll();
         }
 
+        // จุดที่ 4: อัปเดตตัวนับถอยหลังและเรียกเก็บค่าเช่าอสังหาริมทรัพย์อัตโนมัติใน updateLiveTimersDOM()
         function updateLiveTimersDOM() {
+            processAutoRealtyRentCollection();
+            const countdownText = formatTaxCountdownText(getNextTaxDeadlineMs());
+
             const taxEl = document.getElementById('navbar-tax-countdown');
             if (taxEl) {
-                taxEl.textContent = formatTaxCountdownText(getNextTaxDeadlineMs());
+                taxEl.textContent = countdownText;
             }
 
             businesses.forEach(biz => {
-                if (biz.category === 'realty') return;
+                if (biz.category === 'realty') {
+                    const realtyCdEl = document.getElementById(`realty-auto-rent-countdown-${biz.id}`);
+                    if (realtyCdEl) {
+                        realtyCdEl.textContent = `อีก ${countdownText} ถึงวันจันทร์ 07:00 น. (เวลาไทย)`;
+                    }
+                    return;
+                }
                 const remMs = (Number(biz.prodEndsAt) || 0) - Date.now();
                 if (remMs <= 0 && !biz.alertedProdZero) {
                     biz.alertedProdZero = true;
