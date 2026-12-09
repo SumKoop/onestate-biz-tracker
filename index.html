@@ -1591,8 +1591,7 @@
 
                                     <div class="space-y-1">
                                         <div class="flex justify-between text-[11px]">
-                                            <span class="text-gray-400">สต็อกสินค้า: <strong class="text-white">${formatCommaNumber(biz.stock)}/${formatCommaNumber(biz.maxStock)}</strong></span>
-                                            <span class="text-gray-400">ขายแล้ว: <strong class="text-amber-300">${formatCommaNumber(biz.sold)}/${formatCommaNumber(biz.maxSold)}</strong></span>
+                                            <span class="text-gray-400">สต็อกสินค้า: <strong class="text-amber-300 tabular-nums">${formatCommaNumber(biz.stock)}/${formatCommaNumber(biz.maxStock)}</strong></span>
                                         </div>
                                         <div class="w-full h-2 rounded-full bg-[#1A1F29] overflow-hidden">
                                             <div class="h-full bg-amber-400" style="width: ${stockPct}%"></div>
@@ -1620,14 +1619,19 @@
                         <div class="px-3.5 pb-3.5 pt-1 flex items-center gap-2">
                             ${!isRealty ? `
                                 <button type="button" onclick="restockBusiness('${biz.id}')"
-                                    class="flex-1 py-2 px-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-xs transition flex items-center justify-center gap-1">
+                                    class="flex-1 py-2 px-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-xs transition flex items-center justify-center gap-1">
                                     <i class="fa-solid fa-boxes-stacked"></i>
                                     <span>เติมสินค้า</span>
                                 </button>
                                 <button type="button" onclick="sellBusinessProduct('${biz.id}')"
-                                    class="flex-1 py-2 px-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-black font-extrabold text-xs transition flex items-center justify-center gap-1">
+                                    class="flex-1 py-2 px-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-black font-extrabold text-xs transition flex items-center justify-center gap-1">
                                     <i class="fa-solid fa-cash-register"></i>
                                     <span>ขายสินค้า</span>
+                                </button>
+                                <button type="button" onclick="restockAndSellBusiness('${biz.id}')" title="เติมสินค้า 1 ครั้ง + ขายสินค้า 1 ครั้ง"
+                                    class="flex-1 py-2 px-2 rounded-xl bg-orange-500 hover:bg-orange-400 text-black font-extrabold text-xs transition flex items-center justify-center gap-1">
+                                    <i class="fa-solid fa-bolt"></i>
+                                    <span>เติม+ขาย</span>
                                 </button>
                             ` : `
                                 <button type="button" onclick="collectRealtyRent('${biz.id}')"
@@ -1651,7 +1655,8 @@
             if (!target) return;
             const duration = DEFAULT_PROD_DURATION_MS;
             const currentBal = Number(target.balance) || 0;
-            target.stock = Number(target.maxStock) || 120;
+            const currentStock = Number(target.stock) || 0;
+            target.stock = currentStock + 60;
             target.balance = currentBal - 6000;
             target.prodDurationMs = duration;
             target.prodEndsAt = Date.now() + duration;
@@ -1659,18 +1664,19 @@
             window.businesses = businesses;
             saveData();
             renderAll();
-            showToast(`เติมสินค้า "${target.name}" ยอดกิจการลดลง $6,000 และเริ่มนับถอยหลัง 05:00:00 ใหม่แล้ว`, 'success');
+            showToast(`เติมสินค้า "${target.name}" สต็อกสินค้า +60 ยอดกิจการลดลง $6,000 และเริ่มนับถอยหลัง 05:00:00 ใหม่แล้ว`, 'success');
         }
 
         function sellBusinessProduct(id) {
             const target = businesses.find(b => b.id === id);
             if (!target) return;
             const currentProfit = Number(target.profit) || 0;
+            target.stock = 0;
             target.profit = currentProfit + 18900;
             window.businesses = businesses;
             saveData();
             renderAll();
-            showToast(`ขายสินค้า "${target.name}" สำเร็จ กำไรสุทธิเพิ่มขึ้น $18,900`, 'success');
+            showToast(`ขายสินค้า "${target.name}" สำเร็จ สต็อกสินค้ากลับมาที่ 0 และกำไรสุทธิเพิ่มขึ้น $18,900`, 'success');
         }
 
         function collectRealtyRent(id) {
