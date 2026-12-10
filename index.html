@@ -392,6 +392,12 @@
                             <span class="hidden sm:inline">เครื่องมือ</span>
                             <span id="alert-badge-dot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
                         </button>
+
+                        <button id="cloud-sync-btn" onclick="openCloudSyncModal()" title="ซิงก์ข้อมูลคลาวด์ข้ามอุปกรณ์แบบเรียลไทม์"
+                            class="col-span-1 sm:w-auto px-2.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 transition flex items-center justify-center gap-1 text-xs font-semibold">
+                            <i id="cloud-sync-icon" class="fa-solid fa-cloud"></i>
+                            <span id="cloud-sync-status-label" class="hidden sm:inline">คลาวด์</span>
+                        </button>
                     </div>
 
                     <!-- ปุ่มหลัก: เพิ่มร้าน/กิจการ และ รีเซ็ตค่าเริ่มต้น -->
@@ -834,6 +840,255 @@
         </div>
     </div>
 
+    <!-- หน้าต่างตั้งค่าซิงก์ข้อมูลคลาวด์เรียลไทม์ (Real-Time Cloud Sync Modal) -->
+    <div id="cloud-sync-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="glass-card w-full max-w-lg rounded-3xl p-5 sm:p-6 border border-emerald-500/40 space-y-4 my-8">
+            <div class="flex items-center justify-between border-b border-[#22283A] pb-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                    </span>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-extrabold text-white">ซิงก์ข้อมูลบนคลาวด์ (Real-Time)</h3>
+                        <p class="text-[11px] text-gray-400">เปิดหลายเครื่องพร้อมกัน แก้ไขปุ๊บอัปเดตปั๊บทันที</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeCloudSyncModal()" class="w-8 h-8 rounded-xl bg-[#1A1F29] hover:bg-[#222834] text-gray-400 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-[#131720] border border-[#22283A] flex items-center justify-between text-xs">
+                <span class="text-gray-400">สถานะการเชื่อมต่อ:</span>
+                <span id="cloud-modal-status-badge" class="font-extrabold text-amber-300">ยังไม่ได้เชื่อมต่อคลาวด์</span>
+            </div>
+
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block text-gray-300 font-semibold mb-1">1. รหัสห้องซิงก์ (ตั้งให้เหมือนกันทุกเครื่อง)</label>
+                    <input id="cloud-room-id-input" type="text" placeholder="เช่น mrboonperm-glendale"
+                        class="w-full px-3 py-2 rounded-xl bg-[#1A1F29] border border-[#2D3545] text-white font-bold focus:outline-none focus:border-emerald-400">
+                </div>
+
+                <div>
+                    <label class="block text-gray-300 font-semibold mb-1">2. วางโค้ด firebaseConfig (JSON หรือข้อความจากหน้าตั้งค่า)</label>
+                    <textarea id="cloud-config-input" rows="5"
+                        placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "storageBucket": "...", "messagingSenderId": "...", "appId": "..."}'
+                        class="w-full px-3 py-2 rounded-xl bg-[#1A1F29] border border-[#2D3545] text-gray-200 font-mono text-[11px] focus:outline-none focus:border-emerald-400"></textarea>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#22283A]">
+                <button type="button" onclick="disconnectCloudSync()"
+                    class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/40 text-xs font-bold transition">
+                    ตัดการเชื่อมต่อ
+                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeCloudSyncModal()"
+                        class="px-4 py-2 rounded-xl bg-[#1A1F29] hover:bg-[#222834] text-gray-300 text-xs font-bold">ปิด</button>
+                    <button type="button" onclick="saveAndConnectCloudSync()"
+                        class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-black font-extrabold text-xs shadow-lg transition">
+                        บันทึกและซิงก์ทันที
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const CLOUD_META_KEY = 'one_state_cloud_sync_meta_v1';
+        let cloudUnsubscribe = null;
+        let cloudDb = null;
+        let cloudRoomId = '';
+        let isApplyingRemoteSnapshot = false;
+
+        function parseFirebaseConfigInput(rawText) {
+            const trimmed = String(rawText || '').trim();
+            if (!trimmed) return null;
+            try {
+                return JSON.parse(trimmed);
+            } catch (_) {
+                const objMatch = trimmed.match(/\{[\s\S]*\}/);
+                if (!objMatch) return null;
+                const jsonLike = objMatch[0]
+                    .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+                    .replace(/'/g, '"')
+                    .replace(/,\s*}/g, '}');
+                return JSON.parse(jsonLike);
+            }
+        }
+
+        function updateCloudStatusUI(connected, labelText) {
+            const btnLabel = document.getElementById('cloud-sync-status-label');
+            const badge = document.getElementById('cloud-modal-status-badge');
+            const icon = document.getElementById('cloud-sync-icon');
+            if (btnLabel) btnLabel.textContent = connected ? 'ซิงก์แล้ว' : 'คลาวด์';
+            if (icon) {
+                icon.className = connected
+                    ? 'fa-solid fa-cloud-check text-emerald-300'
+                    : 'fa-solid fa-cloud';
+            }
+            if (badge) {
+                badge.textContent = labelText;
+                badge.className = connected
+                    ? 'font-extrabold text-emerald-400'
+                    : 'font-extrabold text-amber-300';
+            }
+        }
+
+        window.openCloudSyncModal = function () {
+            const modal = document.getElementById('cloud-sync-modal');
+            const roomInput = document.getElementById('cloud-room-id-input');
+            const cfgInput = document.getElementById('cloud-config-input');
+            try {
+                const savedMeta = JSON.parse(localStorage.getItem(CLOUD_META_KEY) || '{}');
+                if (roomInput) roomInput.value = savedMeta.roomId || 'mrboonperm-glendale';
+                if (cfgInput && savedMeta.rawConfig) cfgInput.value = savedMeta.rawConfig;
+            } catch (_) {}
+            if (modal) modal.classList.remove('hidden');
+        };
+
+        window.closeCloudSyncModal = function () {
+            const modal = document.getElementById('cloud-sync-modal');
+            if (modal) modal.classList.add('hidden');
+        };
+
+        window.disconnectCloudSync = function () {
+            if (cloudUnsubscribe) {
+                cloudUnsubscribe();
+                cloudUnsubscribe = null;
+            }
+            cloudDb = null;
+            cloudRoomId = '';
+            localStorage.removeItem(CLOUD_META_KEY);
+            updateCloudStatusUI(false, 'ตัดการเชื่อมต่อคลาวด์แล้ว');
+            if (typeof showToast === 'function') {
+                showToast('ตัดการเชื่อมต่อคลาวด์เรียบร้อยแล้ว', 'info');
+            }
+        };
+
+        async function startCloudRealtimeConnection(configObj, roomId) {
+            if (cloudUnsubscribe) {
+                cloudUnsubscribe();
+                cloudUnsubscribe = null;
+            }
+            for (const existingApp of getApps()) {
+                await deleteApp(existingApp);
+            }
+
+            const app = initializeApp(configObj);
+            const auth = getAuth(app);
+            const db = getFirestore(app);
+
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                await signInWithCustomToken(auth, __initial_auth_token);
+            } else {
+                await signInAnonymously(auth);
+            }
+
+            if (!auth.currentUser) return;
+
+            cloudDb = db;
+            cloudRoomId = roomId;
+
+            const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+            const cleanRoom = roomId.replace(/[^a-zA-Z0-9_-]/g, '_');
+            const stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'onestate_tracker_rooms', cleanRoom);
+
+            updateCloudStatusUI(true, `เชื่อมต่อห้อง "${cleanRoom}" เรียลไทม์แล้ว`);
+
+            cloudUnsubscribe = onSnapshot(stateDocRef, (snap) => {
+                if (!snap.exists()) {
+                    window.pushStateToCloud();
+                    return;
+                }
+                const remote = snap.data();
+                if (!remote || !remote.payloadJson) return;
+
+                try {
+                    const parsed = JSON.parse(remote.payloadJson);
+                    isApplyingRemoteSnapshot = true;
+                    localStorage.setItem('one_state_biz_tracker_v1', JSON.stringify(parsed));
+                    if (typeof loadData === 'function' && typeof renderAll === 'function') {
+                        loadData();
+                        renderAll();
+                    }
+                } catch (_) {
+                } finally {
+                    isApplyingRemoteSnapshot = false;
+                }
+            }, (err) => {
+                updateCloudStatusUI(false, 'เชื่อมต่อคลาวด์ขัดข้อง: ตรวจสอบสิทธิ์ Firestore');
+                console.error(err);
+            });
+        }
+
+        window.pushStateToCloud = async function () {
+            if (isApplyingRemoteSnapshot || !cloudDb || !cloudRoomId) return;
+            try {
+                const rawLocal = localStorage.getItem('one_state_biz_tracker_v1');
+                if (!rawLocal) return;
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+                const cleanRoom = cloudRoomId.replace(/[^a-zA-Z0-9_-]/g, '_');
+                const stateDocRef = doc(cloudDb, 'artifacts', appId, 'public', 'data', 'onestate_tracker_rooms', cleanRoom);
+                await setDoc(stateDocRef, {
+                    payloadJson: rawLocal,
+                    updatedAt: Date.now()
+                }, { merge: true });
+            } catch (e) {
+                console.error('Cloud push failed:', e);
+            }
+        };
+
+        window.saveAndConnectCloudSync = async function () {
+            const roomInput = document.getElementById('cloud-room-id-input');
+            const cfgInput = document.getElementById('cloud-config-input');
+            const roomId = (roomInput?.value || '').trim();
+            const rawConfig = (cfgInput?.value || '').trim();
+
+            if (!roomId) {
+                if (typeof showToast === 'function') showToast('กรุณากรอกรหัสห้องซิงก์', 'warning');
+                return;
+            }
+            const parsedConfig = parseFirebaseConfigInput(rawConfig);
+            if (!parsedConfig || !parsedConfig.projectId || !parsedConfig.apiKey) {
+                if (typeof showToast === 'function') showToast('รูปแบบ firebaseConfig ไม่ถูกต้อง', 'error');
+                return;
+            }
+
+            try {
+                updateCloudStatusUI(false, 'กำลังเชื่อมต่อคลาวด์...');
+                await startCloudRealtimeConnection(parsedConfig, roomId);
+                localStorage.setItem(CLOUD_META_KEY, JSON.stringify({ roomId, rawConfig }));
+                window.closeCloudSyncModal();
+                if (typeof showToast === 'function') {
+                    showToast(`เชื่อมต่อซิงก์คลาวด์ห้อง "${roomId}" สำเร็จ!`, 'success');
+                }
+            } catch (err) {
+                updateCloudStatusUI(false, 'เชื่อมต่อไม่สำเร็จ กรุณาตรวจสอบ Config');
+                if (typeof showToast === 'function') {
+                    showToast('เชื่อมต่อคลาวด์ไม่สำเร็จ กรุณาตรวจสอบการตั้งค่า', 'error');
+                }
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                const savedMeta = JSON.parse(localStorage.getItem(CLOUD_META_KEY) || '{}');
+                if (savedMeta.roomId && savedMeta.rawConfig) {
+                    const parsedConfig = parseFirebaseConfigInput(savedMeta.rawConfig);
+                    if (parsedConfig) {
+                        startCloudRealtimeConnection(parsedConfig, savedMeta.roomId).catch(() => {});
+                    }
+                }
+            } catch (_) {}
+        });
+    </script>
+
     <script>
         const STORAGE_KEY = 'one_state_biz_tracker_v1';
         const DAILY_LOGIN_ACK_KEY = 'one_state_daily_login_0700_cycle_v1';
@@ -1225,6 +1480,9 @@
                     settings,
                     businesses
                 }));
+                if (typeof window.pushStateToCloud === 'function') {
+                    window.pushStateToCloud();
+                }
             } catch (e) {}
         }
 
