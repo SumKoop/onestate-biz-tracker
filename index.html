@@ -923,30 +923,32 @@
                     </div>
                 </div>
 
-                <!-- กรอบด้านบน: วิดีโอเกม One State RP ความยาว 30 วินาที เล่นวนลูปต่อเนื่อง -->
+                <!-- กรอบด้านบน: แสดงอนิเมชั่น One State RP + สภาพอากาศ + บรรยากาศตามช่วงเวลา -->
                 <div id="glendale-hero-banner" class="focus-hideable relative overflow-hidden rounded-2xl border border-red-500/70 bg-[#111622] h-24 sm:h-32 w-full lg:flex-1 flex items-center justify-between px-3.5 sm:px-4 py-2.5 shadow-lg transition-all duration-700">
-                    <!-- วิดีโอเกม One State RP เล่นวนลูป 30 วินาทีต่อเนื่อง -->
-                    <div class="absolute inset-0 w-full h-full overflow-hidden pointer-events-none">
-                        <video autoplay loop muted playsinline
-                            poster="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80"
-                            class="w-full h-full object-cover opacity-65">
-                            <source src="onestate-rp-30s.mp4" type="video/mp4">
-                        </video>
-                        <iframe
-                            src="https://www.youtube.com/embed/4xDzrJKXOOY?autoplay=1&mute=1&controls=0&loop=1&playlist=4xDzrJKXOOY&start=0&end=30&modestbranding=1&rel=0&playsinline=1"
-                            title="One State RP 30s Loop Video"
-                            allow="autoplay; encrypted-media"
-                            class="absolute top-1/2 left-1/2 w-[140%] h-[220%] -translate-x-1/2 -translate-y-1/2 object-cover opacity-70 pointer-events-none border-0">
-                        </iframe>
-                    </div>
-                    <div id="glendale-banner-overlay" class="absolute inset-0 bg-gradient-to-r from-[#0B0E14]/85 via-[#0B0E14]/45 to-[#0B0E14]/85 pointer-events-none transition-all duration-700"></div>
+                    <img src="กลางคืนขับรถสปอร์ตฝ่านีออนเมือง Dahlia (0.25x).gif" alt="One State RP Animation"
+                        onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80';"
+                        class="absolute inset-0 w-full h-full object-cover opacity-55 pointer-events-none">
+                    <div id="glendale-banner-overlay" class="absolute inset-0 bg-gradient-to-r from-[#0B0E14]/85 via-[#0B0E14]/55 to-[#0B0E14]/85 pointer-events-none transition-all duration-700"></div>
                     <div id="glendale-weather-rain" class="hidden weather-rain-layer absolute inset-0 pointer-events-none z-10"></div>
                     <div id="glendale-weather-fog" class="hidden weather-fog-layer absolute inset-0 pointer-events-none z-10"></div>
                     <div id="glendale-weather-neon" class="hidden weather-neon-layer absolute inset-0 pointer-events-none z-10"></div>
                     <div id="glendale-weather-lightning" class="hidden weather-lightning-layer absolute inset-0 pointer-events-none z-10"></div>
                     <div class="onestate-scanline absolute inset-y-0 left-0 w-1/3 pointer-events-none bg-gradient-to-r from-transparent via-amber-400/20 to-transparent"></div>
 
-                    <div class="relative z-20 flex flex-col justify-start gap-1 h-full pt-0.5 min-w-0 pr-2">
+                    <div class="absolute inset-x-0 bottom-0.5 h-7 sm:h-8 pointer-events-none overflow-hidden z-10 opacity-85">
+                        <div class="onestate-car-ltr absolute bottom-0 left-0 flex items-center">
+                            <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=240&q=70"
+                                alt="รถสปอร์ตขับไปทางขวา"
+                                class="w-11 h-5 sm:w-12 sm:h-6 object-cover rounded-md border border-white/30 shadow-[0_0_12px_rgba(251,191,36,0.55)]">
+                        </div>
+                        <div class="onestate-car-rtl absolute bottom-0.5 left-0 flex items-center">
+                            <img src="https://images.unsplash.com/photo-1593950315186-76a92975b60c?auto=format&fit=crop&w=240&q=70"
+                                alt="รถสายตรวจขับไปทางซ้าย"
+                                class="w-10 h-5 sm:w-11 sm:h-6 object-cover rounded-md border border-sky-300/30 shadow-[0_0_10px_rgba(56,189,248,0.45)]">
+                        </div>
+                    </div>
+
+                    <div class="relative z-20 flex flex-col justify-start gap-1 h-full pt-0.5 pb-6 min-w-0 pr-2">
                         <div class="flex items-center gap-2">
                             <span class="px-2 py-0.5 rounded-md bg-amber-400/20 border border-amber-400/50 text-amber-300 text-[10px] sm:text-[11px] font-extrabold tracking-wide uppercase whitespace-nowrap">ONE STATE RP</span>
                             <span id="onestate-banner-character" class="text-white/85 text-xs sm:text-sm font-bold tracking-wide truncate">Mr Boonperm</span>
@@ -970,7 +972,7 @@
                             </span>
                         </div>
                         <span class="onestate-float w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-amber-500/25 border border-amber-400/40 text-amber-300 flex items-center justify-center">
-                            <i class="fa-solid fa-video text-xs sm:text-sm"></i>
+                            <i class="fa-solid fa-car text-xs sm:text-sm"></i>
                         </span>
                     </div>
                 </div>
