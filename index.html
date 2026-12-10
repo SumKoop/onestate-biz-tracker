@@ -839,11 +839,10 @@
                             <span class="hidden sm:inline">ดูหนัง/ฟังเพลง</span>
                         </button>
 
-                        <button type="button" id="biz-tools-toggle-btn" onclick="toggleBizToolkitModal()" title="เครื่องมือเสริม & ศูนย์แจ้งเตือน"
+                        <button type="button" id="biz-tools-toggle-btn" onclick="toggleBizToolkitModal()" title="เครื่องมือเสริมนักธุรกิจ"
                             class="focus-hideable col-span-1 sm:w-auto relative px-2.5 py-2 rounded-xl bg-[#1A1F29] hover:bg-[#222834] text-cyan-300 border border-cyan-500/40 transition flex items-center justify-center gap-1 text-xs font-semibold">
                             <i class="fa-solid fa-toolbox"></i>
                             <span class="hidden sm:inline">เครื่องมือ</span>
-                            <span id="alert-badge-dot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
                         </button>
 
                         <button type="button" id="focus-mode-btn" onclick="toggleCleanFocusMode()" title="โหมดโฟกัส: ซ่อนส่วนเสริมชั่วคราวเพื่อดูตัวเลขแบบคลีนๆ"
@@ -1253,11 +1252,6 @@
                     <i class="fa-solid fa-sack-dollar"></i>
                     <span>เก็บกำไรรวม</span>
                 </button>
-                <button type="button" onclick="openSmartAlertPopup('ศูนย์แจ้งเตือนกิจการ Glendale', 'ตรวจสอบสถานะเวลานับถอยหลังเติมสินค้าและกำหนดชำระภาษีของทุกกิจการได้ทันที', 'info')"
-                    class="px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold transition flex items-center gap-1">
-                    <i class="fa-solid fa-bell"></i>
-                    <span>แจ้งเตือน (<span id="alert-history-count">0</span>)</span>
-                </button>
                 <span class="hidden xl:inline">* เวลานับถอยหลังอัปเดตตามเวลาจริง (เวลาไทย UTC+7)</span>
             </div>
         </section>
@@ -1421,48 +1415,6 @@
 
     <!-- Toast Container -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2 max-w-sm"></div>
-
-    <!-- ป๊อปอัพแจ้งเตือนอัจฉริยะ (Smart Modern Alert Modal) -->
-    <div id="smart-alert-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
-        <div class="glass-card w-full max-w-md rounded-3xl p-5 sm:p-6 border border-amber-400/50 shadow-[0_0_40px_rgba(251,191,36,0.25)] space-y-4 transform transition-all">
-            <div class="flex items-start justify-between gap-3">
-                <div class="flex items-center gap-3">
-                    <div id="smart-alert-icon-wrap" class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/40 text-amber-300 flex items-center justify-center text-xl shrink-0">
-                        <i id="smart-alert-icon" class="fa-solid fa-bell"></i>
-                    </div>
-                    <div>
-                        <span id="smart-alert-badge" class="inline-block px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/40 mb-1">SYSTEM ALERT</span>
-                        <h3 id="smart-alert-title" class="text-base sm:text-lg font-extrabold text-white">การแจ้งเตือนระบบ</h3>
-                    </div>
-                </div>
-                <button type="button" onclick="closeSmartAlertPopup()" class="w-8 h-8 rounded-xl bg-[#1A1F29] hover:bg-[#222834] text-gray-400 hover:text-white flex items-center justify-center transition">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <p id="smart-alert-message" class="text-xs sm:text-sm text-gray-200 leading-relaxed bg-[#131720]/90 border border-[#22283A] rounded-2xl p-3.5"></p>
-
-            <div class="space-y-1.5">
-                <div class="flex items-center justify-between text-[11px] text-gray-400">
-                    <span>ประวัติการแจ้งเตือนล่าสุด</span>
-                    <button type="button" onclick="clearAlertHistory()" class="text-rose-400 hover:underline">ล้างประวัติ</button>
-                </div>
-                <div id="smart-alert-history-list" class="max-h-32 overflow-y-auto custom-scrollbar space-y-1.5 pr-1"></div>
-            </div>
-
-            <div class="flex items-center justify-end gap-2 pt-2 border-t border-[#22283A]">
-                <button type="button" onclick="playNotificationChime()"
-                    class="px-3.5 py-2 rounded-xl bg-[#1A1F29] hover:bg-[#222834] text-yellow-300 border border-[#2D3545] text-xs font-bold transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-volume-high"></i>
-                    <span>ฟังเสียงแจ้งเตือน</span>
-                </button>
-                <button type="button" onclick="closeSmartAlertPopup()"
-                    class="px-5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-black font-extrabold text-xs sm:text-sm shadow-lg transition">
-                    รับทราบ
-                </button>
-            </div>
-        </div>
-    </div>
 
     <!-- หน้าต่างเครื่องมือเสริมนักธุรกิจ (Glendale Biz Toolkit Modal) -->
     <div id="biz-toolkit-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
@@ -2027,7 +1979,6 @@
         let audioCtx = null;
         let coolismVisible = false;
         let coolismMinimized = false;
-        let alertHistory = [];
         let animatedValuesCache = {};
 
         function escapeHtml(str) {
@@ -2341,11 +2292,7 @@
                 appendEmpireTimeline(`พิธีรับตำแหน่งใหม่: เลื่อนยศสู่ "${rankTitle}"`);
                 launchCelebrationConfetti();
                 playNotificationChime('collect');
-                openSmartAlertPopup(
-                    `พิธีเลื่อนยศเจ้าพ่อ Glendale: ${rankTitle}`,
-                    `มูลค่าอาณาจักรของคุณก้าวสู่ระดับ "${rankTitle}" แล้ว กรอบโปรไฟล์ได้รับการอัปเดตเรียบร้อย!`,
-                    'info'
-                );
+                showToast(`เลื่อนยศเจ้าพ่อ Glendale สู่ "${rankTitle}" แล้ว!`, 'success');
             }
             settings.lastKnownRank = rankTitle;
 
@@ -2600,11 +2547,7 @@
                 if (collectedCount > 0) {
                     renderSummaryCards();
                     renderBusinessesGrid();
-                    openSmartAlertPopup(
-                        'เก็บค่าเช่าอสังหาริมทรัพย์อัตโนมัติ (จันทร์ 07:00 น.)',
-                        `เรียกเก็บยอดผู้เช่าอัตโนมัติจากอสังหาริมทรัพย์ ${collectedCount} แห่ง รวม $${formatCommaNumber(collectedSum)} เข้ากำไรสุทธิเรียบร้อยแล้ว`,
-                        'info'
-                    );
+                    showToast(`เก็บค่าเช่าอสังหาริมทรัพย์อัตโนมัติ ${collectedCount} แห่ง รวม $${formatCommaNumber(collectedSum)}`, 'info');
                 }
             }
         }
@@ -2669,11 +2612,7 @@
                 if (deductedCount > 0) {
                     renderSummaryCards();
                     renderBusinessesGrid();
-                    openSmartAlertPopup(
-                        'ชำระภาษีอสังหาริมทรัพย์อัตโนมัติ (พุธ 23:40 น.)',
-                        `ถึงกำหนดชำระภาษีอสังหาริมทรัพย์แล้ว หักยอด $${formatCommaNumber(REALTY_WED_TAX_DEDUCTION)} ต่อแห่ง (รวม $${formatCommaNumber(totalDeducted)}) ออกจากยอดกิจการเรียบร้อยแล้ว`,
-                        'urgent'
-                    );
+                    showToast(`ชำระภาษีอสังหาริมทรัพย์อัตโนมัติ ${deductedCount} แห่ง รวม $${formatCommaNumber(totalDeducted)}`, 'warning');
                 }
             }
         }
@@ -3012,84 +2951,6 @@
                     osc.stop(now + idx * 0.11 + 0.36);
                 });
             } catch (e) {}
-        }
-
-        function openSmartAlertPopup(title, message, level = 'warning', recordHistory = true) {
-            const modal = document.getElementById('smart-alert-modal');
-            const titleEl = document.getElementById('smart-alert-title');
-            const msgEl = document.getElementById('smart-alert-message');
-            const badgeEl = document.getElementById('smart-alert-badge');
-            const iconWrap = document.getElementById('smart-alert-icon-wrap');
-            const iconEl = document.getElementById('smart-alert-icon');
-            if (!modal) return;
-
-            if (titleEl) titleEl.textContent = title;
-            if (msgEl) msgEl.textContent = message;
-
-            const themeMap = {
-                urgent: {
-                    badge: 'URGENT ALERT',
-                    wrap: 'w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-400/40 text-rose-300 flex items-center justify-center text-xl shrink-0',
-                    icon: 'fa-solid fa-triangle-exclamation'
-                },
-                warning: {
-                    badge: 'BUSINESS NOTICE',
-                    wrap: 'w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/40 text-amber-300 flex items-center justify-center text-xl shrink-0',
-                    icon: 'fa-solid fa-bell'
-                },
-                info: {
-                    badge: 'NOTIFICATION CENTER',
-                    wrap: 'w-12 h-12 rounded-2xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 flex items-center justify-center text-xl shrink-0',
-                    icon: 'fa-solid fa-circle-info'
-                }
-            };
-            const selectedTheme = themeMap[level] || themeMap.warning;
-            if (badgeEl) badgeEl.textContent = selectedTheme.badge;
-            if (iconWrap) iconWrap.className = selectedTheme.wrap;
-            if (iconEl) iconEl.className = selectedTheme.icon;
-
-            if (recordHistory) {
-                const timeStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-                alertHistory.unshift({ title, message, time: timeStr, level });
-                if (alertHistory.length > 15) alertHistory.pop();
-                updateAlertHistoryUI();
-                playNotificationChime('alert');
-            }
-
-            modal.classList.remove('hidden');
-        }
-
-        function closeSmartAlertPopup() {
-            const modal = document.getElementById('smart-alert-modal');
-            if (modal) modal.classList.add('hidden');
-        }
-
-        function clearAlertHistory() {
-            alertHistory = [];
-            updateAlertHistoryUI();
-        }
-
-        function updateAlertHistoryUI() {
-            const countEl = document.getElementById('alert-history-count');
-            const dotEl = document.getElementById('alert-badge-dot');
-            const listEl = document.getElementById('smart-alert-history-list');
-            if (countEl) countEl.textContent = String(alertHistory.length);
-            if (dotEl) dotEl.classList.toggle('hidden', alertHistory.length === 0);
-            if (!listEl) return;
-
-            if (alertHistory.length === 0) {
-                listEl.innerHTML = `<div class="text-[11px] text-gray-500 text-center py-2">ยังไม่มีประวัติการแจ้งเตือน</div>`;
-                return;
-            }
-            listEl.innerHTML = alertHistory.map(item => `
-                <div class="p-2 rounded-xl bg-[#1A1F29]/80 border border-[#2D3545] flex items-start justify-between gap-2 text-[11px]">
-                    <div class="min-w-0">
-                        <div class="font-bold text-amber-300 truncate">${escapeHtml(item.title)}</div>
-                        <div class="text-gray-300 truncate">${escapeHtml(item.message)}</div>
-                    </div>
-                    <span class="text-[10px] text-gray-400 shrink-0 tabular-nums">${escapeHtml(item.time)}</span>
-                </div>
-            `).join('');
         }
 
         function toggleBizToolkitModal(forceState) {
@@ -4054,9 +3915,9 @@
                 disc.classList.add('wheel-spinning');
             }
             const slices = [
-                { label: 'แจ็กพอต $30,000 + 120 XP', money: 30000, xp: 120 },
-                { label: 'โชคดีรับ $12,000 + 90 XP', money: 12000, xp: 90 },
-                { label: 'โบนัสวงล้อ $18,000 + 100 XP', money: 18000, xp: 100 }
+                { label: 'รับ $18,000 + 90 XP', money: 18000, xp: 90 },
+                { label: 'รับ $25,000 + 120 XP', money: 25000, xp: 120 },
+                { label: 'รับ $12,000 + 150 XP', money: 12000, xp: 150 }
             ];
             const pick = slices[Math.floor(Math.random() * slices.length)];
             settings.playerMoney = (Number(settings.playerMoney) || 0) + pick.money;
@@ -4067,56 +3928,35 @@
             saveData();
             renderAll();
             spawnFloatingCashPop(pick.money, ev);
-            playNotificationChime('default');
+            playNotificationChime('collect');
         }
 
-        function updateLiveTimersDOM() {
-            updateBangkokClockDisplay();
-            processAutoRealtyRentCollection();
-            processAutoRealtyWednesdayTax();
-            checkDailyLoginEventPopup();
-            updateGlendaleBannerTimeVibe();
+        function tickCountdowns() {
+            const taxMs = getNextTaxDeadlineMs();
+            const taxText = formatTaxCountdownText(taxMs);
+            const navTax = document.getElementById('navbar-tax-countdown');
+            if (navTax) navTax.textContent = taxText;
 
-            const countdownText = formatTaxCountdownText(getNextTaxDeadlineMs());
-            const wedTaxCountdownText = formatTaxCountdownText(getNextWednesdayTaxDeadlineMs());
-
-            const taxEl = document.getElementById('navbar-tax-countdown');
-            if (taxEl) {
-                taxEl.textContent = countdownText;
-            }
-
-            const schedMonEl = document.getElementById('schedule-mon-countdown');
-            const schedWedEl = document.getElementById('schedule-wed-countdown');
-            if (schedMonEl) schedMonEl.textContent = countdownText;
-            if (schedWedEl) schedWedEl.textContent = wedTaxCountdownText;
+            const monText = formatTaxCountdownText(taxMs);
+            const wedText = formatTaxCountdownText(getNextWednesdayTaxDeadlineMs());
+            const schedMon = document.getElementById('schedule-mon-countdown');
+            const schedWed = document.getElementById('schedule-wed-countdown');
+            if (schedMon) schedMon.textContent = monText;
+            if (schedWed) schedWed.textContent = wedText;
 
             businesses.forEach(biz => {
                 if (biz.category === 'realty') {
-                    const realtyCdEl = document.getElementById(`realty-auto-rent-countdown-${biz.id}`);
-                    if (realtyCdEl) {
-                        realtyCdEl.textContent = `อีก ${countdownText}`;
-                    }
-                    const wedTaxCdEl = document.getElementById(`realty-wed-tax-countdown-${biz.id}`);
-                    if (wedTaxCdEl) {
-                        wedTaxCdEl.textContent = `อีก ${wedTaxCountdownText}`;
-                    }
+                    const rentEl = document.getElementById(`realty-auto-rent-countdown-${biz.id}`);
+                    if (rentEl) rentEl.textContent = monText;
+                    const wedEl = document.getElementById(`realty-wed-tax-countdown-${biz.id}`);
+                    if (wedEl) wedEl.textContent = wedText;
                     return;
                 }
-                const remMs = (Number(biz.prodEndsAt) || 0) - Date.now();
-                if (remMs <= 0 && !biz.alertedProdZero) {
-                    biz.alertedProdZero = true;
-                    saveData();
-                    openSmartAlertPopup(
-                        `ถึงเวลาเติมสินค้า: ${biz.name}`,
-                        `เวลานับถอยหลังของ "${biz.name}" ครบกำหนดแล้ว กรุณากดปุ่มเติมสินค้าเพื่อเริ่มรอบ 05:00:00 ใหม่`,
-                        'urgent'
-                    );
-                }
                 const progress = getProdCountdownProgress(biz);
-                const boxEl = document.getElementById(`biz-prod-box-${biz.id}`);
                 const timerEl = document.getElementById(`biz-prod-timer-${biz.id}`);
                 const barEl = document.getElementById(`biz-prod-bar-${biz.id}`);
-                if (boxEl) boxEl.className = progress.boxClass;
+                const boxEl = document.getElementById(`biz-prod-box-${biz.id}`);
+
                 if (timerEl) {
                     timerEl.textContent = formatDurationHMS(progress.rem);
                     timerEl.className = `font-extrabold text-sm tabular-nums ${progress.textClass}`;
@@ -4125,28 +3965,103 @@
                     barEl.style.width = `${progress.pct}%`;
                     barEl.className = `h-full progress-striped transition-all duration-500 ${progress.barClass}`;
                 }
+                if (boxEl) {
+                    boxEl.className = progress.boxClass;
+                }
+
+                if (progress.rem <= 0 && !biz.alertedProdZero) {
+                    biz.alertedProdZero = true;
+                    playNotificationChime('alert');
+                    showToast(`ครบเวลาเติมสินค้าของ "${biz.name}" แล้ว!`, 'warning');
+                    saveData();
+                }
             });
+
+            processAutoRealtyRentCollection();
+            processAutoRealtyWednesdayTax();
+            checkDailyLoginEventPopup();
+            updateBangkokClockDisplay();
+            updateGlendaleBannerTimeVibe();
         }
 
         function renderAll() {
             renderHeaderInputs();
             renderSummaryCards();
-            updateTycoonRankUI();
-            updateDashboardEnhancements();
             renderCategoryTabs();
             renderBusinessesGrid();
-            bindSpotlightCards();
-            updateLiveTimersDOM();
+            updateTycoonRankUI();
+            updateDashboardEnhancements();
+            tickCountdowns();
         }
 
-        document.addEventListener('DOMContentLoaded', () => {
+        function playGameLoadingScreen() {
+            try {
+                const loader = document.getElementById('game-loading-screen');
+                if (!loader) return;
+                if (settings.reducedMotion) {
+                    loader.style.display = 'none';
+                    return;
+                }
+                const bar = document.getElementById('game-loading-bar');
+                const pctText = document.getElementById('game-loading-pct');
+                let progress = 0;
+                const interval = setInterval(() => {
+                    progress = Math.min(100, progress + Math.floor(14 + Math.random() * 22));
+                    if (bar) bar.style.width = `${progress}%`;
+                    if (pctText) pctText.textContent = `${progress}%`;
+                    if (progress >= 100) {
+                        clearInterval(interval);
+                        setTimeout(() => {
+                            loader.style.opacity = '0';
+                            loader.style.pointerEvents = 'none';
+                            setTimeout(() => {
+                                loader.style.display = 'none';
+                            }, 450);
+                        }, 220);
+                    }
+                }, 95);
+            } catch (_) {}
+        }
+
+        function triggerButtonRipple(event) {
+            try {
+                if (settings.reducedMotion) return;
+                const btn = event?.target?.closest('button, .tactile-btn, .empire-nav-item');
+                if (!btn) return;
+                const rect = btn.getBoundingClientRect();
+                const ripple = document.createElement('span');
+                const size = Math.max(rect.width, rect.height) || 48;
+                ripple.style.position = 'absolute';
+                ripple.style.width = `${size}px`;
+                ripple.style.height = `${size}px`;
+                ripple.style.left = `${(event.clientX || rect.left + rect.width / 2) - rect.left - size / 2}px`;
+                ripple.style.top = `${(event.clientY || rect.top + rect.height / 2) - rect.top - size / 2}px`;
+                ripple.style.borderRadius = '9999px';
+                ripple.style.background = 'rgba(255, 255, 255, 0.28)';
+                ripple.style.pointerEvents = 'none';
+                ripple.style.transform = 'scale(0)';
+                ripple.style.transition = 'transform 0.45s ease-out, opacity 0.45s ease-out';
+                if (getComputedStyle(btn).position === 'static') {
+                    btn.style.position = 'relative';
+                }
+                btn.appendChild(ripple);
+                requestAnimationFrame(() => {
+                    ripple.style.transform = 'scale(1.8)';
+                    ripple.style.opacity = '0';
+                });
+                setTimeout(() => ripple.remove(), 480);
+            } catch (_) {}
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
             loadData();
             initAmbientParticles();
             setupCoolismDraggable();
-            updateAlertHistoryUI();
-            renderAll();
             checkWelcomeBackDigest();
-            setInterval(updateLiveTimersDOM, 1000);
+            renderAll();
+            playGameLoadingScreen();
+            document.addEventListener('pointerdown', triggerButtonRipple, { passive: true });
+            setInterval(tickCountdowns, 1000);
         });
     </script>
 </body>
