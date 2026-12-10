@@ -607,6 +607,18 @@
 </head>
 <body class="min-h-screen flex flex-col selection:bg-amber-500 selection:text-black">
 
+    <!-- Optional Game Loading Screen -->
+    <div id="game-loading-screen" class="fixed inset-0 z-[100] bg-[#070a11] flex flex-col items-center justify-center p-6 transition-opacity duration-500">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-amber-500 to-yellow-300 text-black flex items-center justify-center text-2xl shadow-xl mb-4">
+            <i class="fa-solid fa-crown"></i>
+        </div>
+        <div class="text-sm font-extrabold tracking-widest text-amber-300 uppercase mb-2">Glendale Tycoon Command</div>
+        <div class="w-60 h-2.5 rounded-full bg-[#131720] border border-[#2D3545] overflow-hidden mb-1.5">
+            <div id="game-loading-bar" class="h-full bg-gradient-to-r from-amber-500 via-yellow-400 to-emerald-400 transition-all duration-150" style="width: 0%"></div>
+        </div>
+        <div id="game-loading-pct" class="text-xs font-bold text-gray-400 tabular-nums">0%</div>
+    </div>
+
     <!-- Left Sidebar Command Rail (Desktop / Tablet) -->
     <aside class="empire-sidebar" aria-label="เมนูหลัก">
         <a class="empire-brand" href="#empire-overview" onclick="oneStateNavigate('empire-overview'); return false;">
