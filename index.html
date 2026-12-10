@@ -6,19 +6,36 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="OneState Biz">
-    <meta name="theme-color" content="#0B0E14">
+    <meta name="theme-color" content="#070a11">
     <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="character.jpg?v=2">
     <link rel="icon" type="image/jpeg" href="character.jpg?v=2">
-    <title>One State Business Tracker - ติดตามกิจการและอสังหาริมทรัพย์</title>
+    <title>One State Business Tracker - Luxury Cyberpunk Command Center</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&display=swap');
+
+        :root {
+            --emp-gold: #e7bd68;
+            --emp-gold2: #a87932;
+            --emp-cyan: #53d9f5;
+            --emp-bg: #070a11;
+            --emp-panel: rgba(17, 22, 33, 0.88);
+            --emp-line: rgba(231, 189, 104, 0.19);
+            --emp-muted: #8792a6;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 110px;
+        }
 
         body {
             font-family: 'Kanit', sans-serif;
-            background-color: #0B0E14;
-            color: #F3F4F6;
+            background: radial-gradient(ellipse at 75% -10%, rgba(25, 75, 103, 0.22), transparent 38%),
+                        radial-gradient(ellipse at 10% 35%, rgba(111, 72, 28, 0.10), transparent 36%),
+                        #070a11;
+            color: #edf2f8;
             overflow-x: hidden;
             padding-top: env(safe-area-inset-top);
             padding-bottom: env(safe-area-inset-bottom);
@@ -26,11 +43,41 @@
             transition: background-color 0.25s ease, color 0.25s ease;
         }
 
-        body.theme-light {
-            background-color: #F3F5F9;
-            color: #0F172A;
+        body:before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            pointer-events: none;
+            background: linear-gradient(180deg, rgba(5, 8, 15, 0.12), #070a11 88%),
+                        repeating-linear-gradient(90deg, transparent 0 58px, rgba(83, 217, 245, 0.025) 59px 60px),
+                        radial-gradient(circle at 50% 15%, rgba(83, 217, 245, 0.08), transparent 40%);
         }
 
+        body:after {
+            content: "";
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 19vh;
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0.22;
+            background: linear-gradient(0deg, rgba(7, 10, 17, 0.1), #070a11),
+                        repeating-linear-gradient(90deg, transparent 0 28px, rgba(83, 217, 245, 0.17) 29px 30px),
+                        linear-gradient(90deg, transparent 4%, rgba(231, 189, 104, 0.15) 4.2% 5%, transparent 5.2% 12%, rgba(83, 217, 245, 0.12) 12.2% 13%, transparent 13.2% 22%, rgba(231, 189, 104, 0.12) 22.2% 24%, transparent 24.2% 100%);
+            clip-path: polygon(0 35%, 4% 35%, 4% 8%, 8% 8%, 8% 48%, 13% 48%, 13% 0, 18% 0, 18% 43%, 23% 43%, 23% 15%, 27% 15%, 27% 55%, 33% 55%, 33% 5%, 38% 5%, 38% 39%, 44% 39%, 44% 18%, 49% 18%, 49% 50%, 56% 50%, 56% 0, 61% 0, 61% 45%, 67% 45%, 67% 12%, 72% 12%, 72% 52%, 78% 52%, 78% 7%, 83% 7%, 83% 42%, 89% 42%, 89% 17%, 94% 17%, 94% 48%, 100% 48%, 100% 100%, 0 100%);
+        }
+
+        body.theme-light {
+            background: #F3F5F9 !important;
+            color: #0F172A !important;
+        }
+        body.theme-light:before,
+        body.theme-light:after {
+            opacity: 0.08;
+        }
         body.theme-light .bg-\[\#0B0E14\] { background-color: #F3F5F9 !important; }
         body.theme-light .bg-\[\#0B0E14\]\/90 { background-color: rgba(243, 245, 249, 0.92) !important; }
         body.theme-light .bg-\[\#131720\] { background-color: #FFFFFF !important; }
@@ -42,33 +89,265 @@
         body.theme-light .text-gray-200, body.theme-light .text-gray-300 { color: #1E293B !important; }
         body.theme-light .text-gray-400 { color: #475569 !important; }
         body.theme-light .text-gray-500 { color: #64748B !important; }
-        body.theme-light .text-yellow-300 { color: #B45309 !important; }
-        body.theme-light .text-yellow-400 { color: #B45309 !important; }
-        body.theme-light .bg-yellow-500\/10 { background-color: rgba(217, 119, 6, 0.12) !important; }
-        body.theme-light .border-yellow-500\/30 { border-color: rgba(217, 119, 6, 0.35) !important; }
-        body.theme-light .bg-emerald-500\/10 { background-color: rgba(5, 150, 105, 0.12) !important; }
-        body.theme-light .border-emerald-500\/30 { border-color: rgba(5, 150, 105, 0.35) !important; }
-        body.theme-light .text-emerald-400 { color: #047857 !important; }
-        body.theme-light .bg-red-500\/10 { background-color: rgba(220, 38, 38, 0.12) !important; }
-        body.theme-light .border-red-500\/30 { border-color: rgba(220, 38, 38, 0.35) !important; }
-        body.theme-light .text-red-400 { color: #B91C1C !important; }
-        body.theme-light .bg-sky-500\/10 { background-color: rgba(2, 132, 199, 0.12) !important; }
-        body.theme-light .border-sky-500\/30 { border-color: rgba(2, 132, 199, 0.35) !important; }
-        body.theme-light .text-sky-400 { color: #0369A1 !important; }
-        body.theme-light .bg-amber-500\/10 { background-color: rgba(217, 119, 6, 0.12) !important; }
-        body.theme-light .border-amber-500\/30 { border-color: rgba(217, 119, 6, 0.35) !important; }
-        body.theme-light .text-amber-400 { color: #B45309 !important; }
+        body.theme-light .text-yellow-300, body.theme-light .text-yellow-400, body.theme-light .text-amber-300, body.theme-light .text-amber-400 { color: #B45309 !important; }
+        body.theme-light .text-emerald-400, body.theme-light .text-emerald-300 { color: #047857 !important; }
+        body.theme-light .text-sky-400, body.theme-light .text-sky-300 { color: #0369A1 !important; }
+        body.theme-light .text-rose-400, body.theme-light .text-rose-300 { color: #B91C1C !important; }
 
-        .glass-card {
-            background: rgba(19, 23, 32, 0.92);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            backdrop-filter: blur(12px);
+        /* Left Sidebar Command Rail */
+        .empire-sidebar {
+            position: fixed;
+            z-index: 80;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 238px;
+            padding: 22px 15px 18px;
+            background: linear-gradient(180deg, rgba(11, 16, 26, 0.97), rgba(7, 10, 17, 0.97));
+            border-right: 1px solid rgba(231, 189, 104, 0.18);
+            box-shadow: 18px 0 60px rgba(0, 0, 0, 0.24);
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            backdrop-filter: blur(20px);
         }
 
-        body.theme-light .glass-card {
-            background: rgba(255, 255, 255, 0.95);
-            border: 1px solid rgba(15, 23, 42, 0.12);
-            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+        .empire-brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            text-decoration: none;
+            color: #f7f1e5;
+            padding: 4px 7px 22px;
+            border-bottom: 1px solid rgba(231, 189, 104, 0.14);
+            margin-bottom: 8px;
+        }
+
+        .empire-brand-mark {
+            width: 39px;
+            height: 39px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            color: #17120a;
+            background: linear-gradient(135deg, #f5d58f, #a87932);
+            box-shadow: 0 0 24px rgba(231, 189, 104, 0.25);
+            font-size: 17px;
+            flex-shrink: 0;
+        }
+
+        .empire-brand b { display: block; font-size: 14px; letter-spacing: 2px; }
+        .empire-brand small { display: block; color: #c4a76d; font-size: 9px; letter-spacing: 2.4px; margin-top: 2px; }
+
+        .empire-side-label {
+            font-size: 9px;
+            letter-spacing: 2px;
+            color: #657187;
+            font-weight: 800;
+            padding: 10px 10px 4px;
+        }
+
+        .empire-nav-item {
+            width: 100%;
+            border: 1px solid transparent;
+            background: transparent;
+            color: #9ca8bb;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-align: left;
+            padding: 10px 11px;
+            border-radius: 11px;
+            font: 600 12px 'Kanit', sans-serif;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .empire-nav-item > i { width: 18px; text-align: center; color: #8290a5; font-size: 14px; }
+        .empire-nav-item em { margin-left: auto; font-style: normal; font-size: 9px; color: #58657b; letter-spacing: 1px; }
+
+        .empire-nav-item:hover,
+        .empire-nav-item.active {
+            color: #f6d995;
+            background: linear-gradient(100deg, rgba(231, 189, 104, 0.15), rgba(83, 217, 245, 0.035));
+            border-color: rgba(231, 189, 104, 0.22);
+            box-shadow: inset 3px 0 #d7ad5c, 0 5px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .empire-nav-item:hover > i,
+        .empire-nav-item.active > i {
+            color: #f0c66f;
+            text-shadow: 0 0 12px rgba(231, 189, 104, 0.45);
+        }
+
+        .empire-sidebar-spacer { flex: 1; }
+
+        .empire-sidebar-status {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 10px 9px;
+            margin: 6px 0;
+            border: 1px solid rgba(83, 217, 245, 0.13);
+            border-radius: 10px;
+            background: rgba(83, 217, 245, 0.045);
+            font-size: 9px;
+            letter-spacing: 1px;
+            color: #8290a5;
+        }
+
+        .empire-sidebar-status b { margin-left: auto; color: #63d9b4; font-size: 9px; }
+
+        .empire-live-dot,
+        .empire-live-pill i {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #4de0ad;
+            box-shadow: 0 0 11px #4de0ad;
+            animation: empirePulse 1.8s infinite;
+        }
+
+        .empire-add-business {
+            border: 1px solid rgba(231, 189, 104, 0.55);
+            border-radius: 11px;
+            padding: 11px 12px;
+            color: #1a1409;
+            font: 800 12px 'Kanit', sans-serif;
+            background: linear-gradient(110deg, #f2d28e, #b78135);
+            box-shadow: 0 7px 24px rgba(185, 132, 52, 0.18);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .empire-add-business:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(231, 189, 104, 0.3);
+        }
+
+        /* Offset top navbar & main content for sidebar */
+        body > nav {
+            margin-left: 238px !important;
+            width: calc(100% - 238px) !important;
+            background: rgba(8, 12, 20, 0.86) !important;
+            border-color: rgba(231, 189, 104, 0.16) !important;
+            backdrop-filter: blur(18px) !important;
+        }
+
+        body > main {
+            margin-left: 238px !important;
+            width: calc(100% - 238px) !important;
+            max-width: none !important;
+            padding: 24px clamp(18px, 3vw, 44px) 64px !important;
+            box-sizing: border-box;
+        }
+
+        .empire-page-heading {
+            position: relative;
+            padding: 5px 2px 15px;
+            border-bottom: 1px solid rgba(231, 189, 104, 0.15);
+            margin-bottom: 4px;
+        }
+
+        .empire-eyebrow {
+            font-size: 9px;
+            letter-spacing: 2.5px;
+            color: #7d8ca4;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .empire-main-title {
+            font-size: clamp(25px, 3vw, 39px);
+            font-weight: 800;
+            letter-spacing: 1px;
+            line-height: 1.12;
+            margin: 6px 0 4px;
+            color: #f5f0e6;
+            text-shadow: 0 0 30px rgba(231, 189, 104, 0.12);
+        }
+
+        .empire-main-title span {
+            background: linear-gradient(110deg, #f5d993, #b78238);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .empire-subtitle { font-size: 11px; color: #8390a4; }
+
+        .empire-clock-card {
+            display: grid;
+            grid-template-columns: auto auto;
+            align-items: center;
+            column-gap: 8px;
+            padding: 9px 13px;
+            border: 1px solid rgba(83, 217, 245, 0.18);
+            background: rgba(14, 30, 41, 0.45);
+            border-radius: 12px;
+            color: #7bdff5;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .empire-clock-card small { grid-column: 2; font-size: 8px; letter-spacing: 1.8px; color: #657d91; }
+        .empire-clock-card i { grid-row: span 2; font-size: 17px; }
+
+        .glass-card {
+            background: linear-gradient(145deg, rgba(21, 28, 41, 0.94), rgba(11, 16, 25, 0.94)) !important;
+            border: 1px solid rgba(231, 189, 104, 0.16) !important;
+            box-shadow: 0 12px 34px rgba(0, 0, 0, 0.22), inset 0 1px rgba(255, 255, 255, 0.025);
+            backdrop-filter: blur(16px);
+            transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+        }
+
+        .glass-card:hover {
+            border-color: rgba(231, 189, 104, 0.34) !important;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28), 0 0 22px rgba(231, 189, 104, 0.05);
+        }
+
+        #quick-action-strip {
+            border-color: rgba(231, 189, 104, 0.3) !important;
+            background: linear-gradient(100deg, rgba(33, 27, 18, 0.88), rgba(12, 20, 29, 0.92)) !important;
+        }
+
+        #empire-overview > .glass-card {
+            position: relative;
+            overflow: hidden;
+            min-height: 138px !important;
+            align-items: flex-start !important;
+            text-align: left !important;
+            padding: 18px !important;
+        }
+
+        #empire-overview > .glass-card:after {
+            content: "";
+            position: absolute;
+            right: -20px;
+            bottom: -40px;
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(231, 189, 104, 0.13), transparent 68%);
+            pointer-events: none;
+        }
+
+        #empire-overview > .glass-card:first-child { border-top: 2px solid rgba(231, 189, 104, 0.72) !important; }
+        #empire-overview > .glass-card:nth-child(2) { border-top: 2px solid rgba(83, 217, 245, 0.65) !important; }
+        #empire-overview > .glass-card:nth-child(3) { border-top: 2px solid rgba(79, 214, 166, 0.65) !important; }
+        #empire-overview > .glass-card:nth-child(4) { border-top: 2px solid rgba(231, 189, 104, 0.65) !important; }
+        #empire-overview > .glass-card:nth-child(5) { border-top: 2px solid rgba(166, 139, 255, 0.65) !important; }
+
+        #finance-overview .glass-card { min-height: 205px; }
+
+        #businesses-grid { scroll-margin-top: 25px; }
+        #businesses-grid > div { transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease; }
+        #businesses-grid > div:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 38px rgba(0, 0, 0, 0.34), 0 0 24px rgba(83, 217, 245, 0.06);
         }
 
         .progress-striped {
@@ -104,11 +383,6 @@
             100% { transform: translateX(360%); }
         }
 
-        @keyframes skyline-scroll {
-            0% { transform: translateX(0); }
-            100% { transform: translateX(-50%); }
-        }
-
         @keyframes car-cruise-ltr {
             0% { transform: translateX(-110px); }
             100% { transform: translateX(520px); }
@@ -120,22 +394,10 @@
         }
 
         @keyframes cash-pop-float {
-            0% {
-                opacity: 0;
-                transform: translate(-50%, 10px) scale(0.75);
-            }
-            20% {
-                opacity: 1;
-                transform: translate(-50%, -8px) scale(1.08);
-            }
-            80% {
-                opacity: 1;
-                transform: translate(-50%, -46px) scale(1);
-            }
-            100% {
-                opacity: 0;
-                transform: translate(-50%, -68px) scale(0.92);
-            }
+            0% { opacity: 0; transform: translate(-50%, 10px) scale(0.75); }
+            20% { opacity: 1; transform: translate(-50%, -8px) scale(1.08); }
+            80% { opacity: 1; transform: translate(-50%, -46px) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -68px) scale(0.92); }
         }
 
         .floating-cash-pop {
@@ -158,9 +420,7 @@
             overflow: hidden;
             transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, filter 0.2s ease;
         }
-        .tactile-btn:active {
-            transform: scale(0.93);
-        }
+        .tactile-btn:active { transform: scale(0.94); }
         .tactile-btn::after {
             content: '';
             position: absolute;
@@ -177,24 +437,12 @@
             transition: left 0.65s ease;
         }
 
-        .banner-vibe-day {
-            border-color: rgba(56, 189, 248, 0.7) !important;
-            box-shadow: 0 0 25px rgba(56, 189, 248, 0.18);
-        }
-        .banner-vibe-sunset {
-            border-color: rgba(251, 146, 60, 0.75) !important;
-            box-shadow: 0 0 25px rgba(249, 115, 22, 0.22);
-        }
-        .banner-vibe-night {
-            border-color: rgba(239, 68, 68, 0.75) !important;
-            box-shadow: 0 0 28px rgba(236, 72, 153, 0.2);
-        }
+        .banner-vibe-day { border-color: rgba(56, 189, 248, 0.7) !important; box-shadow: 0 0 25px rgba(56, 189, 248, 0.18); }
+        .banner-vibe-sunset { border-color: rgba(251, 146, 60, 0.75) !important; box-shadow: 0 0 25px rgba(249, 115, 22, 0.22); }
+        .banner-vibe-night { border-color: rgba(239, 68, 68, 0.75) !important; box-shadow: 0 0 28px rgba(236, 72, 153, 0.2); }
 
-        body.clean-focus-mode .focus-hideable {
-            display: none !important;
-        }
+        body.clean-focus-mode .focus-hideable { display: none !important; }
 
-        /* 3.3 โหมดประหยัดเอฟเฟกต์ / ลดอนิเมชั่น (Reduced Motion) */
         body.reduced-motion *,
         body.reduced-motion *::before,
         body.reduced-motion *::after {
@@ -202,10 +450,7 @@
             transition-duration: 0.05s !important;
         }
 
-        .spotlight-card {
-            position: relative;
-            overflow: hidden;
-        }
+        .spotlight-card { position: relative; overflow: hidden; }
         .spotlight-card::before {
             content: '';
             position: absolute;
@@ -216,59 +461,12 @@
             transition: opacity 0.25s ease;
             z-index: 1;
         }
-        .spotlight-card:hover::before {
-            opacity: 1;
-        }
+        .spotlight-card:hover::before { opacity: 1; }
 
-        .onestate-float {
-            animation: float-badge 3.2s ease-in-out infinite;
-        }
-
-        .onestate-scanline {
-            animation: scan-beam 5.5s linear infinite;
-        }
-
-        .onestate-skyline-track {
-            display: flex;
-            width: 200%;
-            animation: skyline-scroll 24s linear infinite;
-        }
-
-        .onestate-car-ltr {
-            animation: car-cruise-ltr 8.5s linear infinite;
-        }
-
-        .onestate-car-rtl {
-            animation: car-cruise-rtl 11.5s linear infinite;
-        }
-
-        body.mobile-compact-view {
-            max-width: 440px;
-            margin: 0 auto;
-            box-shadow: 0 0 40px rgba(0, 0, 0, 0.65);
-        }
-
-        body.mobile-compact-view nav {
-            position: static !important;
-        }
-
-        @media (max-width: 767px) {
-            nav {
-                position: static !important;
-            }
-        }
-
-        body.mobile-compact-view .max-w-7xl {
-            max-width: 100% !important;
-        }
-
-        body.mobile-compact-view #businesses-grid {
-            grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
-        }
-
-        body.mobile-compact-view .lg\:grid-cols-5 {
-            grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
-        }
+        .onestate-float { animation: float-badge 3.2s ease-in-out infinite; }
+        .onestate-scanline { animation: scan-beam 5.5s linear infinite; }
+        .onestate-car-ltr { animation: car-cruise-ltr 8.5s linear infinite; }
+        .onestate-car-rtl { animation: car-cruise-rtl 11.5s linear infinite; }
 
         body.skin-cyberpunk {
             background: radial-gradient(circle at top right, #1e1b4b, #090d16 65%) !important;
@@ -277,9 +475,6 @@
             background: rgba(15, 23, 42, 0.88) !important;
             border-color: rgba(236, 72, 153, 0.45) !important;
             box-shadow: 0 0 22px rgba(236, 72, 153, 0.14);
-        }
-        body.skin-cyberpunk nav {
-            border-bottom-color: rgba(56, 189, 248, 0.5) !important;
         }
 
         body.skin-luxury {
@@ -291,13 +486,9 @@
             box-shadow: 0 0 24px rgba(234, 179, 8, 0.15);
         }
 
-        #businesses-grid.view-list {
-            grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
-        }
+        #businesses-grid.view-list { grid-template-columns: repeat(1, minmax(0, 1fr)) !important; }
         @media (min-width: 1024px) {
-            #businesses-grid.view-list {
-                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-            }
+            #businesses-grid.view-list { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
         }
 
         @keyframes confetti-fall {
@@ -314,30 +505,152 @@
             animation: confetti-fall 2.6s ease-out forwards;
         }
 
-        .custom-scrollbar::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
+        .empire-mobile-brand { display: none; }
+        .empire-mobile-dock { display: none; }
+        .empire-reveal { animation: empireReveal 0.65s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+        .empire-particle {
+            position: fixed;
+            z-index: 0;
+            pointer-events: none;
+            width: 2px;
+            height: 2px;
+            border-radius: 50%;
+            background: #e7bd68;
+            box-shadow: 0 0 9px #e7bd68;
+            opacity: 0;
+            animation: empireFloat linear infinite;
         }
-        .custom-scrollbar::-webkit-scrollbar-track {
-            background: #11151E;
+
+        @keyframes empirePulse { 50% { opacity: 0.45; box-shadow: 0 0 3px #4de0ad; } }
+        @keyframes empireReveal { from { opacity: 0; transform: translateY(13px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes empireFloat {
+            0% { transform: translate3d(0, 18px, 0); opacity: 0; }
+            15% { opacity: 0.65; }
+            85% { opacity: 0.35; }
+            100% { transform: translate3d(30px, -100vh, 0); opacity: 0; }
         }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: #2A3241;
-            border-radius: 3px;
+
+        @media (max-width: 1100px) {
+            .empire-sidebar { width: 205px; padding-left: 11px; padding-right: 11px; }
+            body > nav { margin-left: 205px !important; width: calc(100% - 205px) !important; }
+            body > main { margin-left: 205px !important; width: calc(100% - 205px) !important; padding-left: 20px !important; padding-right: 20px !important; }
         }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-            background: #3B465B;
+
+        @media (max-width: 760px) {
+            .empire-sidebar { display: none; }
+            .empire-mobile-brand {
+                display: flex;
+                align-items: center;
+                gap: 9px;
+                position: relative;
+                z-index: 40;
+                padding: 10px 14px;
+                background: rgba(8, 12, 20, 0.96);
+                border-bottom: 1px solid rgba(231, 189, 104, 0.2);
+            }
+            .empire-mobile-brand .empire-brand-mark { width: 31px; height: 31px; font-size: 13px; }
+            .empire-mobile-brand > b { font-size: 11px; letter-spacing: 1.3px; }
+            .empire-mobile-brand small { color: #d4ad62; font-size: 9px; margin-left: 4px; }
+            .empire-live-pill { margin-left: auto; display: flex; align-items: center; gap: 7px; font-size: 9px; color: #70e2b6; letter-spacing: 1.5px; }
+
+            body > nav { margin-left: 0 !important; width: 100% !important; padding-top: 10px !important; position: static !important; }
+            body > main { margin-left: 0 !important; width: 100% !important; padding: 17px 13px 90px !important; }
+            .empire-page-heading { padding-top: 5px; }
+            .empire-clock-card { align-self: flex-start; }
+            .empire-main-title { font-size: 28px; }
+            #empire-overview > .glass-card { min-height: 112px !important; padding: 13px !important; }
+
+            .empire-mobile-dock {
+                position: fixed !important;
+                z-index: 90;
+                left: 10px;
+                right: 10px;
+                top: auto !important;
+                bottom: max(9px, env(safe-area-inset-bottom));
+                width: auto !important;
+                margin: 0 !important;
+                display: grid !important;
+                grid-template-columns: repeat(5, 1fr);
+                gap: 4px;
+                padding: 7px !important;
+                border: 1px solid rgba(231, 189, 104, 0.28);
+                border-radius: 17px;
+                background: rgba(8, 12, 20, 0.94) !important;
+                backdrop-filter: blur(22px);
+                box-shadow: 0 12px 45px rgba(0, 0, 0, 0.5);
+            }
+            .empire-mobile-dock button {
+                border: 0;
+                background: transparent;
+                color: #8c9aaf;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 3px;
+                padding: 6px 2px;
+                font: 600 9px 'Kanit', sans-serif;
+            }
+            .empire-mobile-dock button i { font-size: 16px; }
+            .empire-mobile-dock button.active { color: #f0cb7a; }
+            .empire-mobile-dock button.active i { text-shadow: 0 0 12px rgba(231, 189, 104, 0.65); }
         }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #11151E; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #2A3241; border-radius: 3px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #3B465B; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-amber-500 selection:text-black">
 
-    <!-- Navbar -->
+    <!-- Left Sidebar Command Rail (Desktop / Tablet) -->
+    <aside class="empire-sidebar" aria-label="เมนูหลัก">
+        <a class="empire-brand" href="#empire-overview" onclick="oneStateNavigate('empire-overview'); return false;">
+            <span class="empire-brand-mark"><i class="fa-solid fa-crown"></i></span>
+            <span><b>ONE STATE</b><small>BUSINESS EMPIRE</small></span>
+        </a>
+        <div class="empire-side-label">COMMAND</div>
+        <button type="button" class="empire-nav-item active" data-target="empire-overview" onclick="oneStateNavigate('empire-overview')">
+            <i class="fa-solid fa-gauge-high"></i><span>Dashboard</span><em>01</em>
+        </button>
+        <button type="button" class="empire-nav-item" data-target="businesses-grid" onclick="oneStateNavigate('businesses-grid')">
+            <i class="fa-solid fa-shop"></i><span>My Businesses</span><em>02</em>
+        </button>
+        <button type="button" class="empire-nav-item" data-target="finance-overview" onclick="oneStateNavigate('finance-overview')">
+            <i class="fa-solid fa-chart-line"></i><span>Empire Finance</span><em>03</em>
+        </button>
+        <button type="button" class="empire-nav-item" data-target="quick-action-strip" onclick="oneStateNavigate('quick-action-strip')">
+            <i class="fa-solid fa-bolt"></i><span>Operations</span><em>04</em>
+        </button>
+        <div class="empire-side-label">PLAYER ZONE</div>
+        <button type="button" class="empire-nav-item" onclick="toggleBizToolkitModal(true)">
+            <i class="fa-solid fa-trophy"></i><span>Achievements</span><em>05</em>
+        </button>
+        <button type="button" class="empire-nav-item" onclick="toggleCoolismWidget(true)">
+            <i class="fa-solid fa-headphones"></i><span>Entertainment</span><em>06</em>
+        </button>
+        <div class="empire-sidebar-spacer"></div>
+        <div class="empire-sidebar-status"><span class="empire-live-dot"></span><span>GLENDALE SERVER</span><b>ONLINE</b></div>
+        <button type="button" class="empire-nav-item" onclick="openCloudSyncModal()">
+            <i class="fa-solid fa-cloud-arrow-up"></i><span>Cloud & Settings</span><em><i class="fa-solid fa-chevron-right"></i></em>
+        </button>
+        <button type="button" class="empire-add-business" onclick="openAddBusinessModal()">
+            <i class="fa-solid fa-plus"></i> เพิ่มกิจการใหม่
+        </button>
+    </aside>
+
+    <!-- Mobile Top Brand Bar -->
+    <div class="empire-mobile-brand">
+        <span class="empire-brand-mark"><i class="fa-solid fa-crown"></i></span>
+        <b>ONE STATE <small>EMPIRE</small></b>
+        <span class="empire-live-pill"><i></i> LIVE</span>
+    </div>
+
+    <!-- Top Navbar -->
     <nav class="bg-[#0B0E14]/90 backdrop-blur-md border-b border-[#22283A] px-3 sm:px-4 py-3">
         <div class="max-w-7xl mx-auto flex flex-col gap-3">
             <!-- แถวบน: รูปและชื่อตัวละคร + ยศเจ้าพ่อ Glendale + ภาษีกิจการ + กรอบอนิเมชั่น One State RP -->
             <div class="flex flex-col lg:flex-row lg:items-stretch gap-3 w-full">
-                <!-- ข้อมูลตัวละครและกำหนดจ่ายภาษี -->
                 <div class="flex items-start sm:items-center gap-3 w-full lg:w-auto shrink-0">
                     <div id="character-avatar-frame" class="relative shrink-0 rounded-2xl p-0.5 bg-gradient-to-tr from-amber-500 to-yellow-300 shadow-lg transition-all">
                         <img id="character-avatar-img" src="character.jpg" alt="รูปตัวละคร"
@@ -377,9 +690,9 @@
                             </div>
                         </div>
 
-                        <!-- 4.3 แถบโน้ตสั้นๆ ประจำตัวละครบนหน้าหลัก -->
+                        <!-- แถบโน้ตสั้นๆ ประจำตัวละครบนหน้าหลัก -->
                         <div class="focus-hideable flex items-center gap-1.5 bg-[#131720] border border-[#2D3545] rounded-xl px-2.5 py-1">
-                            <i class="fa-solid fa-pin text-amber-400 text-[11px] shrink-0"></i>
+                            <i class="fa-solid fa-thumbtack text-amber-400 text-[11px] shrink-0"></i>
                             <input id="character-quick-note-input" type="text" oninput="updateCharacterQuickNote(this.value)"
                                 placeholder="โน้ตเตือนใจวันนี้ เช่น เก็บเงินซื้อปั๊มน้ำมัน..."
                                 class="w-full bg-transparent text-[11px] text-amber-200 placeholder-gray-500 focus:outline-none truncate">
@@ -387,7 +700,7 @@
                     </div>
                 </div>
 
-                <!-- กรอบด้านบน: แสดงอนิเมชั่น One State RP + ชื่อ Mr Boonperm + รถขับไปมา + บรรยากาศตามช่วงเวลา -->
+                <!-- กรอบด้านบน: แสดงอนิเมชั่น One State RP -->
                 <div id="glendale-hero-banner" class="focus-hideable relative overflow-hidden rounded-2xl border border-red-500/70 bg-[#111622] h-24 sm:h-32 w-full lg:flex-1 flex items-center justify-between px-3.5 sm:px-4 py-2.5 shadow-lg transition-all duration-700">
                     <img src="กลางคืนขับรถสปอร์ตฝ่านีออนเมือง Dahlia (0.25x).gif" alt="One State RP Animation"
                         onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80';"
@@ -431,7 +744,7 @@
                 </div>
             </div>
 
-            <!-- แถวล่าง: เงิน ทอง เลเวล + กลุ่มปุ่มลัดบันเทิง/เครื่องมือ/โหมด/คลาวด์ + เพิ่มร้าน -->
+            <!-- แถวล่าง: เงิน ทอง เลเวล + ปุ่มลัดควบคุม/คลาวด์ + เพิ่มร้าน -->
             <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 sm:gap-3 w-full">
                 <div class="grid grid-cols-12 sm:flex sm:flex-wrap items-center gap-3 bg-[#131720] border border-[#22283A] p-3.5 sm:px-4 sm:py-3.5 rounded-2xl w-full lg:w-auto">
                     <div class="col-span-12 sm:w-auto flex items-center justify-between sm:justify-start gap-2.5 px-4 py-3 rounded-xl bg-[#1A1F29] border border-emerald-500/30">
@@ -465,7 +778,6 @@
                     </div>
                 </div>
 
-                <!-- 3.1 จัดระเบียบปุ่มลัดควบคุมหน้าต่างบันเทิง/เครื่องมือ/โหมด/คลาวด์ -->
                 <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-2.5 w-full lg:w-auto">
                     <div class="grid grid-cols-4 sm:flex sm:flex-wrap sm:items-center gap-1.5 w-full sm:w-auto bg-[#131720]/80 p-1.5 rounded-2xl border border-[#22283A]">
                         <select id="ui-skin-select" onchange="changeUiSkin(this.value)" title="เปลี่ยนรูปแบบหน้าจอ"
@@ -476,7 +788,7 @@
                             <option value="light">จอ: Minimal Light</option>
                         </select>
 
-                        <button id="theme-toggle-btn" onclick="toggleThemeMode()" title="สลับโหมดมืด / โหมดสว่าง"
+                        <button type="button" id="theme-toggle-btn" onclick="toggleThemeMode()" title="สลับโหมดมืด / โหมดสว่าง"
                             class="focus-hideable px-2 py-1.5 rounded-xl bg-[#1A1F29] hover:bg-[#222834] text-amber-300 border border-[#2D3545] transition flex items-center justify-center gap-1 text-[11px] font-semibold">
                             <i id="theme-toggle-icon" class="fa-solid fa-sun"></i>
                             <span id="theme-toggle-label" class="hidden xl:inline">โหมดสว่าง</span>
@@ -496,32 +808,32 @@
                             <option value="10">10. อาร์เปจจิโอสามชั้น</option>
                         </select>
 
-                        <button id="coolism-toggle-btn" onclick="toggleCoolismWidget()" title="เปิด/ปิดหน้าต่างดูหนังฟังเพลง"
+                        <button type="button" id="coolism-toggle-btn" onclick="toggleCoolismWidget()" title="เปิด/ปิดหน้าต่างดูหนังฟังเพลง"
                             class="focus-hideable px-2 py-1.5 rounded-xl bg-pink-500/15 hover:bg-pink-500/25 text-pink-300 border border-pink-500/35 transition flex items-center justify-center gap-1 text-[11px] font-semibold">
                             <i class="fa-solid fa-film"></i>
                             <span class="hidden xl:inline">บันเทิง</span>
                         </button>
 
-                        <button id="biz-tools-toggle-btn" onclick="toggleBizToolkitModal()" title="เครื่องมือเสริม & สำรองข้อมูล & ความสำเร็จ"
+                        <button type="button" id="biz-tools-toggle-btn" onclick="toggleBizToolkitModal()" title="เครื่องมือเสริม & สำรองข้อมูล & ความสำเร็จ"
                             class="focus-hideable relative px-2 py-1.5 rounded-xl bg-[#1A1F29] hover:bg-[#222834] text-cyan-300 border border-cyan-500/35 transition flex items-center justify-center gap-1 text-[11px] font-semibold">
                             <i class="fa-solid fa-toolbox"></i>
                             <span class="hidden xl:inline">เครื่องมือ</span>
                             <span id="alert-badge-dot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
                         </button>
 
-                        <button id="reduced-motion-btn" onclick="toggleReducedMotion()" title="โหมดประหยัดเอฟเฟกต์ / ลดอนิเมชั่น"
+                        <button type="button" id="reduced-motion-btn" onclick="toggleReducedMotion()" title="โหมดประหยัดเอฟเฟกต์ / ลดอนิเมชั่น"
                             class="focus-hideable px-2 py-1.5 rounded-xl bg-[#1A1F29] hover:bg-[#222834] text-teal-300 border border-teal-500/35 transition flex items-center justify-center gap-1 text-[11px] font-semibold">
                             <i class="fa-solid fa-gauge-simple-high"></i>
                             <span id="reduced-motion-label" class="hidden xl:inline">เอฟเฟกต์เต็ม</span>
                         </button>
 
-                        <button id="focus-mode-btn" onclick="toggleCleanFocusMode()" title="โหมดโฟกัส: ซ่อนส่วนเสริมชั่วคราวเพื่อดูตัวเลขแบบคลีนๆ"
+                        <button type="button" id="focus-mode-btn" onclick="toggleCleanFocusMode()" title="โหมดโฟกัส: ซ่อนส่วนเสริมชั่วคราวเพื่อดูตัวเลขแบบคลีนๆ"
                             class="px-2 py-1.5 rounded-xl bg-[#1A1F29] hover:bg-[#222834] text-purple-300 border border-purple-500/40 transition flex items-center justify-center gap-1 text-[11px] font-bold">
                             <i id="focus-mode-icon" class="fa-solid fa-eye-slash"></i>
                             <span id="focus-mode-label">โฟกัส</span>
                         </button>
 
-                        <button id="cloud-sync-btn" onclick="openCloudSyncModal()" title="คลาวด์ข้อมูลข้ามอุปกรณ์แบบเรียลไทม์"
+                        <button type="button" id="cloud-sync-btn" onclick="openCloudSyncModal()" title="คลาวด์ข้อมูลข้ามอุปกรณ์แบบเรียลไทม์"
                             class="col-span-2 sm:col-span-1 sm:w-auto px-2.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 border border-emerald-300 shadow-md shadow-emerald-500/25 transition flex items-center justify-center gap-1 text-[11px] font-extrabold">
                             <i id="cloud-sync-icon" class="fa-solid fa-cloud text-slate-950"></i>
                             <span id="cloud-sync-status-label">คลาวด์</span>
@@ -529,7 +841,7 @@
                     </div>
 
                     <div class="grid grid-cols-1 sm:flex sm:flex-col gap-2 w-full sm:w-auto sm:min-w-[165px]">
-                        <button onclick="openAddBusinessModal()"
+                        <button type="button" onclick="openAddBusinessModal()"
                             class="tactile-btn w-full px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-black font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-1.5 whitespace-nowrap">
                             <i class="fa-solid fa-plus"></i>
                             <span>เพิ่มร้าน/กิจการ</span>
@@ -542,6 +854,20 @@
 
     <!-- Main Content -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-4 sm:space-y-6">
+
+        <!-- Command Center Hero Header + Live Bangkok Clock -->
+        <section class="empire-page-heading flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3" aria-label="Empire command center">
+            <div>
+                <div class="empire-eyebrow"><span class="empire-live-dot"></span> GLENDALE NETWORK / COMMAND CENTER</div>
+                <h1 class="empire-main-title">BUSINESS <span>EMPIRE</span></h1>
+                <p class="empire-subtitle">ศูนย์บัญชาการอาณาจักรธุรกิจ • ทุกกิจการ ทุกทรัพย์สิน ในมุมมองเดียว</p>
+            </div>
+            <div class="empire-clock-card">
+                <i class="fa-regular fa-clock"></i>
+                <span id="empire-local-clock">กำลังเชื่อมต่อเวลา...</span>
+                <small>THAILAND · UTC+7</small>
+            </div>
+        </section>
 
         <!-- การ์ดสรุปผลตอนกลับมาเปิดเว็บ (Welcome Back Digest) -->
         <div id="welcome-back-digest" class="hidden glass-card rounded-2xl p-3.5 sm:p-4 border border-emerald-400/50 bg-gradient-to-r from-emerald-500/10 via-[#131720] to-amber-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -563,7 +889,7 @@
             </button>
         </div>
 
-        <!-- แถบสรุปภารกิจและสถานะเร่งด่วน + 1.1 ปุ่มเติมสินค้าทุกร้านที่ใกล้หมด + 2.2 ป้ายบอกเวลาซิงก์ล่าสุด -->
+        <!-- แถบสรุปภารกิจและสถานะเร่งด่วน -->
         <section id="quick-action-strip" class="glass-card rounded-2xl px-3.5 py-2.5 border border-amber-400/30 flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
             <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-400/30 font-extrabold">
@@ -590,11 +916,8 @@
             </div>
         </section>
 
-        <!-- แถบแจ้งเตือนเร่งด่วน -->
-        <div id="alerts-banner" class="hidden space-y-2"></div>
-
         <!-- สรุปภาพรวมกิจการ 5 การ์ดหลัก -->
-        <section class="grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-4">
+        <section id="empire-overview" class="grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-4">
             <div class="glass-card rounded-2xl p-3.5 sm:p-4 min-h-[112px] sm:min-h-[132px] flex flex-col items-center justify-between text-center gap-1.5">
                 <span class="text-xs sm:text-sm font-semibold text-gray-400 leading-snug">จำนวนกิจการทั้งหมด</span>
                 <div style="font-size: 1.4em;" class="my-auto py-1 sm:py-2 flex items-center justify-center">
@@ -640,7 +963,7 @@
         </section>
 
         <!-- แถบการ์ดเสริม: เป้าหมายอาณาจักร + ตารางรอบเวลาประจำสัปดาห์ + สถิติไฮไลต์และแยกกำไรตามประเภท -->
-        <section class="focus-hideable grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4">
+        <section id="finance-overview" class="focus-hideable grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4">
             <div class="glass-card rounded-2xl p-4 border border-amber-500/30 flex flex-col justify-between space-y-3">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2">
@@ -649,7 +972,7 @@
                         </span>
                         <div>
                             <h3 class="text-xs sm:text-sm font-extrabold text-white">เป้าหมายอาณาจักร (Empire Milestone)</h3>
-                            <p id="milestone-subtitle" class="text-[11px] text-gray-400">ก้าวสู่ระดับเจ้าพ่อแห่ง Glendale</p>
+                            <p class="text-[11px] text-gray-400">ก้าวสู่ระดับเจ้าพ่อแห่ง Glendale</p>
                         </div>
                     </div>
                     <button type="button" onclick="editMilestoneGoal()" title="ตั้งเป้าหมายยอดเงินอาณาจักร"
@@ -703,7 +1026,6 @@
                 </div>
             </div>
 
-            <!-- 1.3 แยกกำไรตามประเภทกิจการ + 3.3 สถิติไฮไลต์ประจำวัน -->
             <div class="glass-card rounded-2xl p-4 border border-emerald-500/30 flex flex-col justify-between space-y-2">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2">
@@ -721,29 +1043,29 @@
                 </div>
 
                 <div class="space-y-1.5 text-xs">
-                    <div class="p-2 rounded-xl bg-[#1A1F29] border border-[#2D3545] flex items-center justify-between gap-2">
-                        <span class="text-gray-400 shrink-0">ร้านกำไรสูงสุด:</span>
-                        <span id="highlight-top-biz" class="font-extrabold text-yellow-300 truncate">-</span>
+                    <div class="p-1.5 px-2 rounded-xl bg-[#1A1F29] border border-[#2D3545] flex items-center justify-between gap-2">
+                        <span class="text-gray-400 shrink-0 text-[11px]">ร้านกำไรสูงสุด:</span>
+                        <span id="highlight-top-biz" class="font-extrabold text-yellow-300 truncate text-[11px]">-</span>
                     </div>
                     <div class="grid grid-cols-2 gap-1.5">
-                        <div class="p-2 rounded-xl bg-[#1A1F29] border border-[#2D3545]">
+                        <div class="p-1.5 px-2 rounded-xl bg-[#1A1F29] border border-[#2D3545]">
                             <div class="text-[10px] text-amber-300 font-semibold">กำไรร้านค้า</div>
-                            <div id="profit-breakdown-shop" class="font-extrabold text-yellow-300 tabular-nums truncate">$0</div>
+                            <div id="profit-breakdown-shop" class="font-extrabold text-yellow-300 tabular-nums truncate text-xs">$0</div>
                         </div>
-                        <div class="p-2 rounded-xl bg-[#1A1F29] border border-[#2D3545]">
+                        <div class="p-1.5 px-2 rounded-xl bg-[#1A1F29] border border-[#2D3545]">
                             <div class="text-[10px] text-sky-300 font-semibold">กำไรอสังหาฯ</div>
-                            <div id="profit-breakdown-realty" class="font-extrabold text-sky-400 tabular-nums truncate">$0</div>
+                            <div id="profit-breakdown-realty" class="font-extrabold text-sky-400 tabular-nums truncate text-xs">$0</div>
                         </div>
                     </div>
                     <div class="p-1.5 px-2 rounded-xl bg-emerald-500/10 border border-emerald-400/30 flex items-center justify-between gap-2">
                         <span class="text-emerald-200 text-[11px] shrink-0">มูลค่าอาณาจักรรวม:</span>
-                        <span id="highlight-empire-networth" class="font-extrabold text-emerald-400 tabular-nums">$0</span>
+                        <span id="highlight-empire-networth" class="font-extrabold text-emerald-400 tabular-nums text-xs">$0</span>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- แถบกรองหมวดหมู่ + 1.2 ตัวกรองสถานะเร่งด่วน -->
+        <!-- แถบกรองหมวดหมู่และสถานะเร่งด่วน -->
         <section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-[#131720]/70 border border-[#22283A] rounded-2xl px-3 sm:px-3.5 py-2.5">
             <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 w-full sm:w-auto">
                 <div id="category-tabs" class="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto"></div>
@@ -783,12 +1105,31 @@
         <section id="businesses-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4"></section>
     </main>
 
+    <!-- Mobile Bottom Dock -->
+    <div class="empire-mobile-dock" aria-label="เมนูมือถือ">
+        <button type="button" class="active" data-target="empire-overview" onclick="oneStateNavigate('empire-overview')">
+            <i class="fa-solid fa-gauge-high"></i><span>หน้าหลัก</span>
+        </button>
+        <button type="button" data-target="businesses-grid" onclick="oneStateNavigate('businesses-grid')">
+            <i class="fa-solid fa-shop"></i><span>กิจการ</span>
+        </button>
+        <button type="button" onclick="openAddBusinessModal()">
+            <i class="fa-solid fa-circle-plus"></i><span>เพิ่ม</span>
+        </button>
+        <button type="button" data-target="finance-overview" onclick="oneStateNavigate('finance-overview')">
+            <i class="fa-solid fa-chart-line"></i><span>การเงิน</span>
+        </button>
+        <button type="button" onclick="openCloudSyncModal()">
+            <i class="fa-solid fa-cloud-arrow-up"></i><span>คลาวด์</span>
+        </button>
+    </div>
+
     <!-- Modal เพิ่ม / แก้ไขกิจการ -->
     <div id="business-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
         <div class="glass-card w-full max-w-2xl rounded-2xl p-5 sm:p-6 space-y-4 my-8 max-h-[92vh] overflow-y-auto custom-scrollbar">
             <div class="flex items-center justify-between border-b border-[#22283A] pb-3">
                 <h2 id="modal-title" class="text-lg sm:text-xl font-bold text-white">เพิ่มร้าน / กิจการใหม่</h2>
-                <button onclick="closeBusinessModal()" class="text-gray-400 hover:text-white text-xl">
+                <button type="button" onclick="closeBusinessModal()" class="text-gray-400 hover:text-white text-xl">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
@@ -822,7 +1163,7 @@
                         oninput="updateImagePreview()"
                         class="w-full px-3 py-2 rounded-xl bg-[#131720] border border-[#2D3545] text-white text-xs focus:outline-none focus:border-amber-400">
 
-                    <div id="preset-gallery" class="grid grid-cols-3 sm:grid-cols-6 gap-2 pt-1"></div>
+                    <div id="preset-gallery" class="grid grid-cols-3 sm:grid-cols-6 gap-2 pt-1 max-h-40 overflow-y-auto custom-scrollbar pr-1"></div>
 
                     <div class="pt-1 flex items-center gap-3">
                         <img id="biz-image-preview" src="" alt="ตัวอย่างรูปภาพ"
@@ -962,7 +1303,7 @@
         </div>
     </div>
 
-    <!-- หน้าต่างเครื่องมือเสริมนักธุรกิจ + 2.1 สำรอง/กู้คืน JSON + 4.1 สมุดความสำเร็จ -->
+    <!-- หน้าต่างเครื่องมือเสริมนักธุรกิจ (Glendale Biz Toolkit Modal) -->
     <div id="biz-toolkit-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
         <div class="glass-card w-full max-w-3xl rounded-3xl p-5 sm:p-6 border border-cyan-500/40 space-y-4 my-8 max-h-[90vh] overflow-y-auto custom-scrollbar">
             <div class="flex items-center justify-between border-b border-[#22283A] pb-3">
@@ -1021,7 +1362,6 @@
                         class="w-full flex-1 px-3 py-2 rounded-xl bg-[#1A1F29] border border-[#2D3545] text-xs text-gray-200 focus:outline-none focus:border-amber-400 resize-none"></textarea>
                 </div>
 
-                <!-- 2.1 สำรองข้อมูลเป็นไฟล์ JSON / คัดลอก / นำเข้า -->
                 <div class="md:col-span-2 p-4 rounded-2xl bg-[#131720] border border-emerald-500/30 space-y-2.5">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <h4 class="text-xs font-extrabold text-emerald-300 uppercase tracking-wider flex items-center gap-1.5">
@@ -1046,7 +1386,6 @@
                         class="w-full px-3 py-1.5 rounded-xl bg-[#1A1F29] border border-[#2D3545] font-mono text-[10px] text-gray-300 focus:outline-none focus:border-emerald-400"></textarea>
                 </div>
 
-                <!-- 4.1 สมุดความสำเร็จของเจ้าพ่อ Glendale (Tycoon Achievements) -->
                 <div class="md:col-span-2 p-4 rounded-2xl bg-[#131720] border border-yellow-500/30 space-y-2.5">
                     <h4 class="text-xs font-extrabold text-yellow-300 uppercase tracking-wider flex items-center gap-1.5">
                         <i class="fa-solid fa-medal"></i> สมุดความสำเร็จเจ้าพ่อ Glendale (Tycoon Achievements)
@@ -1069,7 +1408,7 @@
         </div>
     </div>
 
-    <!-- หน้าต่างความบันเทิงครบวงจร: ดูหนัง & ฟังเพลง COOLISM แบบลากย้ายได้ + 3.2 ปุ่มรีเซ็ตตำแหน่ง -->
+    <!-- หน้าต่างความบันเทิงครบวงจร: ดูหนัง & ฟังเพลง COOLISM แบบลากย้ายได้ -->
     <div id="coolism-floating-window"
         class="hidden fixed bottom-4 left-4 z-40 w-80 sm:w-96 rounded-2xl glass-card border border-pink-500/40 shadow-2xl overflow-hidden flex flex-col">
         <div id="coolism-drag-handle"
@@ -1486,25 +1825,7 @@
             { label: 'อู่แต่งรถ', url: 'https://images.unsplash.com/photo-1486006920555-c77dcf18193c?auto=format&fit=crop&w=600&q=80' },
             { label: 'ร้านอาหาร / คาเฟ่', url: 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=600&q=80' },
             { label: 'คอนโดหรู', url: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=600&q=80' },
-            { label: 'บ้านเดี่ยว', url: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=600&q=80' },
-            { label: 'นิวยอร์ก ไทม์สแควร์', url: 'https://images.unsplash.com/photo-1534430480872-3498386e7856?auto=format&fit=crop&w=600&q=80' },
-            { label: 'สะพานโกลเดนเกต ซานฟรานฯ', url: 'https://images.unsplash.com/photo-1449034446853-66c86144b0ad?auto=format&fit=crop&w=600&q=80' },
-            { label: 'ลาสเวกัส สตริป', url: 'https://images.unsplash.com/photo-1605833556294-ea5c7a74f57d?auto=format&fit=crop&w=600&q=80' },
-            { label: 'ป้ายฮอลลีวูด แอลเอ', url: 'https://images.unsplash.com/photo-1518684079-3c830dcef090?auto=format&fit=crop&w=600&q=80' },
-            { label: 'ชิคาโก เดอะลูป', url: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=600&q=80' },
-            { label: 'ไมอามี เซาท์บีช', url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80' },
-            { label: 'ซีแอตเทิล สเปซนีเดิล', url: 'https://images.unsplash.com/photo-1502175353174-a7a70e73b362?auto=format&fit=crop&w=600&q=80' },
-            { label: 'แกรนด์แคนยอน แอริโซนา', url: 'https://images.unsplash.com/photo-1474044159687-1ee9f3a51722?auto=format&fit=crop&w=600&q=80' },
-            { label: 'โยเซมิตี แคลิฟอร์เนีย', url: 'https://images.unsplash.com/photo-1426604966848-d7adac402bff?auto=format&fit=crop&w=600&q=80' },
-            { label: 'วอชิงตัน ดี.ซี.', url: 'https://images.unsplash.com/photo-1501466044931-62695aada8e9?auto=format&fit=crop&w=600&q=80' },
-            { label: 'บอสตัน ฟรอนต์เบย์', url: 'https://images.unsplash.com/photo-1506012787146-f92b2d7d6d96?auto=format&fit=crop&w=600&q=80' },
-            { label: 'ฮาวาย ไวกีกิบีช', url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80' },
-            { label: 'เท็กซัส ออสตินซิตี้', url: 'https://images.unsplash.com/photo-1531218150217-54595bc2b934?auto=format&fit=crop&w=600&q=80' },
-            { label: 'นิวออร์ลีนส์ ย่านเก่า', url: 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=600&q=80' },
-            { label: 'ซานดิเอโก ท่าเรือ', url: 'https://images.unsplash.com/photo-1538964173425-93884d739596?auto=format&fit=crop&w=600&q=80' },
-            { label: 'เดนเวอร์ โคโลราโด', url: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=600&q=80' },
-            { label: 'ฟิลาเดลเฟีย ซิตี้ฮอลล์', url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=600&q=80' },
-            { label: 'พอร์ตแลนด์ โอเรกอน', url: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=600&q=80' }
+            { label: 'บ้านเดี่ยว', url: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=600&q=80' }
         ];
 
         const DEFAULT_SETTINGS = {
@@ -1583,6 +1904,36 @@
             const m = Math.floor((totalSec % 3600) / 60);
             const s = totalSec % 60;
             return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function oneStateNavigate(targetId) {
+            const el = document.getElementById(targetId);
+            if (el) el.scrollIntoView({ behavior: settings.reducedMotion ? 'auto' : 'smooth', block: 'start' });
+            document.querySelectorAll('.empire-nav-item[data-target], .empire-mobile-dock button[data-target]').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-target') === targetId);
+            });
+        }
+
+        function updateBangkokClockDisplay() {
+            const clockEl = document.getElementById('empire-local-clock');
+            if (!clockEl) return;
+            const now = new Date();
+            const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
+            const bkk = new Date(utcMs + 7 * 3600000);
+            clockEl.textContent = bkk.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+        }
+
+        function initAmbientParticles() {
+            if (settings.reducedMotion) return;
+            for (let i = 0; i < 14; i++) {
+                const p = document.createElement('div');
+                p.className = 'empire-particle';
+                p.style.left = `${Math.random() * 100}%`;
+                p.style.bottom = `${Math.random() * 25}%`;
+                p.style.animationDuration = `${8 + Math.random() * 10}s`;
+                p.style.animationDelay = `${Math.random() * 8}s`;
+                document.body.appendChild(p);
+            }
         }
 
         function animateNumberDisplay(element, cacheKey, targetValue, prefix = '', suffix = '') {
@@ -1732,7 +2083,6 @@
             const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
             const bkkDate = new Date(utcMs + 7 * 3600000);
             const todayKey = `${bkkDate.getFullYear()}-${String(bkkDate.getMonth() + 1).padStart(2, '0')}-${String(bkkDate.getDate()).padStart(2, '0')}`;
-
             const yesterdayDate = new Date(bkkDate);
             yesterdayDate.setDate(bkkDate.getDate() - 1);
             const yesterdayKey = `${yesterdayDate.getFullYear()}-${String(yesterdayDate.getMonth() + 1).padStart(2, '0')}-${String(yesterdayDate.getDate()).padStart(2, '0')}`;
@@ -1760,21 +2110,9 @@
             const streak = getAndUpdateDailyStreak();
 
             const achievements = [
-                {
-                    title: 'เศรษฐี $1,000,000',
-                    desc: 'มูลค่าอาณาจักรรวมถึง $1,000,000',
-                    unlocked: netWorth >= 1000000
-                },
-                {
-                    title: 'เจ้าพ่ออสังหาฯ',
-                    desc: 'มีอสังหาริมทรัพย์อย่างน้อย 1 แห่ง',
-                    unlocked: realtyCount >= 1
-                },
-                {
-                    title: 'ขาประจำ Glendale',
-                    desc: 'เช็กอินต่อเนื่องอย่างน้อย 3 วัน',
-                    unlocked: streak >= 3
-                }
+                { title: 'เศรษฐี $1,000,000', desc: 'มูลค่าอาณาจักรรวมถึง $1,000,000', unlocked: netWorth >= 1000000 },
+                { title: 'เจ้าพ่ออสังหาฯ', desc: 'มีอสังหาริมทรัพย์อย่างน้อย 1 แห่ง', unlocked: realtyCount >= 1 },
+                { title: 'ขาประจำ Glendale', desc: 'เช็กอินต่อเนื่องอย่างน้อย 3 วัน', unlocked: streak >= 3 }
             ];
 
             listEl.innerHTML = achievements.map(a => `
@@ -1851,17 +2189,9 @@
             const streakEl = document.getElementById('highlight-daily-streak');
             const shopProfitEl = document.getElementById('profit-breakdown-shop');
             const realtyProfitEl = document.getElementById('profit-breakdown-realty');
-            if (topBizEl) {
-                topBizEl.textContent = topBiz
-                    ? `${topBiz.name} ($${formatCommaNumber(topBiz.profit)})`
-                    : 'ยังไม่มีรายการกิจการ';
-            }
-            if (netWorthEl) {
-                netWorthEl.textContent = `$${formatCommaNumber(netWorth)}`;
-            }
-            if (streakEl) {
-                streakEl.textContent = `${getAndUpdateDailyStreak()} วัน`;
-            }
+            if (topBizEl) topBizEl.textContent = topBiz ? `${topBiz.name} ($${formatCommaNumber(topBiz.profit)})` : 'ยังไม่มีรายการกิจการ';
+            if (netWorthEl) netWorthEl.textContent = `$${formatCommaNumber(netWorth)}`;
+            if (streakEl) streakEl.textContent = `${getAndUpdateDailyStreak()} วัน`;
             if (shopProfitEl) shopProfitEl.textContent = `$${formatCommaNumber(shopProfit)}`;
             if (realtyProfitEl) realtyProfitEl.textContent = `$${formatCommaNumber(realtyProfit)}`;
             renderTycoonAchievements();
@@ -2414,7 +2744,6 @@
             saveData();
         }
 
-        // 4.2 เสียงเอฟเฟกต์แยกตามเหตุการณ์ โดยยังเคารพเสียง 10 แบบที่ผู้ใช้เลือกไว้
         function playNotificationChime(eventType = 'default') {
             if (settings.isMuted) return;
             try {
@@ -2543,9 +2872,7 @@
             modal.classList.toggle('hidden', !willOpen);
             if (willOpen) {
                 const pad = document.getElementById('biz-notepad-textarea');
-                if (pad) {
-                    pad.value = localStorage.getItem('onestate_biz_notepad') || '';
-                }
+                if (pad) pad.value = localStorage.getItem('onestate_biz_notepad') || '';
                 calculateBizProjection();
                 renderTycoonAchievements();
             }
@@ -2585,9 +2912,7 @@
             if (!body) return;
             coolismMinimized = !coolismMinimized;
             body.classList.toggle('hidden', coolismMinimized);
-            if (icon) {
-                icon.className = coolismMinimized ? 'fa-solid fa-plus' : 'fa-solid fa-minus';
-            }
+            if (icon) icon.className = coolismMinimized ? 'fa-solid fa-plus' : 'fa-solid fa-minus';
         }
 
         function setupCoolismDraggable() {
@@ -2626,9 +2951,7 @@
                 win.style.top = `${nextTop}px`;
             };
 
-            const onPointerUp = () => {
-                isDragging = false;
-            };
+            const onPointerUp = () => { isDragging = false; };
 
             handle.addEventListener('mousedown', e => {
                 if (e.target.closest('button')) return;
@@ -2664,18 +2987,12 @@
                     : 'px-2 py-1.5 rounded-lg bg-[#1A1F29] text-gray-300 hover:bg-[#222834] transition flex items-center justify-center gap-1';
             });
 
-            if (customBar) {
-                customBar.classList.toggle('hidden', mode !== 'movie');
-            }
+            if (customBar) customBar.classList.toggle('hidden', mode !== 'movie');
             if (!iframe) return;
 
-            if (mode === 'radio') {
-                iframe.src = 'https://www.coolism.net/';
-            } else if (mode === 'lofi') {
-                iframe.src = 'https://www.youtube.com/embed/jfKfPfyJRdk?autoplay=1';
-            } else if (mode === 'movie') {
-                iframe.src = 'https://www.youtube.com/embed/4xDzrJKXOOY?autoplay=1';
-            }
+            if (mode === 'radio') iframe.src = 'https://www.coolism.net/';
+            else if (mode === 'lofi') iframe.src = 'https://www.youtube.com/embed/jfKfPfyJRdk?autoplay=1';
+            else if (mode === 'movie') iframe.src = 'https://www.youtube.com/embed/4xDzrJKXOOY?autoplay=1';
         }
 
         function loadCustomYoutubeVideo() {
@@ -2687,11 +3004,8 @@
 
             let videoId = '';
             const match = raw.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
-            if (match && match[1]) {
-                videoId = match[1];
-            } else if (/^[A-Za-z0-9_-]{11}$/.test(raw)) {
-                videoId = raw;
-            }
+            if (match && match[1]) videoId = match[1];
+            else if (/^[A-Za-z0-9_-]{11}$/.test(raw)) videoId = raw;
 
             if (!videoId) {
                 showToast('กรุณาวางลิงก์ YouTube ที่ถูกต้อง', 'warning');
@@ -2747,10 +3061,11 @@
             if (nameInput && document.activeElement !== nameInput) {
                 nameInput.value = settings.characterName || 'Mr Boonperm';
             }
+            updateCharacterName(settings.characterName || 'Mr Boonperm');
+
             if (noteInput && document.activeElement !== noteInput) {
                 noteInput.value = settings.quickNote || '';
             }
-            updateCharacterName(settings.characterName || 'Mr Boonperm');
 
             if (moneyInput && document.activeElement !== moneyInput) {
                 animateNumberDisplay(moneyInput, 'playerMoney', settings.playerMoney);
@@ -2838,16 +3153,21 @@
             if (!grid) return;
 
             const keyword = (document.getElementById('biz-search-input')?.value || '').trim().toLowerCase();
-            const quickStatus = document.getElementById('quick-status-filter')?.value || 'all';
+            const statusFilter = document.getElementById('quick-status-filter')?.value || 'all';
+
             const filtered = businesses.filter(b => {
                 const matchCat = activeCategory === 'all' || b.category === activeCategory;
                 const matchName = !keyword || String(b.name || '').toLowerCase().includes(keyword);
-                const prog = b.category !== 'realty' ? getProdCountdownProgress(b) : null;
-                const isUrgent = Boolean(prog && (prog.pct <= 20 || prog.rem <= 15 * 60 * 1000));
-                const hasProfit = (Number(b.profit) || 0) > 0;
-                const matchStatus = quickStatus === 'all'
-                    || (quickStatus === 'urgent' && isUrgent)
-                    || (quickStatus === 'profit' && hasProfit);
+                let matchStatus = true;
+                if (statusFilter === 'urgent') {
+                    if (b.category === 'realty') matchStatus = false;
+                    else {
+                        const prog = getProdCountdownProgress(b);
+                        matchStatus = prog.pct <= 25 || prog.rem <= 15 * 60 * 1000;
+                    }
+                } else if (statusFilter === 'profit') {
+                    matchStatus = (Number(b.profit) || 0) > 0;
+                }
                 return matchCat && matchName && matchStatus;
             });
 
@@ -2855,7 +3175,7 @@
                 grid.innerHTML = `
                     <div class="col-span-full glass-card rounded-2xl p-8 text-center space-y-3">
                         <i class="fa-solid fa-store-slash text-3xl text-gray-500"></i>
-                        <p class="text-sm text-gray-400">ไม่พบรายการกิจการในหมวดหมู่นี้</p>
+                        <p class="text-sm text-gray-400">ไม่พบรายการกิจการตามตัวกรองที่เลือก</p>
                         <button type="button" onclick="openAddBusinessModal()"
                             class="tactile-btn px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs">
                             + เพิ่มร้าน / กิจการใหม่
@@ -2871,7 +3191,7 @@
                 const imgSrc = biz.image || fallbackImg;
                 const progress = !isRealty ? getProdCountdownProgress(biz) : null;
                 const stockPct = !isRealty ? Math.min(100, Math.round(((Number(biz.stock) || 0) / Math.max(1, Number(biz.maxStock) || 1)) * 100)) : 0;
-                const hasProfitReady = (Number(biz.profit) || 0) > 0;
+                const hasProfit = (Number(biz.profit) || 0) > 0;
                 const isUrgentShop = !isRealty && (progress.pct <= 20 || progress.rem <= 15 * 60 * 1000);
 
                 return `
@@ -2882,20 +3202,12 @@
                                     onerror="this.onerror=null; this.src='${fallbackImg}';"
                                     class="w-full h-full object-cover">
                                 <div class="absolute inset-0 bg-gradient-to-t from-[#0B0E14] via-transparent to-black/40"></div>
-                                <div class="absolute top-2.5 left-2.5 flex flex-wrap items-center gap-1.5 pr-16">
-                                    <span class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${isRealty ? 'bg-sky-500/90 text-white' : 'bg-amber-500/90 text-black'}">
+                                <div class="absolute top-2.5 left-2.5 flex flex-wrap items-center gap-1">
+                                    <span class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold ${isRealty ? 'bg-sky-500/90 text-white' : 'bg-amber-500/90 text-black'}">
                                         ${isRealty ? 'อสังหาริมทรัพย์' : 'ร้านค้า / กิจการ'}
                                     </span>
-                                    ${isUrgentShop ? `
-                                        <span class="px-2 py-1 rounded-lg text-[10px] font-extrabold bg-rose-500 text-white shadow-md">
-                                            ใกล้เติมของ!
-                                        </span>
-                                    ` : ''}
-                                    ${hasProfitReady ? `
-                                        <span class="px-2 py-1 rounded-lg text-[10px] font-extrabold bg-emerald-400 text-slate-950 shadow-md">
-                                            พร้อมเก็บกำไร
-                                        </span>
-                                    ` : ''}
+                                    ${isUrgentShop ? `<span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-rose-500 text-white animate-pulse">ใกล้เติมของ!</span>` : ''}
+                                    ${hasProfit ? `<span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-emerald-400 text-black">พร้อมเก็บกำไร</span>` : ''}
                                 </div>
                                 <div class="absolute top-2.5 right-2.5 flex items-center gap-1.5">
                                     <button type="button" onclick="openEditBusinessModal('${biz.id}')" title="แก้ไข"
@@ -3014,6 +3326,8 @@
                     </div>
                 `;
             }).join('');
+
+            bindSpotlightCards();
         }
 
         function restockBusiness(id) {
@@ -3050,22 +3364,6 @@
         function restockAndSellBusiness(id) {
             restockBusiness(id);
             sellBusinessProduct(id);
-        }
-
-        function collectRealtyRent(id) {
-            const target = businesses.find(b => b.id === id);
-            if (!target) return;
-            const rent = Number(target.rent) || 0;
-            if (rent <= 0) {
-                showToast('ยังไม่มีค่าเช่าให้เก็บ', 'warning');
-                return;
-            }
-            settings.playerMoney = (Number(settings.playerMoney) || 0) + rent;
-            target.profit = (Number(target.profit) || 0) + rent;
-            saveData();
-            renderAll();
-            playNotificationChime('collect');
-            showToast(`เก็บค่าเช่าจาก "${target.name}" จำนวน $${formatCommaNumber(rent)} เรียบร้อย`, 'success');
         }
 
         function collectBusinessProfit(id, sourceEvent = null) {
@@ -3224,7 +3522,7 @@
                 showToast(`อัปเดตข้อมูล "${name}" เรียบร้อยแล้ว`, 'success');
             } else {
                 businesses.unshift(payload);
-                showToast(`เพิ่มกิจการ "${name}" เรียบร้อยแล้ว`, 'success');
+                showToast(`เพิ่ม "${name}" เรียบร้อยแล้ว`, 'success');
             }
 
             window.businesses = businesses;
@@ -3234,6 +3532,7 @@
         }
 
         function updateLiveTimersDOM() {
+            updateBangkokClockDisplay();
             processAutoRealtyRentCollection();
             processAutoRealtyWednesdayTax();
             checkDailyLoginEventPopup();
@@ -3243,9 +3542,7 @@
             const wedTaxCountdownText = formatTaxCountdownText(getNextWednesdayTaxDeadlineMs());
 
             const taxEl = document.getElementById('navbar-tax-countdown');
-            if (taxEl) {
-                taxEl.textContent = countdownText;
-            }
+            if (taxEl) taxEl.textContent = countdownText;
 
             const schedMonEl = document.getElementById('schedule-mon-countdown');
             const schedWedEl = document.getElementById('schedule-wed-countdown');
@@ -3255,13 +3552,9 @@
             businesses.forEach(biz => {
                 if (biz.category === 'realty') {
                     const realtyCdEl = document.getElementById(`realty-auto-rent-countdown-${biz.id}`);
-                    if (realtyCdEl) {
-                        realtyCdEl.textContent = `อีก ${countdownText}`;
-                    }
+                    if (realtyCdEl) realtyCdEl.textContent = `อีก ${countdownText}`;
                     const wedTaxCdEl = document.getElementById(`realty-wed-tax-countdown-${biz.id}`);
-                    if (wedTaxCdEl) {
-                        wedTaxCdEl.textContent = `อีก ${wedTaxCountdownText}`;
-                    }
+                    if (wedTaxCdEl) wedTaxCdEl.textContent = `อีก ${wedTaxCountdownText}`;
                     return;
                 }
                 const remMs = (Number(biz.prodEndsAt) || 0) - Date.now();
@@ -3303,6 +3596,7 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             loadData();
+            initAmbientParticles();
             setupCoolismDraggable();
             updateAlertHistoryUI();
             renderAll();
