@@ -2654,6 +2654,22 @@
             }
         }
 
+        function checkHomeEntryDailyEventPopup() {
+            const modal = document.getElementById('daily-login-event-modal');
+            if (!modal) return;
+            const now = new Date();
+            const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
+            const bkkNow = new Date(utcMs + 7 * 3600000);
+            const todaySevenBkk = new Date(bkkNow);
+            todaySevenBkk.setHours(7, 0, 0, 0);
+            if (bkkNow.getTime() >= todaySevenBkk.getTime()) {
+                if (modal.classList.contains('hidden')) {
+                    modal.classList.remove('hidden');
+                    playNotificationChime('alert');
+                }
+            }
+        }
+
         function acknowledgeDailyLoginPopup() {
             const modal = document.getElementById('daily-login-event-modal');
             const latestSevenUtcMs = getLatestDailySevenAmBangkokUtcMs();
@@ -4071,6 +4087,7 @@
             setupCoolismDraggable();
             checkWelcomeBackDigest();
             renderAll();
+            checkHomeEntryDailyEventPopup();
             playGameLoadingScreen();
             document.addEventListener('pointerdown', triggerButtonRipple, { passive: true });
             setInterval(tickCountdowns, 1000);
