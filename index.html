@@ -3647,6 +3647,11 @@
                                 <i class="fa-solid fa-cash-register"></i>
                                 <span>ขายของ</span>
                             </button>
+                            <button type="button" onclick="restockAndSellBusiness('${biz.id}')"
+                                class="tactile-btn col-span-2 py-2 px-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 border border-purple-400/40 font-extrabold text-xs flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-bolt"></i>
+                                <span>เติมของและขายของ</span>
+                            </button>
                             <button type="button" onclick="collectBusinessProfit('${biz.id}', event)"
                                 class="tactile-btn col-span-2 py-2 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-black font-extrabold text-xs shadow-md flex items-center justify-center gap-1.5">
                                 <i class="fa-solid fa-coins"></i>
@@ -3918,14 +3923,14 @@
                                 <span class="text-[10px] text-amber-300 font-bold tabular-nums">${m.cur}/${m.target}</span>
                             </div>
                             <div class="w-full h-1.5 rounded-full bg-[#0B0E14] overflow-hidden">
-                                <div class="h-full bg-amber-400" style="width:${pct}%"></div>
+                                <div class="h-full bg-amber-400" style="width: ${pct}%"></div>
                             </div>
                             <div class="flex items-center justify-between text-[10px]">
-                                <span class="text-emerald-300">+$${formatCommaNumber(m.rewardMoney)} • +${m.rewardXp} XP</span>
-                                ${claimed
-                                    ? `<span class="text-gray-400 font-bold">รับแล้ว</span>`
-                                    : `<button type="button" ${done ? '' : 'disabled'} onclick="claimMissionReward('${m.id}', ${m.rewardMoney}, ${m.rewardXp})"
-                                        class="px-2 py-0.5 rounded-md font-extrabold ${done ? 'bg-emerald-400 text-black hover:bg-emerald-300' : 'bg-[#222834] text-gray-500 cursor-not-allowed'}">รับรางวัล</button>`}
+                                <span class="text-emerald-300">รางวัล: +$${formatCommaNumber(m.rewardMoney)} & +${m.rewardXp} XP</span>
+                                <button type="button" ${!done || claimed ? 'disabled' : ''} onclick="claimHubMissionReward('${m.id}', ${m.rewardMoney}, ${m.rewardXp}, event)"
+                                    class="px-2 py-0.5 rounded-md font-extrabold ${claimed ? 'bg-gray-700 text-gray-400' : done ? 'bg-emerald-500 text-black' : 'bg-[#131720] text-gray-500'}">
+                                    ${claimed ? 'รับแล้ว' : done ? 'รับรางวัล' : 'กำลังทำ'}
+                                </button>
                             </div>
                         </div>
                     `;
@@ -3935,8 +3940,8 @@
             const weeklyList = document.getElementById('weekly-missions-list');
             if (weeklyList) {
                 const wMissions = [
-                    { id: 'w_profit', title: 'เก็บกำไรสะสมรายสัปดาห์ $50,000', cur: mp.weeklyProfitCollected || 0, target: 50000, rewardMoney: 30000, rewardXp: 250 },
-                    { id: 'w_restock', title: 'เติมสินค้าสะสมรายสัปดาห์ 5 ครั้ง', cur: mp.weeklyRestockCount || 0, target: 5, rewardMoney: 25000, rewardXp: 220 }
+                    { id: 'w_profit', title: 'เก็บกำไรสะสมครบ $100,000', cur: mp.weeklyProfitCollected || 0, target: 100000, rewardMoney: 45000, rewardXp: 300 },
+                    { id: 'w_restock', title: 'เติมสินค้ารวม 10 ครั้งในสัปดาห์', cur: mp.weeklyRestockCount || 0, target: 10, rewardMoney: 30000, rewardXp: 250 }
                 ];
                 weeklyList.innerHTML = wMissions.map(m => {
                     const done = m.cur >= m.target;
@@ -3949,330 +3954,294 @@
                                 <span class="text-[10px] text-cyan-300 font-bold tabular-nums">${formatCommaNumber(m.cur)}/${formatCommaNumber(m.target)}</span>
                             </div>
                             <div class="w-full h-1.5 rounded-full bg-[#0B0E14] overflow-hidden">
-                                <div class="h-full bg-cyan-400" style="width:${pct}%"></div>
+                                <div class="h-full bg-cyan-400" style="width: ${pct}%"></div>
                             </div>
                             <div class="flex items-center justify-between text-[10px]">
-                                <span class="text-emerald-300">+$${formatCommaNumber(m.rewardMoney)} • +${m.rewardXp} XP</span>
-                                ${claimed
-                                    ? `<span class="text-gray-400 font-bold">รับแล้ว</span>`
-                                    : `<button type="button" ${done ? '' : 'disabled'} onclick="claimMissionReward('${m.id}', ${m.rewardMoney}, ${m.rewardXp})"
-                                        class="px-2 py-0.5 rounded-md font-extrabold ${done ? 'bg-cyan-400 text-black hover:bg-cyan-300' : 'bg-[#222834] text-gray-500 cursor-not-allowed'}">รับรางวัล</button>`}
+                                <span class="text-emerald-300">รางวัล: +$${formatCommaNumber(m.rewardMoney)} & +${m.rewardXp} XP</span>
+                                <button type="button" ${!done || claimed ? 'disabled' : ''} onclick="claimHubMissionReward('${m.id}', ${m.rewardMoney}, ${m.rewardXp}, event)"
+                                    class="px-2 py-0.5 rounded-md font-extrabold ${claimed ? 'bg-gray-700 text-gray-400' : done ? 'bg-cyan-400 text-black' : 'bg-[#131720] text-gray-500'}">
+                                    ${claimed ? 'รับแล้ว' : done ? 'รับรางวัล' : 'กำลังทำ'}
+                                </button>
                             </div>
                         </div>
                     `;
                 }).join('');
             }
 
-            const today = getTodayBkkKey();
             const streak = getAndUpdateDailyStreak();
             const streakBadge = document.getElementById('daily-reward-streak-badge');
-            const rewardBtn = document.getElementById('claim-daily-reward-btn');
+            const claimDailyBtn = document.getElementById('claim-daily-reward-btn');
+            const todayKey = getTodayBkkKey();
+            const dailyClaimed = settings.dailyRewardClaimedDate === todayKey;
             if (streakBadge) streakBadge.textContent = `ต่อเนื่อง ${streak} วัน`;
-            if (rewardBtn) {
-                const already = settings.dailyRewardClaimedDate === today;
-                rewardBtn.disabled = already;
-                rewardBtn.textContent = already ? 'รับโบนัสประจำวันของวันนี้แล้ว' : 'รับโบนัสประจำวัน (+$15,000 & +80 XP)';
-            }
-
-            const boxStatus = document.getElementById('mystery-box-status');
-            const boxBtn = document.getElementById('open-mystery-box-btn');
-            if (boxStatus && boxBtn) {
-                const used = settings.mysteryBoxClaimedDate === today;
-                boxStatus.textContent = used ? 'เปิดแล้ววันนี้' : 'พร้อมเปิด';
-                boxBtn.disabled = used;
-            }
-
-            const wheelStatus = document.getElementById('lucky-wheel-status');
-            const wheelBtn = document.getElementById('spin-lucky-wheel-btn');
-            if (wheelStatus && wheelBtn) {
-                const used = settings.luckyWheelClaimedDate === today;
-                wheelStatus.textContent = used ? 'หมุนแล้ววันนี้' : '1 สิทธิ์/วัน';
-                wheelBtn.disabled = used;
+            if (claimDailyBtn) {
+                claimDailyBtn.disabled = dailyClaimed;
+                claimDailyBtn.innerHTML = dailyClaimed
+                    ? `<i class="fa-solid fa-circle-check mr-1"></i>รับโบนัสประจำวันนี้เรียบร้อยแล้ว`
+                    : `<i class="fa-solid fa-gift mr-1"></i>รับโบนัสประจำวัน (+$${formatCommaNumber(15000 + streak * 2000)} & +80 XP)`;
             }
 
             const mapPinsEl = document.getElementById('glendale-city-map-pins');
             if (mapPinsEl) {
-                if (businesses.length === 0) {
-                    mapPinsEl.innerHTML = `<div class="col-span-full text-gray-400 text-center py-4">ยังไม่มีกิจการบนแผนที่เมือง Glendale</div>`;
-                } else {
-                    mapPinsEl.innerHTML = businesses.map((b, idx) => {
-                        const isRealty = b.category === 'realty';
-                        const hasProfit = (Number(b.profit) || 0) > 0;
-                        return `
-                            <div class="p-2.5 rounded-xl bg-[#131720] border border-[#2D3545] hover:border-cyan-400/60 flex items-center justify-between gap-2">
-                                <div class="min-w-0">
-                                    <div class="font-extrabold text-white truncate flex items-center gap-1.5">
-                                        <span class="w-2 h-2 rounded-full bg-amber-300 building-light-dot"></span>
-                                        <span>${escapeHtml(b.name)}</span>
-                                    </div>
-                                    <div class="text-[10px] text-gray-400">${isRealty ? 'โซนอสังหาฯ Glendale' : `โซนการค้า #${idx + 1} • สต็อก ${formatCommaNumber(b.stock)}`}</div>
-                                </div>
-                                <button type="button" onclick="${isRealty ? `openEditBusinessModal('${b.id}')` : `restockBusiness('${b.id}')`}"
-                                    class="px-2 py-1 rounded-lg text-[10px] font-extrabold shrink-0 ${hasProfit ? 'bg-emerald-400 text-black' : 'bg-amber-500 text-black'}">
-                                    ${isRealty ? 'จัดการ' : 'เติมของ'}
-                                </button>
+                mapPinsEl.innerHTML = businesses.map(b => {
+                    const isRealty = b.category === 'realty';
+                    const prog = isRealty ? null : getProdCountdownProgress(b);
+                    const statusLabel = isRealty
+                        ? `ค่าเช่า $${formatCommaNumber(b.rent || 0)}`
+                        : `เติมของ ${formatDurationHMS(prog.rem)}`;
+                    return `
+                        <button type="button" onclick="openEditBusinessModal('${b.id}')"
+                            class="p-2.5 rounded-xl bg-[#1A1F29] hover:bg-[#222834] border border-[#2D3545] flex items-center justify-between gap-2 text-left transition">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="building-light-dot w-2.5 h-2.5 rounded-full ${isRealty ? 'bg-sky-400' : 'bg-amber-400'} shrink-0"></span>
+                                <span class="font-bold text-white truncate">${escapeHtml(b.name)}</span>
                             </div>
-                        `;
-                    }).join('');
-                }
+                            <span class="text-[10px] font-extrabold ${isRealty ? 'text-sky-300' : 'text-amber-300'} shrink-0">${statusLabel}</span>
+                        </button>
+                    `;
+                }).join('') || '<div class="text-gray-400">ยังไม่มีหมุดกิจการบนแผนที่</div>';
             }
 
             const officeEl = document.getElementById('tycoon-office-summary');
             if (officeEl) {
+                const rank = settings.lastKnownRank || 'Glendale Tycoon';
                 officeEl.innerHTML = `
-                    <div class="font-bold text-amber-300">ยศปัจจุบัน: ${escapeHtml(settings.lastKnownRank || 'Glendale Tycoon')}</div>
-                    <div class="text-gray-300">ผู้บริหาร: ${escapeHtml(settings.characterName || 'Mr Boonperm')}</div>
-                    <div class="text-gray-400">กิจการในพอร์ต: ${businesses.length} แห่ง</div>
+                    <div class="font-bold text-amber-300">• สำนักงานใหญ่: ${escapeHtml(rank)} Penthouse</div>
+                    <div class="text-gray-300">• เจ้าของอาณาจักร: ${escapeHtml(settings.characterName || 'Mr Boonperm')}</div>
+                    <div class="text-emerald-300">• จำนวนสาขาในเครือ: ${businesses.length} แห่ง</div>
                 `;
             }
 
-            const newsFeed = document.getElementById('glendale-news-feed');
-            if (newsFeed) {
+            const boxBtn = document.getElementById('open-mystery-box-btn');
+            const boxStatus = document.getElementById('mystery-box-status');
+            const boxDone = settings.mysteryBoxClaimedDate === todayKey;
+            if (boxBtn) boxBtn.disabled = boxDone;
+            if (boxStatus) boxStatus.textContent = boxDone ? 'เปิดแล้ววันนี้' : 'พร้อมเปิด';
+
+            const wheelBtn = document.getElementById('spin-lucky-wheel-btn');
+            const wheelStatus = document.getElementById('lucky-wheel-status');
+            const wheelDone = settings.luckyWheelClaimedDate === todayKey;
+            if (wheelBtn) wheelBtn.disabled = wheelDone;
+            if (wheelStatus) wheelStatus.textContent = wheelDone ? 'หมุนแล้ววันนี้' : '1 สิทธิ์/วัน';
+
+            const newsEl = document.getElementById('glendale-news-feed');
+            if (newsEl) {
                 const newsItems = [
-                    `ยอดกำไรสุทธิสะสมรวมของเมือง Glendale อยู่ที่ $${formatCommaNumber(businesses.reduce((s, b) => s + (Number(b.profit) || 0), 0))}`,
-                    `รอบเก็บค่าเช่าอสังหาฯ อัตโนมัติทุกวันจันทร์ 07:00 น. และชำระภาษีวันพุธ 23:40 น.`,
-                    `สถานะกิจการในระบบ: ${businesses.length} แห่ง พร้อมใช้งานตลอด 24 ชม.`
+                    'เศรษฐกิจย่านชายหาด Glendale คึกคัก ยอดจับจ่ายร้านค้าเพิ่มขึ้นต่อเนื่อง',
+                    'สำนักงานภาษีเมือง Glendale แจ้งเตือนกำหนดชำระภาษีอสังหาฯ ทุกวันพุธ 23:40 น.',
+                    `เจ้าพ่อ ${escapeHtml(settings.characterName || 'Mr Boonperm')} ครองตำแหน่ง ${escapeHtml(settings.lastKnownRank || 'Glendale Tycoon')}`
                 ];
-                newsFeed.innerHTML = newsItems.map(n => `<div class="p-2 rounded-lg bg-[#1A1F29] text-gray-200 text-[11px]">• ${escapeHtml(n)}</div>`).join('');
+                newsEl.innerHTML = newsItems.map(n => `<div class="p-2 rounded-lg bg-[#1A1F29] text-gray-200 border border-[#2D3545]">• ${n}</div>`).join('');
             }
 
-            const timelineFeed = document.getElementById('empire-timeline-feed');
-            if (timelineFeed) {
-                const tl = Array.isArray(settings.empireTimeline) && settings.empireTimeline.length > 0
-                    ? settings.empireTimeline
-                    : [{ time: today, text: 'เริ่มต้นบริหารอาณาจักรธุรกิจแห่งเมือง Glendale' }];
-                timelineFeed.innerHTML = tl.map(item => `
-                    <div class="p-2 rounded-lg bg-[#1A1F29] text-[11px]">
-                        <div class="text-[10px] text-sky-300 font-bold">${escapeHtml(item.time)}</div>
-                        <div class="text-gray-200">${escapeHtml(item.text)}</div>
-                    </div>
-                `).join('');
+            const timelineEl = document.getElementById('empire-timeline-feed');
+            if (timelineEl) {
+                const list = Array.isArray(settings.empireTimeline) ? settings.empireTimeline : [];
+                timelineEl.innerHTML = list.length
+                    ? list.map(t => `<div class="p-2 rounded-lg bg-[#1A1F29] border border-[#2D3545]"><span class="text-sky-300 font-bold">[${escapeHtml(t.time)}]</span> <span class="text-gray-200">${escapeHtml(t.text)}</span></div>`).join('')
+                    : '<div class="text-gray-400">ยังไม่มีบันทึกเหตุการณ์ล่าสุด</div>';
             }
 
             const trophyEl = document.getElementById('trophy-and-secret-list');
             if (trophyEl) {
                 const secrets = Array.isArray(settings.unlockedSecrets) ? settings.unlockedSecrets : [];
-                trophyEl.innerHTML = `
-                    <div class="p-2 rounded-lg bg-[#1A1F29] text-[11px] ${secrets.includes('big_payout') ? 'text-yellow-300 font-bold' : 'text-gray-400'}">
-                        <i class="fa-solid fa-crown mr-1"></i>ความสำเร็จลับ #1: ${secrets.includes('big_payout') ? 'กวาดกำไรก้อนโต $50,000+ (ปลดล็อกแล้ว)' : '??? (เงื่อนไขลับ)'}
-                    </div>
-                    <div class="p-2 rounded-lg bg-[#1A1F29] text-[11px] ${secrets.includes('night_owl') ? 'text-yellow-300 font-bold' : 'text-gray-400'}">
-                        <i class="fa-solid fa-moon mr-1"></i>ความสำเร็จลับ #2: ${secrets.includes('night_owl') ? 'เจ้าพ่อกะดึก Glendale (ปลดล็อกแล้ว)' : '??? (เงื่อนไขลับ)'}
-                    </div>
-                `;
+                const secretDefs = [
+                    { id: 'big_payout', title: 'มือทองกวาดกำไรก้อนโต', desc: 'เก็บกำไร $50,000+ ในคลิกเดียว' },
+                    { id: 'night_owl', title: 'เจ้าพ่อกะดึก Glendale', desc: 'บริหารกิจการช่วง 01:00 - 04:00 น.' }
+                ];
+                trophyEl.innerHTML = secretDefs.map(s => {
+                    const unlocked = secrets.includes(s.id);
+                    return `
+                        <div class="p-2 rounded-lg border ${unlocked ? 'bg-yellow-500/15 border-yellow-400/50 text-yellow-200' : 'bg-[#1A1F29] border-[#2D3545] text-gray-400'}">
+                            <div class="font-bold"><i class="fa-solid ${unlocked ? 'fa-trophy text-yellow-300' : 'fa-lock'} mr-1"></i>${escapeHtml(s.title)}</div>
+                            <div class="text-[10px] opacity-85">${escapeHtml(s.desc)}</div>
+                        </div>
+                    `;
+                }).join('');
             }
         }
 
-        function claimMissionReward(missionId, moneyReward, xpReward) {
+        function claimHubMissionReward(missionId, rewardMoney, rewardXp, sourceEvent = null) {
             settings.claimedMissions = settings.claimedMissions || {};
             if (settings.claimedMissions[missionId]) return;
             settings.claimedMissions[missionId] = true;
-            settings.playerMoney = (Number(settings.playerMoney) || 0) + moneyReward;
-            grantPlayerXp(xpReward, 'สำเร็จภารกิจ');
-            appendEmpireTimeline(`รับรางวัลภารกิจ +$${formatCommaNumber(moneyReward)} & +${xpReward} XP`);
+            settings.playerMoney = (Number(settings.playerMoney) || 0) + rewardMoney;
+            grantPlayerXp(rewardXp, 'สำเร็จภารกิจ');
+            appendEmpireTimeline(`รับรางวัลภารกิจ +$${formatCommaNumber(rewardMoney)}`);
             saveData();
             renderAll();
-            spawnFloatingCashPop(moneyReward);
+            spawnFloatingCashPop(rewardMoney, sourceEvent);
             playNotificationChime('collect');
         }
 
-        function claimDailyCheckinReward(ev = null) {
-            const today = getTodayBkkKey();
-            if (settings.dailyRewardClaimedDate === today) return;
-            settings.dailyRewardClaimedDate = today;
-            const bonusMoney = 15000;
-            const bonusXp = 80;
-            settings.playerMoney = (Number(settings.playerMoney) || 0) + bonusMoney;
-            grantPlayerXp(bonusXp, 'โบนัสเข้าใช้งานประจำวัน');
-            appendEmpireTimeline(`รับ Daily Check-in Reward +$${formatCommaNumber(bonusMoney)}`);
+        function claimDailyCheckinReward(sourceEvent = null) {
+            const todayKey = getTodayBkkKey();
+            if (settings.dailyRewardClaimedDate === todayKey) return;
+            const streak = getAndUpdateDailyStreak();
+            const bonus = 15000 + streak * 2000;
+            settings.dailyRewardClaimedDate = todayKey;
+            settings.playerMoney = (Number(settings.playerMoney) || 0) + bonus;
+            grantPlayerXp(80, 'Daily Check-in');
+            appendEmpireTimeline(`รับโบนัสเช็กอินประจำวัน +$${formatCommaNumber(bonus)}`);
             saveData();
             renderAll();
-            spawnFloatingCashPop(bonusMoney, ev);
+            spawnFloatingCashPop(bonus, sourceEvent);
+            launchCelebrationConfetti();
             playNotificationChime('collect');
+            showToast(`รับโบนัสประจำวัน +$${formatCommaNumber(bonus)} และ +80 XP แล้ว!`, 'success');
         }
 
-        function openDailyMysteryBox(ev = null) {
-            const today = getTodayBkkKey();
-            if (settings.mysteryBoxClaimedDate === today) return;
-            settings.mysteryBoxClaimedDate = today;
+        function openDailyMysteryBox(sourceEvent = null) {
+            const todayKey = getTodayBkkKey();
+            if (settings.mysteryBoxClaimedDate === todayKey) return;
+            settings.mysteryBoxClaimedDate = todayKey;
             const prizes = [
-                { label: 'เงินสดโบนัส $20,000 + 100 XP', money: 20000, gold: 0, xp: 100 },
-                { label: 'ทอง 25 ทอง + $10,000', money: 10000, gold: 25, xp: 60 },
-                { label: 'โบนัสใหญ่เจ้าพ่อ $35,000 + 150 XP', money: 35000, gold: 10, xp: 150 }
+                { label: 'เงินสดโบนัส +$25,000', money: 25000, xp: 60 },
+                { label: 'แจ็กพอตเงินสด +$50,000', money: 50000, xp: 100 },
+                { label: 'โบนัสทองคำ +15 ทอง & +$15,000', money: 15000, gold: 15, xp: 80 }
             ];
             const pick = prizes[Math.floor(Math.random() * prizes.length)];
-            settings.playerMoney = (Number(settings.playerMoney) || 0) + pick.money;
-            settings.playerGold = (Number(settings.playerGold) || 0) + pick.gold;
-            grantPlayerXp(pick.xp, 'กล่องสุ่มประจำวัน');
+            settings.playerMoney = (Number(settings.playerMoney) || 0) + (pick.money || 0);
+            if (pick.gold) settings.playerGold = (Number(settings.playerGold) || 0) + pick.gold;
             const resEl = document.getElementById('mystery-box-result');
-            if (resEl) resEl.textContent = `ได้รับ: ${pick.label}!`;
+            if (resEl) resEl.textContent = `ยินดีด้วย! คุณได้รับ ${pick.label}`;
+            grantPlayerXp(pick.xp, 'Mystery Box');
             appendEmpireTimeline(`เปิด Mystery Box ได้รับ ${pick.label}`);
             saveData();
             renderAll();
-            spawnFloatingCashPop(pick.money, ev);
+            spawnFloatingCashPop(pick.money || 0, sourceEvent);
             launchCelebrationConfetti();
             playNotificationChime('collect');
         }
 
-        function spinDailyLuckyWheel(ev = null) {
-            const today = getTodayBkkKey();
-            if (settings.luckyWheelClaimedDate === today) return;
-            settings.luckyWheelClaimedDate = today;
+        function spinDailyLuckyWheel(sourceEvent = null) {
+            const todayKey = getTodayBkkKey();
+            if (settings.luckyWheelClaimedDate === todayKey) return;
+            settings.luckyWheelClaimedDate = todayKey;
             const disc = document.getElementById('lucky-wheel-disc');
             if (disc && !settings.reducedMotion) {
                 disc.classList.remove('wheel-spinning');
                 void disc.offsetWidth;
                 disc.classList.add('wheel-spinning');
             }
-            const slices = [
-                { label: 'รับ $18,000 + 90 XP', money: 18000, xp: 90 },
-                { label: 'รับ $25,000 + 120 XP', money: 25000, xp: 120 },
-                { label: 'รับ $12,000 + 150 XP', money: 12000, xp: 150 }
+            const rewards = [
+                { label: 'เงินสด +$20,000', money: 20000, xp: 50 },
+                { label: 'เงินสด +$35,000', money: 35000, xp: 90 },
+                { label: 'ซูเปอร์โบนัส +$60,000', money: 60000, xp: 150 }
             ];
-            const pick = slices[Math.floor(Math.random() * slices.length)];
-            settings.playerMoney = (Number(settings.playerMoney) || 0) + pick.money;
-            grantPlayerXp(pick.xp, 'วงล้อเสี่ยงโชค');
-            const resEl = document.getElementById('lucky-wheel-result');
-            if (resEl) resEl.textContent = `ผลวงล้อ: ${pick.label}`;
-            appendEmpireTimeline(`หมุน Lucky Wheel ได้รับ ${pick.label}`);
-            saveData();
-            renderAll();
-            spawnFloatingCashPop(pick.money, ev);
-            playNotificationChime('collect');
+            const pick = rewards[Math.floor(Math.random() * rewards.length)];
+            setTimeout(() => {
+                settings.playerMoney = (Number(settings.playerMoney) || 0) + pick.money;
+                const resEl = document.getElementById('lucky-wheel-result');
+                if (resEl) resEl.textContent = `ผลวงล้อ: คุณได้รับ ${pick.label}!`;
+                grantPlayerXp(pick.xp, 'Lucky Wheel');
+                appendEmpireTimeline(`หมุน Lucky Wheel ได้รับ ${pick.label}`);
+                saveData();
+                renderAll();
+                spawnFloatingCashPop(pick.money, sourceEvent);
+                playNotificationChime('collect');
+            }, settings.reducedMotion ? 50 : 900);
         }
 
-        function tickCountdowns() {
-            const taxMs = getNextTaxDeadlineMs();
-            const taxText = formatTaxCountdownText(taxMs);
-            const navTax = document.getElementById('navbar-tax-countdown');
-            if (navTax) navTax.textContent = taxText;
+        function updateLiveTimers() {
+            const taxEl = document.getElementById('navbar-tax-countdown');
+            const taxText = formatTaxCountdownText(getNextTaxDeadlineMs());
+            if (taxEl) taxEl.textContent = taxText;
 
-            const monText = formatTaxCountdownText(taxMs);
-            const wedText = formatTaxCountdownText(getNextWednesdayTaxDeadlineMs());
-            const schedMon = document.getElementById('schedule-mon-countdown');
-            const schedWed = document.getElementById('schedule-wed-countdown');
-            if (schedMon) schedMon.textContent = monText;
-            if (schedWed) schedWed.textContent = wedText;
+            const monEl = document.getElementById('schedule-mon-countdown');
+            const wedEl = document.getElementById('schedule-wed-countdown');
+            if (monEl) monEl.textContent = taxText;
+            if (wedEl) wedEl.textContent = formatTaxCountdownText(getNextWednesdayTaxDeadlineMs());
 
+            processAutoRealtyRentCollection();
+            processAutoRealtyWednesdayTax();
+            checkDailyLoginEventPopup();
+
+            let stateChanged = false;
             businesses.forEach(biz => {
                 if (biz.category === 'realty') {
-                    const rentEl = document.getElementById(`realty-auto-rent-countdown-${biz.id}`);
-                    if (rentEl) rentEl.textContent = monText;
-                    const wedEl = document.getElementById(`realty-wed-tax-countdown-${biz.id}`);
-                    if (wedEl) wedEl.textContent = wedText;
+                    const realtyTimerEl = document.getElementById(`realty-auto-rent-countdown-${biz.id}`);
+                    if (realtyTimerEl) {
+                        realtyTimerEl.textContent = taxText;
+                    }
+                    const wedTaxTimerEl = document.getElementById(`realty-wed-tax-countdown-${biz.id}`);
+                    if (wedTaxTimerEl) {
+                        wedTaxTimerEl.textContent = formatTaxCountdownText(getNextWednesdayTaxDeadlineMs());
+                    }
                     return;
                 }
-                const progress = getProdCountdownProgress(biz);
+                const prog = getProdCountdownProgress(biz);
                 const timerEl = document.getElementById(`biz-prod-timer-${biz.id}`);
                 const barEl = document.getElementById(`biz-prod-bar-${biz.id}`);
                 const boxEl = document.getElementById(`biz-prod-box-${biz.id}`);
 
                 if (timerEl) {
-                    timerEl.textContent = formatDurationHMS(progress.rem);
-                    timerEl.className = `font-extrabold text-sm tabular-nums ${progress.textClass}`;
+                    timerEl.textContent = formatDurationHMS(prog.rem);
+                    timerEl.className = `font-extrabold text-sm tabular-nums ${prog.textClass}`;
                 }
                 if (barEl) {
-                    barEl.style.width = `${progress.pct}%`;
-                    barEl.className = `h-full progress-striped transition-all duration-500 ${progress.barClass}`;
+                    barEl.style.width = `${prog.pct}%`;
+                    barEl.className = `h-full progress-striped transition-all duration-500 ${prog.barClass}`;
                 }
                 if (boxEl) {
-                    boxEl.className = progress.boxClass;
+                    boxEl.className = prog.boxClass;
                 }
 
-                if (progress.rem <= 0 && !biz.alertedProdZero) {
+                if (prog.rem === 0 && !biz.alertedProdZero) {
                     biz.alertedProdZero = true;
+                    stateChanged = true;
                     playNotificationChime('alert');
-                    showToast(`ครบเวลาเติมสินค้าของ "${biz.name}" แล้ว!`, 'warning');
-                    saveData();
+                    showToast(`ถึงเวลาเติมสินค้า "${biz.name}" แล้ว!`, 'warning');
                 }
             });
 
-            processAutoRealtyRentCollection();
-            processAutoRealtyWednesdayTax();
-            checkDailyLoginEventPopup();
-            updateBangkokClockDisplay();
-            updateGlendaleBannerTimeVibe();
+            if (stateChanged) {
+                saveData();
+            }
         }
 
         function renderAll() {
             renderHeaderInputs();
+            updateTycoonRankUI();
             renderSummaryCards();
+            updateDashboardEnhancements();
             renderCategoryTabs();
             renderBusinessesGrid();
-            updateTycoonRankUI();
-            updateDashboardEnhancements();
-            tickCountdowns();
-        }
-
-        function playGameLoadingScreen() {
-            try {
-                const loader = document.getElementById('game-loading-screen');
-                if (!loader) return;
-                if (settings.reducedMotion) {
-                    loader.style.display = 'none';
-                    return;
-                }
-                const bar = document.getElementById('game-loading-bar');
-                const pctText = document.getElementById('game-loading-pct');
-                let progress = 0;
-                const interval = setInterval(() => {
-                    progress = Math.min(100, progress + Math.floor(14 + Math.random() * 22));
-                    if (bar) bar.style.width = `${progress}%`;
-                    if (pctText) pctText.textContent = `${progress}%`;
-                    if (progress >= 100) {
-                        clearInterval(interval);
-                        setTimeout(() => {
-                            loader.style.opacity = '0';
-                            loader.style.pointerEvents = 'none';
-                            setTimeout(() => {
-                                loader.style.display = 'none';
-                            }, 450);
-                        }, 220);
-                    }
-                }, 95);
-            } catch (_) {}
-        }
-
-        function triggerButtonRipple(event) {
-            try {
-                if (settings.reducedMotion) return;
-                const btn = event?.target?.closest('button, .tactile-btn, .empire-nav-item');
-                if (!btn) return;
-                const rect = btn.getBoundingClientRect();
-                const ripple = document.createElement('span');
-                const size = Math.max(rect.width, rect.height) || 48;
-                ripple.style.position = 'absolute';
-                ripple.style.width = `${size}px`;
-                ripple.style.height = `${size}px`;
-                ripple.style.left = `${(event.clientX || rect.left + rect.width / 2) - rect.left - size / 2}px`;
-                ripple.style.top = `${(event.clientY || rect.top + rect.height / 2) - rect.top - size / 2}px`;
-                ripple.style.borderRadius = '9999px';
-                ripple.style.background = 'rgba(255, 255, 255, 0.28)';
-                ripple.style.pointerEvents = 'none';
-                ripple.style.transform = 'scale(0)';
-                ripple.style.transition = 'transform 0.45s ease-out, opacity 0.45s ease-out';
-                if (getComputedStyle(btn).position === 'static') {
-                    btn.style.position = 'relative';
-                }
-                btn.appendChild(ripple);
-                requestAnimationFrame(() => {
-                    ripple.style.transform = 'scale(1.8)';
-                    ripple.style.opacity = '0';
-                });
-                setTimeout(() => ripple.remove(), 480);
-            } catch (_) {}
+            updateLiveTimers();
         }
 
         window.addEventListener('DOMContentLoaded', () => {
+            const loader = document.getElementById('game-loading-screen');
+            const loadBar = document.getElementById('game-loading-bar');
+            const loadPct = document.getElementById('game-loading-pct');
+            if (loader && loadBar && loadPct) {
+                let p = 0;
+                const iv = setInterval(() => {
+                    p = Math.min(100, p + Math.floor(Math.random() * 26) + 18);
+                    loadBar.style.width = `${p}%`;
+                    loadPct.textContent = `${p}%`;
+                    if (p >= 100) {
+                        clearInterval(iv);
+                        setTimeout(() => {
+                            loader.style.opacity = '0';
+                            setTimeout(() => loader.remove(), 450);
+                        }, 180);
+                    }
+                }, 90);
+            }
+
             loadData();
+            renderAll();
+            checkWelcomeBackDigest();
+            updateGlendaleBannerTimeVibe();
+            updateBangkokClockDisplay();
             initAmbientParticles();
             setupCoolismDraggable();
-            checkWelcomeBackDigest();
-            renderAll();
             checkHomeEntryDailyEventPopup();
-            playGameLoadingScreen();
-            document.addEventListener('pointerdown', triggerButtonRipple, { passive: true });
-            setInterval(tickCountdowns, 1000);
+            setInterval(updateLiveTimers, 1000);
+            setInterval(updateBangkokClockDisplay, 1000);
+            setInterval(updateGlendaleBannerTimeVibe, 60000);
+            document.addEventListener('click', initAudioContext, { once: true });
         });
     </script>
 </body>
