@@ -3360,6 +3360,29 @@
             };
         }
 
+        function getShopLiveMetrics(biz) {
+            const maxStock = 120;
+            const maxSold = 96;
+            const duration = DEFAULT_PROD_DURATION_MS;
+            const endsAt = Number(biz.prodEndsAt) || Date.now();
+            const rem = Math.max(0, Math.min(duration, endsAt - Date.now()));
+            const remainingRatio = rem / duration;
+
+            const currentStock = Math.min(maxStock, Math.max(0, Math.round(maxStock * remainingRatio)));
+            const baseSold = Math.max(0, Number(biz.sold) || 0);
+            const soldSinceCycle = Math.round(maxSold * (1 - remainingRatio));
+            const currentSold = Math.min(maxSold, Math.max(0, baseSold + soldSinceCycle));
+
+            return {
+                stock: currentStock,
+                maxStock,
+                stockPct: Math.min(100, Math.round((currentStock / maxStock) * 100)),
+                sold: currentSold,
+                maxSold,
+                soldPct: Math.min(100, Math.round((currentSold / maxSold) * 100))
+            };
+        }
+
         function triggerGoldSweepOnElement(el) {
             if (!el || settings.reducedMotion) return;
             el.classList.remove('gold-sweeping');
@@ -3398,43 +3421,46 @@
         function restockBusiness(id) {
             const biz = businesses.find(b => b.id === id);
             if (!biz || biz.category === 'realty') return;
-            const maxStock = Math.max(1, Number(biz.maxStock) || 120);
-            const duration = Math.max(1000, Number(biz.prodDurationMs) || DEFAULT_PROD_DURATION_MS);
+            const maxStock = 120;
+            const duration = DEFAULT_PROD_DURATION_MS;
+            biz.maxStock = maxStock;
             biz.stock = maxStock;
+            biz.prodDurationMs = duration;
             biz.prodEndsAt = Date.now() + duration;
             biz.alertedProdZero = false;
+            biz.balance = Math.max(0, (Number(biz.balance) || 0) - 6000);
 
             settings.missionProgress = settings.missionProgress || { restockCount: 0, collectCount: 0, weeklyProfitCollected: 0, weeklyRestockCount: 0 };
             settings.missionProgress.restockCount = (settings.missionProgress.restockCount || 0) + 1;
             settings.missionProgress.weeklyRestockCount = (settings.missionProgress.weeklyRestockCount || 0) + 1;
 
             grantPlayerXp(40, `เติมสินค้า ${biz.name}`);
-            appendEmpireTimeline(`เติมสินค้าเต็มคลังให้ "${biz.name}"`);
+            appendEmpireTimeline(`เติมสินค้าเต็มคลังให้ "${biz.name}" (-$6,000 ยอดกิจการ)`);
             saveData();
             renderAll();
             playNotificationChime('restock');
-            showToast(`เติมสินค้า "${biz.name}" เต็ม ${formatCommaNumber(maxStock)} ชิ้นแล้ว`, 'success');
+            showToast(`เติมสินค้า "${biz.name}" เต็ม 120 ชิ้น (หักยอดกิจการ $6,000 และเริ่มนับถอยหลัง 5 ชม.)`, 'success');
         }
 
         function sellBusinessProduct(id) {
             const biz = businesses.find(b => b.id === id);
             if (!biz || biz.category === 'realty') return;
-            const stock = Math.max(0, Number(biz.stock) || 0);
-            if (stock <= 0) {
-                showToast('สินค้าในคลังหมด กรุณากดเติมสินค้าก่อน', 'warning');
-                return;
-            }
-            const sellStep = Math.min(stock, Math.max(1, Math.round((Number(biz.maxSold) || 96) / 4)));
-            biz.stock = stock - sellStep;
-            biz.sold = (Number(biz.sold) || 0) + sellStep;
-            const earned = sellStep * 150;
-            biz.profit = (Number(biz.profit) || 0) + earned;
+            const duration = Math.max(1000, Number(biz.prodDurationMs) || DEFAULT_PROD_DURATION_MS);
+            const endsAt = Number(biz.prodEndsAt) || Date.now();
+            const rem = Math.max(0, Math.min(duration, endsAt - Date.now()));
+            const soldSinceCycle = Math.round(96 * (1 - (rem / duration)));
+
+            biz.maxSold = 96;
+            biz.sold = -soldSinceCycle;
+            biz.balance = (Number(biz.balance) || 0) + 18900;
+
             grantPlayerXp(25, `ขายสินค้า ${biz.name}`);
+            appendEmpireTimeline(`ขายสินค้า "${biz.name}" (+$18,900 ยอดกิจการ)`);
             saveData();
             renderAll();
-            triggerGoldSweepOnElement(document.getElementById('summary-total-profit'));
+            triggerGoldSweepOnElement(document.getElementById('summary-total-balance'));
             playNotificationChime('default');
-            showToast(`บันทึกยอดขาย "${biz.name}" +${sellStep} ชิ้น (กำไร +$${formatCommaNumber(earned)})`, 'success');
+            showToast(`ขายสินค้า "${biz.name}" สำเร็จ! ยอดกิจการ +$18,900 (ยอดขายรีเซ็ตเป็น 0/96)`, 'success');
         }
 
         function renderBusinessesGrid() {
@@ -3555,13 +3581,13 @@
                         </div>
                     `;
                 }
-
-                const stock = Math.max(0, Number(biz.stock) || 0);
-                const maxStock = Math.max(1, Number(biz.maxStock) || 120);
-                const sold = Math.max(0, Number(biz.sold) || 0);
-                const maxSold = Math.max(1, Number(biz.maxSold) || 96);
-                const stockPct = Math.min(100, Math.round((stock / maxStock) * 100));
-                const soldPct = Math.min(100, Math.round((sold / maxSold) * 100));
+                const liveMetrics = getShopLiveMetrics(biz);
+                const stock = liveMetrics.stock;
+                const maxStock = liveMetrics.maxStock;
+                const sold = liveMetrics.sold;
+                const maxSold = liveMetrics.maxSold;
+                const stockPct = liveMetrics.stockPct;
+                const soldPct = liveMetrics.soldPct;
                 const prog = getProdCountdownProgress(biz);
 
                 return `
@@ -3592,20 +3618,20 @@
                                 <div class="space-y-1">
                                     <div class="flex justify-between text-[11px]">
                                         <span class="text-gray-400">สินค้าคงคลัง</span>
-                                        <span class="font-bold text-amber-300 tabular-nums">${formatCommaNumber(stock)} / ${formatCommaNumber(maxStock)}</span>
+                                        <span id="biz-stock-text-${biz.id}" class="font-bold text-amber-300 tabular-nums">${formatCommaNumber(stock)} / ${formatCommaNumber(maxStock)}</span>
                                     </div>
                                     <div class="w-full h-2 rounded-full bg-[#0B0E14] overflow-hidden border border-[#2D3545]">
-                                        <div class="h-full bg-gradient-to-r from-amber-500 to-yellow-300" style="width: ${stockPct}%"></div>
+                                        <div id="biz-stock-bar-${biz.id}" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300" style="width: ${stockPct}%"></div>
                                     </div>
                                 </div>
 
                                 <div class="space-y-1">
                                     <div class="flex justify-between text-[11px]">
                                         <span class="text-gray-400">ยอดขายรอบนี้</span>
-                                        <span class="font-bold text-cyan-300 tabular-nums">${formatCommaNumber(sold)} / ${formatCommaNumber(maxSold)}</span>
+                                        <span id="biz-sold-text-${biz.id}" class="font-bold text-cyan-300 tabular-nums">${formatCommaNumber(sold)} / ${formatCommaNumber(maxSold)}</span>
                                     </div>
                                     <div class="w-full h-2 rounded-full bg-[#0B0E14] overflow-hidden border border-[#2D3545]">
-                                        <div class="h-full bg-gradient-to-r from-sky-500 to-cyan-300" style="width: ${soldPct}%"></div>
+                                        <div id="biz-sold-bar-${biz.id}" class="h-full bg-gradient-to-r from-sky-500 to-cyan-300" style="width: ${soldPct}%"></div>
                                     </div>
                                 </div>
 
@@ -3695,6 +3721,8 @@
         }
 
         function restockAndSellBusiness(id) {
+            const biz = businesses.find(b => b.id === id);
+            if (!biz || biz.category === 'realty') return;
             restockBusiness(id);
             sellBusinessProduct(id);
         }
@@ -4171,9 +4199,19 @@
                     return;
                 }
                 const prog = getProdCountdownProgress(biz);
+                const liveMetrics = getShopLiveMetrics(biz);
                 const timerEl = document.getElementById(`biz-prod-timer-${biz.id}`);
                 const barEl = document.getElementById(`biz-prod-bar-${biz.id}`);
                 const boxEl = document.getElementById(`biz-prod-box-${biz.id}`);
+                const stockTextEl = document.getElementById(`biz-stock-text-${biz.id}`);
+                const stockBarEl = document.getElementById(`biz-stock-bar-${biz.id}`);
+                const soldTextEl = document.getElementById(`biz-sold-text-${biz.id}`);
+                const soldBarEl = document.getElementById(`biz-sold-bar-${biz.id}`);
+
+                if (stockTextEl) stockTextEl.textContent = `${formatCommaNumber(liveMetrics.stock)} / ${formatCommaNumber(liveMetrics.maxStock)}`;
+                if (stockBarEl) stockBarEl.style.width = `${liveMetrics.stockPct}%`;
+                if (soldTextEl) soldTextEl.textContent = `${formatCommaNumber(liveMetrics.sold)} / ${formatCommaNumber(liveMetrics.maxSold)}`;
+                if (soldBarEl) soldBarEl.style.width = `${liveMetrics.soldPct}%`;
 
                 if (timerEl) {
                     timerEl.textContent = formatDurationHMS(prog.rem);
