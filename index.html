@@ -874,7 +874,7 @@
                     <label class="block text-gray-300 font-semibold mb-1">2. วางโค้ด firebaseConfig (JSON หรือข้อความจากหน้าตั้งค่า)</label>
                     <textarea id="cloud-config-input" rows="5"
                         placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "storageBucket": "...", "messagingSenderId": "...", "appId": "..."}'
-                        class="w-full px-3 py-2 rounded-xl bg-[#1A1F29] border border-[#2D3545] text-gray-200 font-mono text-[11px] focus:outline-none focus:border-emerald-400"></textarea>
+                        class="w-full px-3 py-2 rounded-xl bg-[#1A1F29] border border-[#2D3545] text-gray-200 font-mono text-[11px] focus:outline-none focus:border-emerald-400">{"apiKey":"AIzaSyDUt0RRTRtFaTyQaDecHcgcJC1R-u_sYc","authDomain":"onestate-biz-6dabf.firebaseapp.com","projectId":"onestate-biz-6dabf","storageBucket":"onestate-biz-6dabf.firebasestorage.app","messagingSenderId":"456523200395","appId":"1:456523200395:web:279127181efdf426b5e18e"}</textarea>
                 </div>
             </div>
 
@@ -944,11 +944,15 @@
             const modal = document.getElementById('cloud-sync-modal');
             const roomInput = document.getElementById('cloud-room-id-input');
             const cfgInput = document.getElementById('cloud-config-input');
+            const defaultConfigStr = '{"apiKey":"AIzaSyDUt0RRTRtFaTyQaDecHcgcJC1R-u_sYc","authDomain":"onestate-biz-6dabf.firebaseapp.com","projectId":"onestate-biz-6dabf","storageBucket":"onestate-biz-6dabf.firebasestorage.app","messagingSenderId":"456523200395","appId":"1:456523200395:web:279127181efdf426b5e18e"}';
             try {
                 const savedMeta = JSON.parse(localStorage.getItem(CLOUD_META_KEY) || '{}');
                 if (roomInput) roomInput.value = savedMeta.roomId || 'mrboonperm-glendale';
-                if (cfgInput && savedMeta.rawConfig) cfgInput.value = savedMeta.rawConfig;
-            } catch (_) {}
+                if (cfgInput) cfgInput.value = savedMeta.rawConfig || defaultConfigStr;
+            } catch (_) {
+                if (roomInput) roomInput.value = 'mrboonperm-glendale';
+                if (cfgInput) cfgInput.value = defaultConfigStr;
+            }
             if (modal) modal.classList.remove('hidden');
         };
 
@@ -980,17 +984,20 @@
                 await deleteApp(existingApp);
             }
 
+            // เชื่อมต่อ Firebase App และ Firestore โดยตรง (ไม่ต้องบังคับเปิด Anonymous Auth หากไม่ได้เปิดใน Console)
             const app = initializeApp(configObj);
-            const auth = getAuth(app);
             const db = getFirestore(app);
 
-            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                await signInWithCustomToken(auth, __initial_auth_token);
-            } else {
-                await signInAnonymously(auth);
+            try {
+                const auth = getAuth(app);
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (authErr) {
+                console.warn('Anonymous auth skipped or disabled:', authErr?.code || authErr);
             }
-
-            if (!auth.currentUser) return;
 
             cloudDb = db;
             cloudRoomId = roomId;
@@ -1022,7 +1029,10 @@
                     isApplyingRemoteSnapshot = false;
                 }
             }, (err) => {
-                updateCloudStatusUI(false, 'เชื่อมต่อคลาวด์ขัดข้อง: ตรวจสอบสิทธิ์ Firestore');
+                const reason = err?.code === 'permission-denied'
+                    ? 'สิทธิ์ Firestore ถูกปฏิเสธ (ตรวจสอบ Rules ใน Firebase)'
+                    : 'เชื่อมต่อคลาวด์ขัดข้อง: ตรวจสอบ Firestore Database';
+                updateCloudStatusUI(false, reason);
                 console.error(err);
             });
         }
@@ -1063,15 +1073,17 @@
             try {
                 updateCloudStatusUI(false, 'กำลังเชื่อมต่อคลาวด์...');
                 await startCloudRealtimeConnection(parsedConfig, roomId);
+                await window.pushStateToCloud();
                 localStorage.setItem(CLOUD_META_KEY, JSON.stringify({ roomId, rawConfig }));
                 window.closeCloudSyncModal();
                 if (typeof showToast === 'function') {
                     showToast(`เชื่อมต่อซิงก์คลาวด์ห้อง "${roomId}" สำเร็จ!`, 'success');
                 }
             } catch (err) {
-                updateCloudStatusUI(false, 'เชื่อมต่อไม่สำเร็จ กรุณาตรวจสอบ Config');
+                const codeMsg = err?.code ? ` (${err.code})` : '';
+                updateCloudStatusUI(false, `เชื่อมต่อไม่สำเร็จ${codeMsg} กรุณาตรวจสอบ Config / Rules`);
                 if (typeof showToast === 'function') {
-                    showToast('เชื่อมต่อคลาวด์ไม่สำเร็จ กรุณาตรวจสอบการตั้งค่า', 'error');
+                    showToast(`เชื่อมต่อคลาวด์ไม่สำเร็จ${codeMsg}`, 'error');
                 }
             }
         };
