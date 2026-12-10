@@ -808,11 +808,38 @@
         </div>
     </div>
 
+    <!-- ป๊อปอัพแจ้งเตือนล็อกอินรับกิจกรรมเวลา 07:00 น. (เวลาไทย) -->
+    <div id="daily-login-event-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-sm rounded-2xl p-4 sm:p-5 border border-amber-400/70 shadow-[0_0_30px_rgba(251,191,36,0.35)] space-y-3.5 text-center">
+            <div class="w-11 h-11 mx-auto rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-300 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-gift"></i>
+            </div>
+            <div class="space-y-1">
+                <span class="inline-block px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-[10px] font-extrabold uppercase tracking-wider">DAILY EVENT • 07:00 น.</span>
+                <h3 class="text-base sm:text-lg font-extrabold text-white">แจ้งเตือนล็อกอินรับกิจกรรม!</h3>
+                <p class="text-xs text-gray-300 leading-relaxed">ถึงเวลา 07:00 น. แล้ว อย่าลืมกดล็อกอินเพื่อรับรางวัลกิจกรรมประจำวัน</p>
+            </div>
+            <div class="flex flex-col gap-2 pt-1">
+                <a href="https://onestate.com/events/black_friday_26/showcase#event-tabs" target="_blank" rel="noopener noreferrer"
+                    onclick="acknowledgeDailyLoginPopup()"
+                    class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-black font-extrabold text-xs sm:text-sm shadow-lg transition flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    <span>เปิดหน้าล็อกอินรับกิจกรรม</span>
+                </a>
+                <button type="button" onclick="acknowledgeDailyLoginPopup()"
+                    class="w-full py-2 px-4 rounded-xl bg-[#1A1F29] hover:bg-[#222834] text-gray-300 border border-[#2D3545] font-bold text-xs transition">
+                    รับทราบ / ปิดหน้าต่างนี้
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script>
         const STORAGE_KEY = 'one_state_biz_tracker_v1';
+        const DAILY_LOGIN_ACK_KEY = 'one_state_daily_login_0700_cycle_v1';
         const DEFAULT_PROD_DURATION_MS = 5 * 3600 * 1000; // 5 ชั่วโมง 0 นาที 0 วินาที
+        const REALTY_WED_TAX_DEDUCTION = 60480;
 
-        // นำรายการรูปภาพที่แสดงผลได้จริงมาใส่ใน PRESET_IMAGES (ตัดภาพที่เสียออกตามจุดที่ 1)
         const PRESET_IMAGES = [
             {
                 label: 'ร้านขายของชำ',
@@ -1057,14 +1084,118 @@
             }
         }
 
+        // คำนวณเวลานับถอยหลังถึงวันพุธ เวลา 23:40 น. (เวลาไทย UTC+7)
+        function getNextWednesdayTaxDeadlineMs() {
+            const now = new Date();
+            const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
+            const bkkNow = new Date(utcMs + 7 * 3600000);
+            const nextWed = new Date(bkkNow);
+            const day = bkkNow.getDay(); // 3 = วันพุธ
+            const diffDays = (3 - day + 7) % 7;
+            nextWed.setDate(bkkNow.getDate() + diffDays);
+            nextWed.setHours(23, 40, 0, 0);
+            if (nextWed.getTime() <= bkkNow.getTime()) {
+                nextWed.setDate(nextWed.getDate() + 7);
+            }
+            const targetUtc = nextWed.getTime() - 7 * 3600000;
+            return targetUtc - now.getTime();
+        }
+
+        function getLatestWednesdayTaxCycleUtcMs() {
+            const now = new Date();
+            const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
+            const bkkNow = new Date(utcMs + 7 * 3600000);
+            const wedTax = new Date(bkkNow);
+            const day = bkkNow.getDay();
+            const diffSinceWed = (day - 3 + 7) % 7;
+            wedTax.setDate(bkkNow.getDate() - diffSinceWed);
+            wedTax.setHours(23, 40, 0, 0);
+            if (wedTax.getTime() > bkkNow.getTime()) {
+                wedTax.setDate(wedTax.getDate() - 7);
+            }
+            return wedTax.getTime() - 7 * 3600000;
+        }
+
+        function processAutoRealtyWednesdayTax() {
+            const latestWedCycleUtcMs = getLatestWednesdayTaxCycleUtcMs();
+            let deductedCount = 0;
+            let totalDeducted = 0;
+            let changed = false;
+
+            businesses.forEach(biz => {
+                if (biz.category !== 'realty') return;
+                if (typeof biz.lastAutoWedTaxCycleUtcMs !== 'number') {
+                    biz.lastAutoWedTaxCycleUtcMs = latestWedCycleUtcMs;
+                    changed = true;
+                    return;
+                }
+                if (latestWedCycleUtcMs > biz.lastAutoWedTaxCycleUtcMs) {
+                    const currentBal = Number(biz.balance) || 0;
+                    biz.balance = Math.max(0, currentBal - REALTY_WED_TAX_DEDUCTION);
+                    biz.lastAutoWedTaxCycleUtcMs = latestWedCycleUtcMs;
+                    deductedCount += 1;
+                    totalDeducted += REALTY_WED_TAX_DEDUCTION;
+                    changed = true;
+                }
+            });
+
+            if (changed) {
+                window.businesses = businesses;
+                saveData();
+                if (deductedCount > 0) {
+                    renderSummaryCards();
+                    renderBusinessesGrid();
+                    openSmartAlertPopup(
+                        'ชำระภาษีอสังหาริมทรัพย์อัตโนมัติ (พุธ 23:40 น.)',
+                        `ถึงกำหนดชำระภาษีอสังหาริมทรัพย์แล้ว หักยอด $${formatCommaNumber(REALTY_WED_TAX_DEDUCTION)} ต่อแห่ง (รวม $${formatCommaNumber(totalDeducted)}) ออกจากยอดกิจการเรียบร้อยแล้ว`,
+                        'urgent'
+                    );
+                }
+            }
+        }
+
+        // ตรวจสอบรอบเวลา 07:00 น. (เวลาไทย) สำหรับป๊อปอัพล็อกอินรับกิจกรรม
+        function getLatestDailySevenAmBangkokUtcMs() {
+            const now = new Date();
+            const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
+            const bkkNow = new Date(utcMs + 7 * 3600000);
+            const todaySeven = new Date(bkkNow);
+            todaySeven.setHours(7, 0, 0, 0);
+            if (todaySeven.getTime() > bkkNow.getTime()) {
+                todaySeven.setDate(todaySeven.getDate() - 1);
+            }
+            return todaySeven.getTime() - 7 * 3600000;
+        }
+
+        function checkDailyLoginEventPopup() {
+            const modal = document.getElementById('daily-login-event-modal');
+            if (!modal) return;
+            const latestSevenUtcMs = getLatestDailySevenAmBangkokUtcMs();
+            const ackCycle = Number(localStorage.getItem(DAILY_LOGIN_ACK_KEY) || 0);
+            if (latestSevenUtcMs > ackCycle) {
+                if (modal.classList.contains('hidden')) {
+                    modal.classList.remove('hidden');
+                    playNotificationChime();
+                }
+            }
+        }
+
+        function acknowledgeDailyLoginPopup() {
+            const modal = document.getElementById('daily-login-event-modal');
+            const latestSevenUtcMs = getLatestDailySevenAmBangkokUtcMs();
+            try {
+                localStorage.setItem(DAILY_LOGIN_ACK_KEY, String(latestSevenUtcMs));
+            } catch (e) {}
+            if (modal) modal.classList.add('hidden');
+        }
+
         function formatTaxCountdownText(ms) {
-            if (ms <= 0) return '0 วัน 00 ชม. 00 นาที 00 วิ';
-            const totalSeconds = Math.floor(ms / 1000);
-            const days = Math.floor(totalSeconds / 86400);
-            const hours = Math.floor((totalSeconds % 86400) / 3600);
-            const minutes = Math.floor((totalSeconds % 3600) / 60);
-            const seconds = totalSeconds % 60;
-            return `${days} วัน ${String(hours).padStart(2, '0')} ชม. ${String(minutes).padStart(2, '0')} นาที ${String(seconds).padStart(2, '0')} วิ`;
+            const totalSec = Math.max(0, Math.floor(ms / 1000));
+            const days = Math.floor(totalSec / 86400);
+            const hours = Math.floor((totalSec % 86400) / 3600);
+            const mins = Math.floor((totalSec % 3600) / 60);
+            const secs = totalSec % 60;
+            return `${days} วัน ${String(hours).padStart(2, '0')} ชม. ${String(mins).padStart(2, '0')} น. ${String(secs).padStart(2, '0')} วิ`;
         }
 
         function loadData() {
@@ -1702,7 +1833,7 @@
                             </div>
 
                             <div class="p-3.5 space-y-3 text-xs">
-                                <!-- จุดที่ 3: การ์ดอสังหาริมทรัพย์พร้อมแถบแจ้งเตือนนับถอยหลังถึงวันจันทร์ 07:00 น. เวลาไทย -->
+                                <!-- จุดที่ 3: การ์ดอสังหาริมทรัพย์พร้อมแถบแจ้งเตือนนับถอยหลังถึงวันจันทร์ 07:00 น. เวลาไทย และวันพุธ 23:40 น. -->
                                 ${isRealty ? `
                                     <div class="p-2.5 rounded-xl bg-[#1A1F29] border border-[#2D3545] space-y-1.5">
                                         <div class="flex justify-between">
@@ -1721,6 +1852,17 @@
                                                 </span>
                                             </div>
                                             <div id="realty-auto-rent-countdown-${biz.id}" class="text-[11px] font-extrabold text-amber-300 tabular-nums bg-[#0B0E14]/80 px-2 py-1 rounded-lg border border-amber-400/30 text-center">
+                                                กำลังคำนวณ...
+                                            </div>
+                                        </div>
+                                        <div class="pt-1.5 border-t border-[#2D3545]/80 space-y-1">
+                                            <div class="flex items-center justify-between text-[11px]">
+                                                <span class="text-rose-300 font-semibold flex items-center gap-1">
+                                                    <i class="fa-solid fa-landmark"></i>
+                                                    <span>ชำระภาษี ($60,480 • พุธ 23:40)</span>
+                                                </span>
+                                            </div>
+                                            <div id="realty-wed-tax-countdown-${biz.id}" class="text-[11px] font-extrabold text-rose-300 tabular-nums bg-[#0B0E14]/80 px-2 py-1 rounded-lg border border-rose-400/30 text-center">
                                                 กำลังคำนวณ...
                                             </div>
                                         </div>
@@ -1989,6 +2131,7 @@
                 rent: Math.max(0, Number(document.getElementById('biz-rent').value) || 0),
                 tenant: document.getElementById('biz-tenant').value.trim(),
                 lastAutoRentCycleUtcMs: existingBiz?.lastAutoRentCycleUtcMs ?? getLatestMondaySevenAmBangkokUtcMs(),
+                lastAutoWedTaxCycleUtcMs: existingBiz?.lastAutoWedTaxCycleUtcMs ?? getLatestWednesdayTaxCycleUtcMs(),
                 balance: Math.max(0, Number(document.getElementById('biz-balance').value) || 0),
                 profit: Number(document.getElementById('biz-profit').value) || 0,
                 taxAmount: Math.max(0, Number(document.getElementById('biz-tax-amount').value) || 0)
@@ -2012,7 +2155,10 @@
         // จุดที่ 4: อัปเดตตัวนับถอยหลังและเรียกเก็บค่าเช่าอสังหาริมทรัพย์อัตโนมัติใน updateLiveTimersDOM()
         function updateLiveTimersDOM() {
             processAutoRealtyRentCollection();
+            processAutoRealtyWednesdayTax();
+            checkDailyLoginEventPopup();
             const countdownText = formatTaxCountdownText(getNextTaxDeadlineMs());
+            const wedTaxCountdownText = formatTaxCountdownText(getNextWednesdayTaxDeadlineMs());
 
             const taxEl = document.getElementById('navbar-tax-countdown');
             if (taxEl) {
@@ -2024,6 +2170,10 @@
                     const realtyCdEl = document.getElementById(`realty-auto-rent-countdown-${biz.id}`);
                     if (realtyCdEl) {
                         realtyCdEl.textContent = `อีก ${countdownText}`;
+                    }
+                    const wedTaxCdEl = document.getElementById(`realty-wed-tax-countdown-${biz.id}`);
+                    if (wedTaxCdEl) {
+                        wedTaxCdEl.textContent = `อีก ${wedTaxCountdownText}`;
                     }
                     return;
                 }
