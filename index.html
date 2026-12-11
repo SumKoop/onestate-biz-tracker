@@ -3850,10 +3850,6 @@
         function sellBusinessProduct(id) {
             const biz = businesses.find(b => b.id === id);
             if (!biz || biz.category === 'realty') return;
-            const duration = DEFAULT_PROD_DURATION_MS;
-            biz.prodDurationMs = duration;
-            biz.prodEndsAt = Date.now() + duration;
-            biz.alertedProdZero = false;
             biz.maxSold = 96;
             biz.sold = 0;
             biz.profit = (Number(biz.profit) || 0) + 18900;
@@ -3864,7 +3860,7 @@
             renderAll();
             triggerGoldSweepOnElement(document.getElementById('summary-total-profit'));
             playNotificationChime('default');
-            showToast(`ขายสินค้า "${biz.name}" สำเร็จ! กำไรสุทธิ +$18,900 (เวลาเติมสินค้า 05:00:00 และยอดขายรีเซ็ตเป็น 0/96)`, 'success');
+            showToast(`ขายสินค้า "${biz.name}" สำเร็จ! กำไรสุทธิ +$18,900 (ยอดขายรีเซ็ตเป็น 0/96)`, 'success');
         }
 
         function restockAndSellBusiness(id) {
@@ -4384,7 +4380,7 @@
 
             window.businesses = businesses;
             grantPlayerXp(60, idVal ? `แก้ไข ${nameVal}` : `เปิดกิจการ ${nameVal}`);
-            appendEmpireTimeline(`${idVal ? 'อัปเดตกอจการ' : 'เปิดกิจการใหม่'} "${nameVal}"`);
+            appendEmpireTimeline(`${idVal ? 'อัปเดตกิจการ' : 'เปิดกิจการใหม่'} "${nameVal}"`);
             saveData();
             closeBusinessModal();
             renderAll();
