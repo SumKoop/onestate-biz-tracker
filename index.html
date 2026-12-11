@@ -3833,39 +3833,71 @@
             biz.prodDurationMs = duration;
             biz.prodEndsAt = Date.now() + duration;
             biz.alertedProdZero = false;
-            biz.balance = Math.max(0, (Number(biz.balance) || 0) - 6000);
+            biz.profit = (Number(biz.profit) || 0) - 6000;
 
             settings.missionProgress = settings.missionProgress || { restockCount: 0, collectCount: 0, weeklyProfitCollected: 0, weeklyRestockCount: 0 };
             settings.missionProgress.restockCount = (settings.missionProgress.restockCount || 0) + 1;
             settings.missionProgress.weeklyRestockCount = (settings.missionProgress.weeklyRestockCount || 0) + 1;
 
             grantPlayerXp(40, `เติมสินค้า ${biz.name}`);
-            appendEmpireTimeline(`เติมสินค้าเต็มคลังให้ "${biz.name}" (-$6,000 ยอดกิจการ)`);
+            appendEmpireTimeline(`เติมสินค้าเต็มคลังให้ "${biz.name}" (-$6,000 กำไรสุทธิ)`);
             saveData();
             renderAll();
             playNotificationChime('restock');
-            showToast(`เติมสินค้า "${biz.name}" เต็ม 120 ชิ้น (หักยอดกิจการ $6,000 และเริ่มนับถอยหลัง 5 ชม.)`, 'success');
+            showToast(`เติมสินค้า "${biz.name}" เต็ม 120 ชิ้น (หักกำไรสุทธิ $6,000 และเริ่มนับถอยหลัง 5 ชม.)`, 'success');
         }
 
         function sellBusinessProduct(id) {
             const biz = businesses.find(b => b.id === id);
             if (!biz || biz.category === 'realty') return;
-            const duration = Math.max(1000, Number(biz.prodDurationMs) || DEFAULT_PROD_DURATION_MS);
-            const endsAt = Number(biz.prodEndsAt) || Date.now();
-            const rem = Math.max(0, Math.min(duration, endsAt - Date.now()));
-            const soldSinceCycle = Math.round(96 * (1 - (rem / duration)));
-
+            const duration = DEFAULT_PROD_DURATION_MS;
+            biz.prodDurationMs = duration;
+            biz.prodEndsAt = Date.now() + duration;
+            biz.alertedProdZero = false;
             biz.maxSold = 96;
-            biz.sold = -soldSinceCycle;
-            biz.balance = (Number(biz.balance) || 0) + 18900;
+            biz.sold = 0;
+            biz.profit = (Number(biz.profit) || 0) + 18900;
 
             grantPlayerXp(25, `ขายสินค้า ${biz.name}`);
-            appendEmpireTimeline(`ขายสินค้า "${biz.name}" (+$18,900 ยอดกิจการ)`);
+            appendEmpireTimeline(`ขายสินค้า "${biz.name}" (+$18,900 กำไรสุทธิ)`);
             saveData();
             renderAll();
-            triggerGoldSweepOnElement(document.getElementById('summary-total-balance'));
+            triggerGoldSweepOnElement(document.getElementById('summary-total-profit'));
             playNotificationChime('default');
-            showToast(`ขายสินค้า "${biz.name}" สำเร็จ! ยอดกิจการ +$18,900 (ยอดขายรีเซ็ตเป็น 0/96)`, 'success');
+            showToast(`ขายสินค้า "${biz.name}" สำเร็จ! กำไรสุทธิ +$18,900 (เวลาเติมสินค้า 05:00:00 และยอดขายรีเซ็ตเป็น 0/96)`, 'success');
+        }
+
+        function restockAndSellBusiness(id) {
+            const biz = businesses.find(b => b.id === id);
+            if (!biz || biz.category === 'realty') return;
+            const duration = DEFAULT_PROD_DURATION_MS;
+
+            // 1) กดปุ่ม เติมของ 1 ครั้ง
+            biz.maxStock = 120;
+            biz.stock = 120;
+            biz.prodDurationMs = duration;
+            biz.prodEndsAt = Date.now() + duration;
+            biz.alertedProdZero = false;
+            biz.profit = (Number(biz.profit) || 0) - 6000;
+
+            // 2) กดปุ่ม ขายของ 1 ครั้ง
+            biz.prodDurationMs = duration;
+            biz.prodEndsAt = Date.now() + duration;
+            biz.maxSold = 96;
+            biz.sold = 0;
+            biz.profit = (Number(biz.profit) || 0) + 18900;
+
+            settings.missionProgress = settings.missionProgress || { restockCount: 0, collectCount: 0, weeklyProfitCollected: 0, weeklyRestockCount: 0 };
+            settings.missionProgress.restockCount = (settings.missionProgress.restockCount || 0) + 1;
+            settings.missionProgress.weeklyRestockCount = (settings.missionProgress.weeklyRestockCount || 0) + 1;
+
+            grantPlayerXp(65, `เติม+ขาย ${biz.name}`);
+            appendEmpireTimeline(`เติม+ขาย "${biz.name}" (กำไรสุทธิสุทธิ +$12,900)`);
+            saveData();
+            renderAll();
+            triggerGoldSweepOnElement(document.getElementById('summary-total-profit'));
+            playNotificationChime('collect');
+            showToast(`เติม+ขาย "${biz.name}" สำเร็จ! กำไรสุทธิสุทธิ +$12,900 (เวลาเติมสินค้า 05:00:00)`, 'success');
         }
 
         function renderBusinessesGrid() {
@@ -4064,7 +4096,7 @@
                                 <i class="fa-solid fa-cash-register"></i>
                                 <span>ขายของ</span>
                             </button>
-                            <button type="button" onclick="requestActionConfirmation('restock-sell', () => { restockBusiness('${biz.id}'); sellBusinessProduct('${biz.id}'); })"
+                            <button type="button" onclick="requestActionConfirmation('restock-sell', () => restockAndSellBusiness('${biz.id}'))"
                                 class="tactile-btn py-2 px-2 rounded-xl bg-purple-500/25 hover:bg-purple-500/35 text-purple-200 border border-purple-400/50 transition flex items-center justify-center gap-1">
                                 <i class="fa-solid fa-bolt"></i>
                                 <span>เติม+ขาย</span>
