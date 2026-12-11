@@ -4195,11 +4195,17 @@
             const biz = businesses.find(b => b.id === id);
             if (!biz || biz.category === 'realty') return;
             const maxStock = 120;
+            const maxSold = 96;
             const dur = 5 * 3600 * 1000;
+            const now = Date.now();
             biz.maxStock = maxStock;
             biz.stock = maxStock;
+            biz.maxSold = maxSold;
+            biz.sold = 0;
             biz.prodDurationMs = dur;
-            biz.prodEndsAt = Date.now() + dur;
+            biz.prodEndsAt = now + dur;
+            biz.sellCycleStartedAt = now;
+            biz.sellCycleEndsAt = now + dur;
             biz.alertedProdZero = false;
             biz.balance = Math.max(0, (Number(biz.balance) || 0) - 6000);
 
@@ -4561,7 +4567,7 @@
                 if (biz.category === 'realty') return;
                 const prog = getProdCountdownProgress(biz);
                 const maxStock = Number(biz.maxStock) || 120;
-                const nextStock = Math.max(0, Math.round(maxStock * (prog.pct / 100)));
+                const nextStock = prog.rem <= 0 ? 0 : Math.min(maxStock, Math.max(0, Math.round(maxStock * (prog.pct / 100))));
                 if (biz.stock !== nextStock) {
                     biz.stock = nextStock;
                     stateChanged = true;
@@ -4576,7 +4582,7 @@
                     const maxSold = Number(biz.maxSold) || 96;
                     const sellDur = Math.max(1000, Number(biz.prodDurationMs) || (5 * 3600 * 1000));
                     const remSell = Math.max(0, biz.sellCycleEndsAt - Date.now());
-                    const elapsedRatio = Math.min(1, Math.max(0, 1 - (remSell / sellDur)));
+                    const elapsedRatio = remSell <= 0 ? 1 : Math.min(1, Math.max(0, 1 - (remSell / sellDur)));
                     const nextSold = Math.min(maxSold, Math.max(0, Math.round(maxSold * elapsedRatio)));
                     if (biz.sold !== nextSold) {
                         biz.sold = nextSold;
