@@ -852,6 +852,9 @@
         <button type="button" class="empire-nav-item" onclick="toggleCoolismWidget(true)">
             <i class="fa-solid fa-headphones"></i><span>Entertainment</span><em>06</em>
         </button>
+        <button type="button" class="empire-nav-item" onclick="openSeatalkModal()">
+            <i class="fa-solid fa-bell"></i><span>SeaTalk Notify</span><em>07</em>
+        </button>
         <div class="empire-sidebar-spacer"></div>
         <div class="empire-sidebar-status"><span class="empire-live-dot"></span><span>GLENDALE SERVER</span><b>ONLINE</b></div>
         <button type="button" class="empire-nav-item" onclick="openCloudSyncModal()">
@@ -978,7 +981,7 @@
                 </div>
             </div>
 
-            <!-- แถวล่าง: เงิน ทอง เลเวล XP + ปุ่มโหมด/เสียง + คลาวด์ + เพิ่มร้าน -->
+            <!-- แถวล่าง: เงิน ทอง เลเวล XP + ปุ่มโหมด/เสียง + SeaTalk + คลาวด์ + เพิ่มร้าน -->
             <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 sm:gap-3 w-full">
                 <div class="grid grid-cols-12 sm:flex sm:flex-wrap items-center gap-3 bg-[#131720] border border-[#22283A] p-3.5 sm:px-4 sm:py-3.5 rounded-2xl w-full lg:w-auto">
                     <div class="stat-3d-box col-span-12 sm:w-auto flex items-center justify-between sm:justify-start gap-2.5 px-4 py-3 rounded-xl bg-gradient-to-b from-[#1e293b] to-[#131720] border border-emerald-400/50">
@@ -1065,13 +1068,19 @@
                         </button>
 
                         <button type="button" id="focus-mode-btn" onclick="toggleCleanFocusMode()" title="โหมดโฟกัส: ซ่อนส่วนเสริมชั่วคราวเพื่อดูตัวเลขแบบคลีนๆ"
-                            class="col-span-3 sm:col-span-1 sm:w-auto px-2.5 py-2 rounded-xl bg-[#1A1F29] hover:bg-[#222834] text-purple-300 border border-purple-500/40 transition flex items-center justify-center gap-1 text-xs font-bold">
+                            class="col-span-2 sm:col-span-1 sm:w-auto px-2.5 py-2 rounded-xl bg-[#1A1F29] hover:bg-[#222834] text-purple-300 border border-purple-500/40 transition flex items-center justify-center gap-1 text-xs font-bold">
                             <i id="focus-mode-icon" class="fa-solid fa-eye-slash"></i>
                             <span id="focus-mode-label">โหมดโฟกัส</span>
                         </button>
 
+                        <button type="button" id="seatalk-notify-btn" onclick="openSeatalkModal()" title="ตั้งค่าและทดสอบแจ้งเตือนเข้ากลุ่ม SeaTalk"
+                            class="col-span-2 sm:col-span-1 sm:w-auto px-2.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 border border-sky-300 shadow-md shadow-sky-500/25 transition flex items-center justify-center gap-1.5 text-xs font-extrabold">
+                            <i id="seatalk-btn-icon" class="fa-solid fa-bell text-slate-950"></i>
+                            <span id="seatalk-btn-label">SeaTalk</span>
+                        </button>
+
                         <button type="button" id="cloud-sync-btn" onclick="openCloudSyncModal()" title="คลาวด์ข้อมูลข้ามอุปกรณ์แบบเรียลไทม์"
-                            class="col-span-3 sm:col-span-1 sm:w-auto px-2.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 border border-emerald-300 shadow-md shadow-emerald-500/25 transition flex items-center justify-center gap-1.5 text-xs font-extrabold">
+                            class="col-span-2 sm:col-span-1 sm:w-auto px-2.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 border border-emerald-300 shadow-md shadow-emerald-500/25 transition flex items-center justify-center gap-1.5 text-xs font-extrabold">
                             <i id="cloud-sync-icon" class="fa-solid fa-cloud text-slate-950"></i>
                             <span id="cloud-sync-status-label">คลาวด์</span>
                         </button>
@@ -1097,7 +1106,7 @@
             <div>
                 <div class="empire-eyebrow"><span class="empire-live-dot"></span> GLENDALE NETWORK / LIVING CITY COMMAND</div>
                 <h1 class="empire-main-title">BUSINESS <span>EMPIRE</span></h1>
-                <p class="empire-subtitle">ศูนย์บัญชาการอาณาจักรธุรกิจ • สภาพอากาศเมือง Glendale • ภารกิจ XP กล่องสุ่ม วงล้อ และแผนที่อาณาจักร</p>
+                <p class="empire-subtitle">ศูนย์บัญชาการอาณาจักรธุรกิจ • สภาพอากาศเมือง Glendale • ภารกิจ XP กล่องสุ่ม วงล้อ และแจ้งเตือน SeaTalk</p>
             </div>
             <div class="empire-clock-card">
                 <i class="fa-regular fa-clock"></i>
@@ -1136,6 +1145,8 @@
                 <span id="quick-urgent-restock-text" class="text-gray-200 font-semibold">กำลังตรวจสอบร้านค้า...</span>
                 <span class="hidden sm:inline text-gray-600">|</span>
                 <span id="quick-ready-profit-text" class="text-emerald-300 font-bold">กำไรพร้อมเก็บ: $0</span>
+                <span class="hidden sm:inline text-gray-600">|</span>
+                <span id="seatalk-quick-badge" class="text-[11px] text-sky-300 font-semibold">SeaTalk: เปิดแจ้งเตือน</span>
                 <span class="hidden sm:inline text-gray-600">|</span>
                 <span id="cloud-last-synced-badge" class="text-[11px] text-cyan-300 font-semibold">คลาวด์: รอการเชื่อมต่อ</span>
             </div>
@@ -1493,8 +1504,8 @@
         <button type="button" data-target="glendale-world-hub" onclick="oneStateNavigate('glendale-world-hub')">
             <i class="fa-solid fa-city"></i><span>ภารกิจ</span>
         </button>
-        <button type="button" onclick="openCloudSyncModal()">
-            <i class="fa-solid fa-cloud-arrow-up"></i><span>คลาวด์</span>
+        <button type="button" onclick="openSeatalkModal()">
+            <i class="fa-solid fa-bell"></i><span>SeaTalk</span>
         </button>
     </div>
 
@@ -1658,6 +1669,78 @@
 
     <!-- Toast Container -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2 max-w-sm"></div>
+
+    <!-- หน้าต่างตั้งค่าแจ้งเตือน SeaTalk (SeaTalk Notification Modal) -->
+    <div id="seatalk-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="glass-card w-full max-w-lg rounded-3xl p-5 sm:p-6 border border-sky-500/40 space-y-4 my-8">
+            <div class="flex items-center justify-between border-b border-[#22283A] pb-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-300 flex items-center justify-center">
+                        <i class="fa-solid fa-bell"></i>
+                    </span>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-extrabold text-white">การแจ้งเตือนเข้ากลุ่ม SeaTalk</h3>
+                        <p class="text-[11px] text-gray-400">ส่งข้อความอัตโนมัติเมื่อเติมของ ขายของ เก็บกำไร และถึงเวลาจ่ายภาษี</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeSeatalkModal()" class="w-8 h-8 rounded-xl bg-[#1A1F29] hover:bg-[#222834] text-gray-400 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-[#131720] border border-[#22283A] flex items-center justify-between text-xs">
+                <span class="text-gray-300 font-bold">สถานะการส่งแจ้งเตือนอัตโนมัติ:</span>
+                <button type="button" id="seatalk-enabled-toggle" onclick="toggleSeatalkEnabled()"
+                    class="px-3 py-1 rounded-xl bg-emerald-500 text-black font-extrabold text-xs transition">
+                    เปิดใช้งานอยู่
+                </button>
+            </div>
+
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block text-gray-300 font-semibold mb-1">SeaTalk Webhook URL</label>
+                    <input id="seatalk-webhook-input" type="text"
+                        value="https://openapi.seatalk.io/webhook/group/J1P9QKDhTgKDMLtugRtt6Q"
+                        class="w-full px-3 py-2 rounded-xl bg-[#1A1F29] border border-[#2D3545] text-sky-200 font-mono text-[11px] focus:outline-none focus:border-sky-400">
+                </div>
+
+                <div class="p-3 rounded-xl bg-[#131720] border border-[#22283A] space-y-1.5 text-[11px] text-gray-300">
+                    <div class="font-extrabold text-amber-300">หัวข้อที่จะแจ้งเตือนไปยังกลุ่ม SeaTalk อัตโนมัติ:</div>
+                    <div>• <b>เติมของ</b> (เติมสินค้าเต็มคลัง / เติมร้านใกล้หมด / ครบเวลาเติมสินค้า)</div>
+                    <div>• <b>ขายของ</b> (ปิดรอบขายสินค้า / เติม+ขายสินค้า)</div>
+                    <div>• <b>เก็บกำไร</b> (เก็บกำไรรายร้าน / เก็บกำไรรวมทั้งหมด)</div>
+                    <div>• <b>ถึงเวลาจ่ายภาษี</b> (แจ้งเตือนก่อนถึงกำหนดจ่ายภาษี & หักภาษีอสังหาฯ อัตโนมัติ)</div>
+                </div>
+
+                <div>
+                    <label class="block text-gray-300 font-semibold mb-1">ส่งข้อความทดสอบด่วน (เลือกหัวข้อ)</label>
+                    <div class="flex flex-wrap gap-1.5 mb-2">
+                        <button type="button" onclick="sendSeatalkTestPreset('เติมของ')"
+                            class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/40 font-bold">
+                            ทดสอบ: เติมของ
+                        </button>
+                        <button type="button" onclick="sendSeatalkTestPreset('ขายของ')"
+                            class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/40 font-bold">
+                            ทดสอบ: ขายของ
+                        </button>
+                        <button type="button" onclick="sendSeatalkTestPreset('ถึงเวลาจ่ายภาษี')"
+                            class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-400/40 font-bold">
+                            ทดสอบ: ถึงเวลาจ่ายภาษี
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-3 border-t border-[#22283A]">
+                <button type="button" onclick="closeSeatalkModal()"
+                    class="px-4 py-2 rounded-xl bg-[#1A1F29] hover:bg-[#222834] text-gray-300 text-xs font-bold">ปิด</button>
+                <button type="button" onclick="saveSeatalkSettings()"
+                    class="px-4 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-400 hover:from-sky-400 hover:to-cyan-300 text-black font-extrabold text-xs shadow-lg transition">
+                    บันทึกการตั้งค่า SeaTalk
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- หน้าต่างเครื่องมือเสริมนักธุรกิจ (Glendale Biz Toolkit Modal) -->
     <div id="biz-toolkit-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
@@ -2155,6 +2238,7 @@
         const STREAK_STORAGE_KEY = 'one_state_checkin_streak_v1';
         const DEFAULT_PROD_DURATION_MS = 5 * 3600 * 1000;
         const REALTY_WED_TAX_DEDUCTION = 60480;
+        const DEFAULT_SEATALK_WEBHOOK = 'https://openapi.seatalk.io/webhook/group/J1P9QKDhTgKDMLtugRtt6Q';
 
         // ภาพกิจการ ร้านค้า และสถานที่ต่างๆ ในประเทศอเมริกา ที่แสดงผลได้แน่นอน
         const PRESET_IMAGES = [
@@ -2205,7 +2289,10 @@
             isMuted: false,
             milestoneTarget: 2000000,
             cleanFocus: false,
-            reducedMotion: false
+            reducedMotion: false,
+            seatalkEnabled: true,
+            seatalkWebhookUrl: DEFAULT_SEATALK_WEBHOOK,
+            lastTaxAlertCycleKey: ''
         };
 
         const DEFAULT_BUSINESSES = [
@@ -2251,6 +2338,125 @@
         let pendingConfirmCallback = null;
         let pendingConfirmEvent = null;
 
+        // ระบบส่งการแจ้งเตือนไปยัง SeaTalk Group Webhook
+        async function sendSeatalkNotification(topic, detailText) {
+            if (!settings.seatalkEnabled) return false;
+            const webhookUrl = String(settings.seatalkWebhookUrl || DEFAULT_SEATALK_WEBHOOK).trim();
+            if (!webhookUrl) return false;
+
+            const now = new Date();
+            const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
+            const bkk = new Date(utcMs + 7 * 3600000);
+            const timeStr = bkk.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+            const charName = (settings.characterName || 'Mr Boonperm').trim();
+
+            const messageContent = `📢 [One State RP • Glendale]\n👤 ตัวละคร: ${charName}\n📌 หัวข้อ: ${topic}\n📝 รายละเอียด: ${detailText}\n🕒 เวลาไทย: ${timeStr} น.`;
+
+            const payload = JSON.stringify({
+                tag: 'text',
+                text: {
+                    content: messageContent,
+                    at_all: false
+                }
+            });
+
+            try {
+                await fetch(webhookUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'text/plain;charset=UTF-8'
+                    },
+                    body: payload
+                });
+                return true;
+            } catch (err) {
+                console.warn('SeaTalk webhook notification error:', err);
+                return false;
+            }
+        }
+
+        function updateSeatalkStatusUI() {
+            const enabled = settings.seatalkEnabled !== false;
+            const badge = document.getElementById('seatalk-quick-badge');
+            const toggleBtn = document.getElementById('seatalk-enabled-toggle');
+            const topBtn = document.getElementById('seatalk-notify-btn');
+
+            if (badge) {
+                badge.textContent = enabled ? 'SeaTalk: เปิดแจ้งเตือน' : 'SeaTalk: ปิดอยู่';
+                badge.className = enabled ? 'text-[11px] text-sky-300 font-semibold' : 'text-[11px] text-gray-500 font-semibold';
+            }
+            if (toggleBtn) {
+                toggleBtn.textContent = enabled ? 'เปิดใช้งานอยู่' : 'ปิดการแจ้งเตือน';
+                toggleBtn.className = enabled
+                    ? 'px-3 py-1 rounded-xl bg-emerald-500 text-black font-extrabold text-xs transition'
+                    : 'px-3 py-1 rounded-xl bg-[#1A1F29] text-gray-400 border border-[#2D3545] font-extrabold text-xs transition';
+            }
+            if (topBtn) {
+                topBtn.className = enabled
+                    ? 'col-span-2 sm:col-span-1 sm:w-auto px-2.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 border border-sky-300 shadow-md shadow-sky-500/25 transition flex items-center justify-center gap-1.5 text-xs font-extrabold'
+                    : 'col-span-2 sm:col-span-1 sm:w-auto px-2.5 py-2 rounded-xl bg-[#1A1F29] hover:bg-[#222834] text-gray-400 border border-[#2D3545] transition flex items-center justify-center gap-1.5 text-xs font-bold';
+            }
+        }
+
+        function openSeatalkModal() {
+            const modal = document.getElementById('seatalk-modal');
+            const urlInput = document.getElementById('seatalk-webhook-input');
+            if (urlInput) {
+                urlInput.value = settings.seatalkWebhookUrl || DEFAULT_SEATALK_WEBHOOK;
+            }
+            updateSeatalkStatusUI();
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeSeatalkModal() {
+            const modal = document.getElementById('seatalk-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function toggleSeatalkEnabled() {
+            settings.seatalkEnabled = !(settings.seatalkEnabled !== false);
+            updateSeatalkStatusUI();
+            saveData();
+            showToast(settings.seatalkEnabled ? 'เปิดการแจ้งเตือนเข้ากลุ่ม SeaTalk แล้ว' : 'ปิดการแจ้งเตือนเข้ากลุ่ม SeaTalk ชั่วคราว', 'info');
+        }
+
+        function saveSeatalkSettings() {
+            const urlInput = document.getElementById('seatalk-webhook-input');
+            const urlVal = (urlInput?.value || '').trim();
+            settings.seatalkWebhookUrl = urlVal || DEFAULT_SEATALK_WEBHOOK;
+            updateSeatalkStatusUI();
+            saveData();
+            closeSeatalkModal();
+            showToast('บันทึกการตั้งค่า SeaTalk Webhook เรียบร้อยแล้ว', 'success');
+        }
+
+        async function sendSeatalkTestPreset(topic) {
+            const urlInput = document.getElementById('seatalk-webhook-input');
+            if (urlInput && urlInput.value.trim()) {
+                settings.seatalkWebhookUrl = urlInput.value.trim();
+            }
+            const prevEnabled = settings.seatalkEnabled;
+            settings.seatalkEnabled = true;
+
+            const sampleMap = {
+                'เติมของ': 'ร้านขายของชำ (ชายหาด) เติมสินค้าเต็มคลัง 120/120 ชิ้น เรียบร้อยแล้ว',
+                'ขายของ': 'ร้านขายของชำ (ชายหาด) ปิดรอบขายสินค้า +$18,900 กำไรสุทธิ',
+                'ถึงเวลาจ่ายภาษี': 'แจ้งเตือนกำหนดชำระภาษีกิจการและอสังหาริมทรัพย์แห่งเมือง Glendale'
+            };
+
+            const ok = await sendSeatalkNotification(topic, sampleMap[topic] || `ทดสอบระบบแจ้งเตือนหัวข้อ: ${topic}`);
+            settings.seatalkEnabled = prevEnabled;
+            updateSeatalkStatusUI();
+
+            if (ok) {
+                playNotificationChime('default');
+                showToast(`ส่งแจ้งเตือนทดสอบ "${topic}" ไปยัง SeaTalk แล้ว!`, 'success');
+            } else {
+                showToast('ไม่สามารถส่งแจ้งเตือนไปยัง SeaTalk ได้ กรุณาตรวจสอบลิงก์ Webhook', 'error');
+            }
+        }
+
         function requestActionConfirmation(actionType, callback, sourceEvent = null) {
             const modal = document.getElementById('action-confirm-modal');
             const titleEl = document.getElementById('action-confirm-title');
@@ -2263,11 +2469,11 @@
             const copyMap = {
                 restock: {
                     title: 'ยืนยันการเติมของ?',
-                    desc: 'ระบบจะเติมสินค้าเต็มคลัง หักยอดกิจการ $6,000 และเริ่มนับถอยหลัง 5 ชม. ต้องการดำเนินการต่อหรือไม่?'
+                    desc: 'ระบบจะเติมสินค้าเต็มคลัง หักกำไรสุทธิ $6,000 และเริ่มนับถอยหลัง 5 ชม. ต้องการดำเนินการต่อหรือไม่?'
                 },
                 sell: {
                     title: 'ยืนยันการขายของ?',
-                    desc: 'ระบบจะปิดรอบการขายและเพิ่มยอดกิจการ +$18,900 ต้องการดำเนินการต่อหรือไม่?'
+                    desc: 'ระบบจะปิดรอบการขายและเพิ่มกำไรสุทธิ +$18,900 ต้องการดำเนินการต่อหรือไม่?'
                 },
                 'restock-sell': {
                     title: 'ยืนยันการเติมของและขายของ?',
@@ -2773,8 +2979,8 @@
             if (label) label.textContent = isFocus ? 'แสดงครบ' : 'โหมดโฟกัส';
             if (btn) {
                 btn.className = isFocus
-                    ? 'col-span-3 sm:col-span-1 sm:w-auto px-2.5 py-2 rounded-xl bg-purple-500 text-white border border-purple-300 transition flex items-center justify-center gap-1 text-xs font-extrabold shadow-md'
-                    : 'col-span-3 sm:col-span-1 sm:w-auto px-2.5 py-2 rounded-xl bg-[#1A1F29] hover:bg-[#222834] text-purple-300 border border-purple-500/40 transition flex items-center justify-center gap-1 text-xs font-bold';
+                    ? 'col-span-2 sm:col-span-1 sm:w-auto px-2.5 py-2 rounded-xl bg-purple-500 text-white border border-purple-300 transition flex items-center justify-center gap-1 text-xs font-extrabold shadow-md'
+                    : 'col-span-2 sm:col-span-1 sm:w-auto px-2.5 py-2 rounded-xl bg-[#1A1F29] hover:bg-[#222834] text-purple-300 border border-purple-500/40 transition flex items-center justify-center gap-1 text-xs font-bold';
             }
         }
 
@@ -2897,6 +3103,10 @@
                 if (collectedCount > 0) {
                     renderSummaryCards();
                     renderBusinessesGrid();
+                    sendSeatalkNotification(
+                        'เก็บค่าเช่าอสังหาริมทรัพย์อัตโนมัติ',
+                        `โอนค่าเช่าอสังหาริมทรัพย์ ${collectedCount} แห่ง รวม +$${formatCommaNumber(collectedSum)} เข้ากำไรสุทธิแล้ว`
+                    );
                     showToast(`เก็บค่าเช่าอสังหาริมทรัพย์อัตโนมัติ ${collectedCount} แห่ง รวม $${formatCommaNumber(collectedSum)}`, 'info');
                 }
             }
@@ -2962,6 +3172,10 @@
                 if (deductedCount > 0) {
                     renderSummaryCards();
                     renderBusinessesGrid();
+                    sendSeatalkNotification(
+                        'ถึงเวลาจ่ายภาษีอสังหาริมทรัพย์',
+                        `ชำระภาษีอสังหาริมทรัพย์อัตโนมัติ ${deductedCount} แห่ง รวม -$${formatCommaNumber(totalDeducted)} เรียบร้อยแล้ว`
+                    );
                     showToast(`ชำระภาษีอสังหาริมทรัพย์อัตโนมัติ ${deductedCount} แห่ง รวม $${formatCommaNumber(totalDeducted)}`, 'warning');
                 }
             }
@@ -3047,6 +3261,7 @@
             applyGridViewClass();
             applyCleanFocusClass();
             applyReducedMotionClass();
+            updateSeatalkStatusUI();
         }
 
         function saveData() {
@@ -3092,6 +3307,7 @@
                     applyGridViewClass();
                     applyCleanFocusClass();
                     applyReducedMotionClass();
+                    updateSeatalkStatusUI();
                     saveData();
                     renderAll();
                     showToast('นำเข้าและกู้คืนข้อมูลจากไฟล์ JSON สำเร็จ!', 'success');
@@ -3203,6 +3419,10 @@
             spawnBouncingCoinEffect(totalCollected, sourceEvent);
             launchCelebrationConfetti();
             playNotificationChime('collect');
+            sendSeatalkNotification(
+                'เก็บกำไรสุทธิรวมทั้งหมด',
+                `เก็บกำไรจากทุกกิจการรวม +$${formatCommaNumber(totalCollected)} เข้าเงินตัวละครแล้ว (เงินคงเหลือ $${formatCommaNumber(settings.playerMoney)})`
+            );
             showToast(`เก็บกำไรสุทธิรวมทั้งหมด $${formatCommaNumber(totalCollected)} เข้ากระเป๋าเรียบร้อย!`, 'success');
         }
 
@@ -3216,7 +3436,11 @@
                 showToast('ยังไม่มีร้านค้าที่อยู่ในเกณฑ์ใกล้หมดเวลาเติมของ', 'info');
                 return;
             }
-            urgentShops.forEach(s => restockBusiness(s.id));
+            urgentShops.forEach(s => restockBusiness(s.id, true));
+            sendSeatalkNotification(
+                'เติมของ (ร้านใกล้หมดเวลา)',
+                `เติมสินค้าเต็มคลังให้ร้านค้าที่ใกล้หมดเวลาจำนวน ${urgentShops.length} ร้านเรียบร้อยแล้ว`
+            );
             showToast(`เติมสินค้าทุกร้านที่ใกล้หมด (${urgentShops.length} ร้าน) เรียบร้อยแล้ว!`, 'success');
         }
 
@@ -3692,104 +3916,928 @@
 
             const elTotal = document.getElementById('summary-total-count');
             const elTax = document.getElementById('summary-total-tax');
-            const elBal = document.getElementById('summary-total-balance');
+            const elBalance = document.getElementById('summary-total-balance');
             const elProfit = document.getElementById('summary-total-profit');
-            const elShop = document.getElementById('summary-shop-count');
-            const elRealty = document.getElementById('summary-realty-count');
+            const elShopCount = document.getElementById('summary-shop-count');
+            const elRealtyCount = document.getElementById('summary-realty-count');
 
-            animateNumberDisplay(elTotal, 'sumTotalCount', totalCount);
-            animateNumberDisplay(elTax, 'sumTotalTax', totalTax, '$');
-            animateNumberDisplay(elBal, 'sumTotalBalance', totalBalance, '$');
-            animateNumberDisplay(elProfit, 'sumTotalProfit', totalProfit, '$');
-            if (elShop) elShop.textContent = `${shopCount} ร้าน`;
-            if (elRealty) elRealty.textContent = `${realtyCount} แห่ง`;
-        }
+            if (elTotal) elTotal.textContent = formatCommaNumber(totalCount);
+            if (elTax) animateNumberDisplay(elTax, 'sumTax', totalTax, '$');
+            if (elBalance) animateNumberDisplay(elBalance, 'sumBalance', totalBalance, '$');
+            if (elProfit) animateNumberDisplay(elProfit, 'sumProfit', totalProfit, '$');
+            if (elShopCount) elShopCount.textContent = `${formatCommaNumber(shopCount)} ร้าน`;
+            if (elRealtyCount) elRealtyCount.textContent = `${formatCommaNumber(realtyCount)} แห่ง`;
 
-        function setActiveCategory(cat) {
-            activeCategory = cat || 'all';
-            renderCategoryTabs();
-            renderBusinessesGrid();
+            updateTycoonRankUI();
+            updateDashboardEnhancements();
+            bindSpotlightCards();
         }
 
         function renderCategoryTabs() {
             const container = document.getElementById('category-tabs');
             if (!container) return;
+            const totalCount = businesses.length;
+            const shopCount = businesses.filter(b => b.category !== 'realty').length;
+            const realtyCount = businesses.filter(b => b.category === 'realty').length;
+
             const tabs = [
-                { id: 'all', label: 'ทั้งหมด' },
-                { id: 'shop', label: 'ร้านค้า/กิจการ' },
-                { id: 'realty', label: 'อสังหาริมทรัพย์' }
+                { key: 'all', label: `ทั้งหมด (${totalCount})` },
+                { key: 'shop', label: `ร้านค้า/กิจการ (${shopCount})` },
+                { key: 'realty', label: `อสังหาฯ (${realtyCount})` }
             ];
-            container.innerHTML = tabs.map(t => {
-                const active = activeCategory === t.id;
+
+            container.innerHTML = tabs.map(tab => {
+                const isActive = activeCategory === tab.key;
+                const cls = isActive
+                    ? 'bg-amber-500 text-black font-bold shadow-md'
+                    : 'bg-[#1A1F29] hover:bg-[#222834] text-gray-300 font-semibold border border-[#2D3545]';
+                return `<button type="button" onclick="setActiveCategory('${tab.key}')" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs transition whitespace-nowrap ${cls}">${tab.label}</button>`;
+            }).join('');
+        }
+
+        function setActiveCategory(cat) {
+            activeCategory = cat;
+            renderCategoryTabs();
+            renderBusinessesGrid();
+        }
+
+        function getProdCountdownProgress(biz) {
+            const total = Math.max(1000, Number(biz.prodDurationMs) || DEFAULT_PROD_DURATION_MS);
+            const endsAt = Number(biz.prodEndsAt) || 0;
+            const rem = Math.max(0, endsAt - Date.now());
+            const pct = Math.min(100, Math.max(0, (rem / total) * 100));
+            return { rem, total, pct };
+        }
+
+        function collectSingleProfit(id, sourceEvent = null) {
+            const biz = businesses.find(b => b.id === id);
+            if (!biz) return;
+            const amt = Number(biz.profit) || 0;
+            if (amt <= 0) {
+                showToast('ยังไม่มีกำไรสุทธิให้เก็บในรายการนี้', 'warning');
+                return;
+            }
+            settings.playerMoney = (Number(settings.playerMoney) || 0) + amt;
+            biz.profit = 0;
+
+            settings.missionProgress = settings.missionProgress || { restockCount: 0, collectCount: 0, weeklyProfitCollected: 0, weeklyRestockCount: 0 };
+            settings.missionProgress.collectCount = (settings.missionProgress.collectCount || 0) + 1;
+            settings.missionProgress.weeklyProfitCollected = (settings.missionProgress.weeklyProfitCollected || 0) + amt;
+
+            checkSecretAchievements(amt);
+            grantPlayerXp(45, `เก็บกำไร ${biz.name}`);
+            appendEmpireTimeline(`เก็บกำไรจาก ${biz.name} +$${formatCommaNumber(amt)}`);
+
+            saveData();
+            renderHeaderInputs();
+            renderSummaryCards();
+            renderBusinessesGrid();
+
+            const targetCard = document.querySelector(`[data-biz-id="${id}"]`);
+            if (targetCard) triggerGoldSweepOnElement(targetCard);
+            triggerGoldSweepOnElement(document.getElementById('summary-total-profit'));
+            spawnBouncingCoinEffect(amt, sourceEvent);
+
+            launchCelebrationConfetti();
+            playNotificationChime('collect');
+            sendSeatalkNotification(
+                'เก็บกำไรสุทธิ',
+                `เก็บกำไรจาก "${biz.name}" +$${formatCommaNumber(amt)} เข้าเงินตัวละครแล้ว (เงินคงเหลือ $${formatCommaNumber(settings.playerMoney)})`
+            );
+            showToast(`เก็บกำไร $${formatCommaNumber(amt)} เข้าเงินตัวละครเรียบร้อย`, 'success');
+        }
+
+        function restockBusiness(id, silent = false) {
+            const biz = businesses.find(b => b.id === id);
+            if (!biz || biz.category === 'realty') return;
+            const maxStock = Math.max(1, Number(biz.maxStock) || 120);
+            biz.stock = maxStock;
+            biz.sold = 0;
+            biz.profit = (Number(biz.profit) || 0) - 6000;
+            biz.prodDurationMs = DEFAULT_PROD_DURATION_MS;
+            biz.prodEndsAt = Date.now() + DEFAULT_PROD_DURATION_MS;
+            biz.alertedProdZero = false;
+
+            settings.missionProgress = settings.missionProgress || { restockCount: 0, collectCount: 0, weeklyProfitCollected: 0, weeklyRestockCount: 0 };
+            settings.missionProgress.restockCount = (settings.missionProgress.restockCount || 0) + 1;
+            settings.missionProgress.weeklyRestockCount = (settings.missionProgress.weeklyRestockCount || 0) + 1;
+            grantPlayerXp(35, `เติมสินค้า ${biz.name}`);
+
+            saveData();
+            renderSummaryCards();
+            renderBusinessesGrid();
+            if (!silent) {
+                playNotificationChime('restock');
+                sendSeatalkNotification(
+                    'เติมของ',
+                    `เติมสินค้าเต็มคลังให้ร้าน "${biz.name}" (${maxStock}/${maxStock} ชิ้น) หักต้นทุน -$6,000 และเริ่มนับถอยหลัง 5 ชม. แล้ว`
+                );
+                showToast(`เติมสินค้า "${biz.name}" เต็มคลัง หักกำไรสุทธิ $6,000 และเริ่มนับถอยหลัง 5 ชม. แล้ว`, 'success');
+            }
+        }
+
+        function sellBusinessStock(id, sourceEvent = null) {
+            const biz = businesses.find(b => b.id === id);
+            if (!biz || biz.category === 'realty') return;
+            const maxStock = Math.max(1, Number(biz.maxStock) || 120);
+            biz.stock = 0;
+            biz.sold = maxStock;
+            biz.profit = (Number(biz.profit) || 0) + 18900;
+            grantPlayerXp(50, `ปิดรอบขาย ${biz.name}`);
+            appendEmpireTimeline(`ขายสินค้าเต็มรอบ ${biz.name} (+$18,900)`);
+            saveData();
+            renderSummaryCards();
+            renderBusinessesGrid();
+
+            const targetCard = document.querySelector(`[data-biz-id="${id}"]`);
+            if (targetCard) triggerGoldSweepOnElement(targetCard);
+            spawnBouncingCoinEffect(18900, sourceEvent);
+
+            playNotificationChime('collect');
+            sendSeatalkNotification(
+                'ขายของ',
+                `ปิดรอบขายของร้าน "${biz.name}" ครบ ${maxStock} ชิ้น ได้รับกำไรสุทธิ +$18,900`
+            );
+            showToast(`ขายสินค้า "${biz.name}" เต็มรอบ +$18,900 กำไรสุทธิ!`, 'success');
+        }
+
+        function restockAndSellBusiness(id, sourceEvent = null) {
+            const biz = businesses.find(b => b.id === id);
+            if (!biz || biz.category === 'realty') return;
+            const maxStock = Math.max(1, Number(biz.maxStock) || 120);
+            biz.stock = maxStock;
+            biz.sold = maxStock;
+            biz.profit = (Number(biz.profit) || 0) + 12900;
+            biz.prodDurationMs = DEFAULT_PROD_DURATION_MS;
+            biz.prodEndsAt = Date.now() + DEFAULT_PROD_DURATION_MS;
+            biz.alertedProdZero = false;
+            saveData();
+            renderSummaryCards();
+            renderBusinessesGrid();
+
+            const targetCard = document.querySelector(`[data-biz-id="${id}"]`);
+            if (targetCard) triggerGoldSweepOnElement(targetCard);
+            spawnBouncingCoinEffect(12900, sourceEvent);
+
+            playNotificationChime('collect');
+            sendSeatalkNotification(
+                'เติมของ & ขายของ',
+                `ดำเนินการเติมของและขายของครบวงจรให้ร้าน "${biz.name}" รับกำไรสุทธิ +$12,900`
+            );
+            showToast(`เติมสินค้าและขายของ "${biz.name}" (+$12,900 สุทธิ) เรียบร้อย!`, 'success');
+        }
+
+        function renderBusinessesGrid() {
+            const grid = document.getElementById('businesses-grid');
+            if (!grid) return;
+
+            const searchKeyword = (document.getElementById('biz-search-input')?.value || '').trim().toLowerCase();
+            const statusFilter = document.getElementById('quick-status-filter')?.value || 'all';
+
+            let filtered = activeCategory === 'all'
+                ? businesses
+                : businesses.filter(b => (activeCategory === 'realty' ? b.category === 'realty' : b.category !== 'realty'));
+
+            if (searchKeyword) {
+                filtered = filtered.filter(b => String(b.name || '').toLowerCase().includes(searchKeyword));
+            }
+
+            if (statusFilter === 'urgent_restock') {
+                filtered = filtered.filter(b => {
+                    if (b.category === 'realty') return false;
+                    const prog = getProdCountdownProgress(b);
+                    return prog.pct <= 25 || prog.rem <= 15 * 60 * 1000;
+                });
+            } else if (statusFilter === 'has_profit') {
+                filtered = filtered.filter(b => (Number(b.profit) || 0) > 0);
+            }
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full glass-card rounded-2xl p-8 text-center space-y-3">
+                        <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-2xl">
+                            <i class="fa-solid fa-store-slash"></i>
+                        </div>
+                        <h3 class="text-base sm:text-lg font-bold text-white">ไม่พบรายการกิจการที่ตรงกับเงื่อนไข</h3>
+                        <p class="text-xs sm:text-sm text-gray-400">ลองเปลี่ยนตัวกรองหมวดหมู่/สถานะ หรือกดปุ่ม "เพิ่มร้าน/กิจการ" ด้านบน</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(biz => {
+                const isRealty = biz.category === 'realty';
+                const imgUrl = biz.image || (isRealty ? PRESET_IMAGES[3].url : PRESET_IMAGES[0].url);
+                const stock = Number(biz.stock) || 0;
+                const maxStock = Math.max(1, Number(biz.maxStock) || 120);
+                const stockPct = Math.min(100, Math.round((stock / maxStock) * 100));
+                const sold = Number(biz.sold) || 0;
+                const maxSold = Math.max(1, Number(biz.maxSold) || 96);
+                const soldPct = Math.min(100, Math.round((sold / maxSold) * 100));
+                const prodProg = getProdCountdownProgress(biz);
+                const isUrgentRestock = !isRealty && (prodProg.pct <= 25 || prodProg.rem <= 15 * 60 * 1000);
+                const isGrandOpening = (Date.now() - (Number(biz.createdAt) || 0)) < 12000;
+
+                const statsSection = isRealty ? `
+                    <div class="space-y-2 text-xs">
+                        <div class="flex justify-between items-center bg-[#1A1F29] px-3 py-2 rounded-xl">
+                            <span class="text-gray-400">ค่าเช่าปัจจุบัน</span>
+                            <span class="font-bold text-sky-400">$${formatCommaNumber(biz.rent)}</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-[#1A1F29] px-3 py-2 rounded-xl">
+                            <span class="text-gray-400">ผู้เช่าปัจจุบัน</span>
+                            <span class="font-semibold text-white truncate max-w-[160px]">${escapeHtml(biz.tenant || 'ยังไม่มีผู้เช่า')}</span>
+                        </div>
+                    </div>
+                ` : `
+                    <div class="space-y-2.5 text-xs">
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-gray-400">สินค้าในคลัง</span>
+                                <span class="font-bold text-white">${formatCommaNumber(stock)} / ${formatCommaNumber(maxStock)}</span>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-[#1A1F29] overflow-hidden">
+                                <div class="h-full bg-amber-400 progress-striped transition-all" style="width: ${stockPct}%"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-gray-400">ยอดขายสะสม</span>
+                                <span class="font-bold text-sky-400">${formatCommaNumber(sold)} / ${formatCommaNumber(maxSold)}</span>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-[#1A1F29] overflow-hidden">
+                                <div class="h-full bg-sky-400 progress-striped transition-all" style="width: ${soldPct}%"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-gray-400 flex items-center gap-1">
+                                    เวลาเติมสินค้า
+                                    ${isUrgentRestock ? '<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-extrabold animate-pulse">ใกล้หมดเวลา!</span>' : ''}
+                                </span>
+                                <span id="prod-timer-${biz.id}" class="font-bold ${isUrgentRestock ? 'text-rose-400' : 'text-emerald-400'} tabular-nums">${formatDurationHMS(prodProg.rem)}</span>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-[#1A1F29] overflow-hidden">
+                                <div id="prod-bar-${biz.id}" class="h-full ${isUrgentRestock ? 'bg-rose-500' : 'bg-emerald-400'} transition-all" style="width: ${prodProg.pct}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                const shopActionButtons = isRealty ? '' : `
+                    <div class="grid grid-cols-3 gap-1.5 pt-1">
+                        <button type="button" onclick="requestActionConfirmation('restock', () => restockBusiness('${biz.id}'))"
+                            class="tactile-btn py-1.5 px-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 text-xs font-bold transition flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-boxes-stacked"></i>
+                            <span>เติมของ</span>
+                        </button>
+                        <button type="button" onclick="requestActionConfirmation('sell', (ev) => sellBusinessStock('${biz.id}', ev), event)"
+                            class="tactile-btn py-1.5 px-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/40 text-xs font-bold transition flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-cash-register"></i>
+                            <span>ขายของ</span>
+                        </button>
+                        <button type="button" onclick="requestActionConfirmation('restock-sell', (ev) => restockAndSellBusiness('${biz.id}', ev), event)"
+                            class="tactile-btn py-1.5 px-2 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/40 text-xs font-bold transition flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-bolt"></i>
+                            <span>เติม+ขาย</span>
+                        </button>
+                    </div>
+                `;
+
                 return `
-                    <button type="button" onclick="setActiveCategory('${t.id}')"
-                        class="px-3 py-1.5 rounded-xl text-xs font-bold transition border ${active
-                            ? 'bg-amber-500 text-black border-amber-300 shadow-sm'
-                            : 'bg-[#1A1F29] hover:bg-[#222834] text-gray-300 border-[#2D3545]'}">
-                        ${escapeHtml(t.label)}
+                    <article data-biz-id="${biz.id}" class="glass-card spotlight-card ${isUrgentRestock ? 'urgent-glow' : ''} ${isGrandOpening ? 'grand-opening-card' : ''} rounded-2xl overflow-hidden flex flex-col justify-between transition hover:border-amber-400/50">
+                        <div>
+                            <div class="relative h-36 bg-[#1A1F29]">
+                                <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(biz.name)}"
+                                    onerror="this.onerror=null; this.src='${PRESET_IMAGES[0].url}';"
+                                    class="w-full h-full object-cover">
+                                <div class="absolute inset-0 bg-gradient-to-t from-[#131720] via-transparent to-black/30"></div>
+                                <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg text-[11px] font-bold ${isRealty ? 'bg-sky-500/90 text-white' : 'bg-amber-400 text-black'}">
+                                    ${isRealty ? 'อสังหาริมทรัพย์' : 'ร้านค้า / กิจการ'}
+                                </span>
+                                <div class="absolute top-2.5 right-2.5 flex items-center gap-1.5">
+                                    <button type="button" onclick="openEditBusinessModal('${biz.id}')" title="แก้ไข"
+                                        class="w-8 h-8 rounded-lg bg-black/65 hover:bg-amber-500 text-white hover:text-black flex items-center justify-center transition">
+                                        <i class="fa-solid fa-pen text-xs"></i>
+                                    </button>
+                                    <button type="button" onclick="requestActionConfirmation('delete', () => deleteBusiness('${biz.id}'))" title="ลบ"
+                                        class="w-8 h-8 rounded-lg bg-black/65 hover:bg-red-500 text-white flex items-center justify-center transition">
+                                        <i class="fa-solid fa-trash text-xs"></i>
+                                    </button>
+                                </div>
+                                <h3 class="absolute bottom-2.5 left-3 right-3 text-base font-bold text-white truncate drop-shadow">${escapeHtml(biz.name)}</h3>
+                            </div>
+
+                            <div class="p-4 space-y-3.5">
+                                ${statsSection}
+
+                                <div class="grid grid-cols-3 gap-2 pt-2 border-t border-[#22283A] text-center">
+                                    <div class="bg-[#1A1F29] rounded-xl p-2">
+                                        <div class="text-[11px] text-gray-400">ยอดกิจการ</div>
+                                        <div class="text-xs sm:text-sm font-extrabold text-emerald-400 truncate">$${formatCommaNumber(biz.balance)}</div>
+                                    </div>
+                                    <div class="bg-[#1A1F29] rounded-xl p-2">
+                                        <div class="text-[11px] text-gray-400">กำไรสุทธิ</div>
+                                        <div class="text-xs sm:text-sm font-extrabold text-yellow-300 truncate">$${formatCommaNumber(biz.profit)}</div>
+                                    </div>
+                                    <div class="bg-[#1A1F29] rounded-xl p-2">
+                                        <div class="text-[11px] text-gray-400">ค่าภาษี</div>
+                                        <div class="text-xs sm:text-sm font-extrabold text-sky-400 truncate">$${formatCommaNumber(biz.taxAmount)}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="px-4 pb-4 space-y-2">
+                            ${shopActionButtons}
+                            <button type="button" onclick="requestActionConfirmation('collect-one', (ev) => collectSingleProfit('${biz.id}', ev), event)"
+                                class="tactile-btn w-full py-2 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-hand-holding-dollar"></i>
+                                <span>เก็บกำไร ($${formatCommaNumber(biz.profit)})</span>
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            bindSpotlightCards();
+        }
+
+        function renderPresetGallery(selectedUrl = '') {
+            const gallery = document.getElementById('preset-gallery');
+            const labelBadge = document.getElementById('selected-preset-label');
+            if (!gallery) return;
+            const activeItem = PRESET_IMAGES.find(item => item.url === selectedUrl);
+            if (labelBadge) {
+                labelBadge.textContent = activeItem ? `เลือกแล้ว: ${activeItem.label}` : 'เลือกได้ 17 กิจการ 3D';
+            }
+
+            gallery.innerHTML = PRESET_IMAGES.map(item => {
+                const isSelected = item.url === selectedUrl;
+                return `
+                    <button type="button" onclick="selectPresetImage('${item.url}', '${escapeHtml(item.label)}')"
+                        class="biz-3d-card group relative rounded-xl overflow-hidden border-2 ${isSelected ? 'border-amber-400 ring-2 ring-amber-400/50' : 'border-[#2D3545] hover:border-amber-400/70'} aspect-video text-left">
+                        <img src="${item.url}" alt="${escapeHtml(item.label)}" loading="lazy"
+                            class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent"></div>
+                        <span class="biz-3d-badge absolute top-1 left-1 px-1.5 py-0.5 rounded bg-amber-400/90 text-black text-[9px] font-black tracking-wider shadow">3D USA</span>
+                        ${isSelected ? '<span class="absolute top-1 right-1 w-4 h-4 rounded-full bg-emerald-400 text-black flex items-center justify-center text-[9px] font-black shadow"><i class="fa-solid fa-check"></i></span>' : ''}
+                        <span class="biz-3d-badge absolute bottom-1 left-1.5 right-1.5 text-[10px] font-extrabold text-white truncate drop-shadow">${escapeHtml(item.label.replace(/^3D\s*•\s*/, ''))}</span>
                     </button>
                 `;
             }).join('');
         }
 
-        function getProdCountdownProgress(biz) {
-            const duration = Math.max(1000, Number(biz.prodDurationMs) || DEFAULT_PROD_DURATION_MS);
-            const endsAt = Number(biz.prodEndsAt) || (Date.now() + duration);
-            const rem = Math.max(0, endsAt - Date.now());
-            const pct = Math.min(100, Math.max(0, Math.round((rem / duration) * 100)));
-
-            if (rem <= 0 || pct <= 15) {
-                return {
-                    rem,
-                    pct,
-                    textClass: 'text-rose-400',
-                    barClass: 'bg-gradient-to-r from-rose-600 to-red-400',
-                    boxClass: 'p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/50 urgent-glow space-y-1.5'
-                };
+        function selectPresetImage(url, label = '') {
+            const imgInput = document.getElementById('biz-image');
+            const nameInput = document.getElementById('biz-name');
+            if (imgInput) imgInput.value = url;
+            if (nameInput && !nameInput.value.trim() && label) {
+                nameInput.value = label.replace(/^3D\s*•\s*/, '');
             }
-            if (pct <= 35) {
-                return {
-                    rem,
-                    pct,
-                    textClass: 'text-amber-300',
-                    barClass: 'bg-gradient-to-r from-amber-500 to-yellow-300',
-                    boxClass: 'p-2.5 rounded-xl bg-[#1A1F29] border border-amber-500/40 space-y-1.5'
-                };
-            }
-            return {
-                rem,
-                pct,
-                textClass: 'text-emerald-300',
-                barClass: 'bg-gradient-to-r from-emerald-500 to-teal-300',
-                boxClass: 'p-2.5 rounded-xl bg-[#1A1F29] border border-[#2D3545] space-y-1.5'
-            };
+            updateImagePreview();
+            renderPresetGallery(url);
         }
 
-        function getShopLiveMetrics(biz) {
-            const maxStock = 120;
-            const maxSold = 96;
-            const duration = DEFAULT_PROD_DURATION_MS;
-            const endsAt = Number(biz.prodEndsAt) || Date.now();
-            const rem = Math.max(0, Math.min(duration, endsAt - Date.now()));
-            const remainingRatio = rem / duration;
+        function updateImagePreview() {
+            const url = document.getElementById('biz-image')?.value.trim() || PRESET_IMAGES[0].url;
+            const preview = document.getElementById('biz-image-preview');
+            if (preview) {
+                preview.onerror = () => { preview.src = PRESET_IMAGES[0].url; };
+                preview.src = url;
+            }
+        }
 
-            const currentStock = Math.min(maxStock, Math.max(0, Math.round(maxStock * remainingRatio)));
-            const baseSold = Math.max(0, Number(biz.sold) || 0);
-            const soldSinceCycle = Math.round(maxSold * (1 - remainingRatio));
-            const currentSold = Math.min(maxSold, Math.max(0, baseSold + soldSinceCycle));
+        function toggleCategoryFields() {
+            const cat = document.getElementById('biz-category')?.value || 'shop';
+            const shopFields = document.getElementById('shop-fields');
+            const realtyFields = document.getElementById('realty-fields');
+            if (shopFields) shopFields.classList.toggle('hidden', cat === 'realty');
+            if (realtyFields) realtyFields.classList.toggle('hidden', cat !== 'realty');
+        }
 
-            return {
-                stock: currentStock,
-                maxStock,
-                stockPct: Math.min(100, Math.round((currentStock / maxStock) * 100)),
-                sold: currentSold,
-                maxSold,
-                soldPct: Math.min(100, Math.round((currentSold / maxSold) * 100))
-            };
+        function openAddBusinessModal() {
+            document.getElementById('modal-title').textContent = 'เพิ่มร้าน / กิจการใหม่';
+            document.getElementById('biz-id').value = '';
+            document.getElementById('biz-name').value = '';
+            document.getElementById('biz-category').value = 'shop';
+            document.getElementById('biz-image').value = PRESET_IMAGES[0].url;
+            document.getElementById('biz-stock').value = 120;
+            document.getElementById('biz-max-stock').value = 120;
+            document.getElementById('biz-sold').value = 0;
+            document.getElementById('biz-max-sold').value = 96;
+            document.getElementById('biz-prod-hours').value = 5;
+            document.getElementById('biz-prod-minutes').value = 0;
+            document.getElementById('biz-prod-seconds').value = 0;
+            document.getElementById('biz-rent').value = 0;
+            document.getElementById('biz-tenant').value = '';
+            document.getElementById('biz-balance').value = 0;
+            document.getElementById('biz-profit').value = 0;
+            document.getElementById('biz-tax-amount').value = 0;
+
+            toggleCategoryFields();
+            renderPresetGallery(PRESET_IMAGES[0].url);
+            updateImagePreview();
+            document.getElementById('business-modal').classList.remove('hidden');
+        }
+
+        function openEditBusinessModal(id) {
+            const biz = businesses.find(b => b.id === id);
+            if (!biz) return;
+
+            document.getElementById('modal-title').textContent = 'แก้ไขข้อมูลกิจการ';
+            document.getElementById('biz-id').value = biz.id;
+            document.getElementById('biz-name').value = biz.name || '';
+            document.getElementById('biz-category').value = biz.category === 'realty' ? 'realty' : 'shop';
+            document.getElementById('biz-image').value = biz.image || PRESET_IMAGES[0].url;
+
+            const remSec = Math.max(0, Math.floor(((Number(biz.prodEndsAt) || Date.now()) - Date.now()) / 1000));
+            document.getElementById('biz-stock').value = Number(biz.stock) || 0;
+            document.getElementById('biz-max-stock').value = Number(biz.maxStock) || 120;
+            document.getElementById('biz-sold').value = Number(biz.sold) || 0;
+            document.getElementById('biz-max-sold').value = Number(biz.maxSold) || 96;
+            document.getElementById('biz-prod-hours').value = Math.floor(remSec / 3600);
+            document.getElementById('biz-prod-minutes').value = Math.floor((remSec % 3600) / 60);
+            document.getElementById('biz-prod-seconds').value = remSec % 60;
+
+            document.getElementById('biz-rent').value = Number(biz.rent) || 0;
+            document.getElementById('biz-tenant').value = biz.tenant || '';
+            document.getElementById('biz-balance').value = Number(biz.balance) || 0;
+            document.getElementById('biz-profit').value = Number(biz.profit) || 0;
+            document.getElementById('biz-tax-amount').value = Number(biz.taxAmount) || 0;
+
+            toggleCategoryFields();
+            renderPresetGallery(biz.image || PRESET_IMAGES[0].url);
+            updateImagePreview();
+            document.getElementById('business-modal').classList.remove('hidden');
+        }
+
+        function closeBusinessModal() {
+            document.getElementById('business-modal').classList.add('hidden');
+        }
+
+        function handleBusinessFormSubmit(event) {
+            event.preventDefault();
+            const id = document.getElementById('biz-id').value;
+            const name = document.getElementById('biz-name').value.trim();
+            const category = document.getElementById('biz-category').value;
+            const image = document.getElementById('biz-image').value.trim() || (category === 'realty' ? PRESET_IMAGES[3].url : PRESET_IMAGES[0].url);
+            const balance = Math.max(0, Number(document.getElementById('biz-balance').value) || 0);
+            const profit = Number(document.getElementById('biz-profit').value) || 0;
+            const taxAmount = Math.max(0, Number(document.getElementById('biz-tax-amount').value) || 0);
+
+            if (!name) return;
+
+            if (category === 'realty') {
+                const rent = Math.max(0, Number(document.getElementById('biz-rent').value) || 0);
+                const tenant = document.getElementById('biz-tenant').value.trim();
+                const payload = { name, category: 'realty', image, rent, tenant, balance, profit, taxAmount };
+
+                if (id) {
+                    const idx = businesses.findIndex(b => b.id === id);
+                    if (idx !== -1) businesses[idx] = { ...businesses[idx], ...payload };
+                } else {
+                    businesses.push({
+                        id: 'biz-' + Date.now(),
+                        createdAt: Date.now(),
+                        lastAutoRentCycleUtcMs: getLatestMondaySevenAmBangkokUtcMs(),
+                        ...payload
+                    });
+                    grantPlayerXp(80, `เปิดอสังหาฯ ใหม่: ${name}`);
+                    appendEmpireTimeline(`Grand Opening อสังหาริมทรัพย์: ${name}`);
+                }
+            } else {
+                const stock = Math.max(0, Number(document.getElementById('biz-stock').value) || 0);
+                const maxStock = Math.max(1, Number(document.getElementById('biz-max-stock').value) || 120);
+                const sold = Math.max(0, Number(document.getElementById('biz-sold').value) || 0);
+                const maxSold = Math.max(1, Number(document.getElementById('biz-max-sold').value) || 96);
+                const h = Math.max(0, Number(document.getElementById('biz-prod-hours').value) || 0);
+                const m = Math.max(0, Number(document.getElementById('biz-prod-minutes').value) || 0);
+                const s = Math.max(0, Number(document.getElementById('biz-prod-seconds').value) || 0);
+                const durationMs = Math.max(1000, (h * 3600 + m * 60 + s) * 1000);
+
+                const payload = {
+                    name,
+                    category: 'shop',
+                    image,
+                    stock,
+                    maxStock,
+                    sold,
+                    maxSold,
+                    prodDurationMs: durationMs,
+                    prodEndsAt: Date.now() + durationMs,
+                    alertedProdZero: false,
+                    balance,
+                    profit,
+                    taxAmount
+                };
+
+                if (id) {
+                    const idx = businesses.findIndex(b => b.id === id);
+                    if (idx !== -1) businesses[idx] = { ...businesses[idx], ...payload };
+                } else {
+                    businesses.push({
+                        id: 'biz-' + Date.now(),
+                        createdAt: Date.now(),
+                        ...payload
+                    });
+                    grantPlayerXp(80, `เปิดกิจการใหม่: ${name}`);
+                    appendEmpireTimeline(`Grand Opening กิจการใหม่: ${name}`);
+                }
+            }
+
+            window.businesses = businesses;
+            saveData();
+            closeBusinessModal();
+            renderAll();
+            if (!id) {
+                launchCelebrationConfetti();
+                playNotificationChime('collect');
+            }
+            showToast(id ? 'อัปเดตข้อมูลกิจการเรียบร้อย' : 'เพิ่มกิจการใหม่ (Grand Opening!) เรียบร้อย', 'success');
+        }
+
+        function deleteBusiness(id) {
+            businesses = businesses.filter(b => b.id !== id);
+            window.businesses = businesses;
+            saveData();
+            renderAll();
+            showToast('ลบรายการกิจการเรียบร้อย', 'info');
+        }
+
+        function updateLiveTimers() {
+            const taxEl = document.getElementById('navbar-tax-countdown');
+            const taxRemMs = getNextTaxDeadlineMs();
+            if (taxEl) {
+                taxEl.textContent = formatTaxCountdownText(taxRemMs);
+            }
+
+            // แจ้งเตือน SeaTalk อัตโนมัติเมื่อใกล้ถึงเวลาจ่ายภาษีกิจการ (น้อยกว่า 30 นาที)
+            if (taxRemMs > 0 && taxRemMs <= 30 * 60 * 1000) {
+                const cycleKey = `${getTodayBkkKey()}_mon_tax`;
+                if (settings.lastTaxAlertCycleKey !== cycleKey) {
+                    settings.lastTaxAlertCycleKey = cycleKey;
+                    saveData();
+                    const totalTax = businesses.reduce((s, b) => s + (Number(b.taxAmount) || 0), 0);
+                    sendSeatalkNotification(
+                        'ถึงเวลาจ่ายภาษี',
+                        `เหลือเวลาอีก ${formatDurationHMS(taxRemMs)} จะถึงกำหนดจ่ายภาษีกิจการ (ยอดภาษีรวม $${formatCommaNumber(totalTax)})`
+                    );
+                }
+            }
+
+            const monSchedEl = document.getElementById('schedule-mon-countdown');
+            if (monSchedEl) {
+                monSchedEl.textContent = formatTaxCountdownText(taxRemMs);
+            }
+
+            const wedSchedEl = document.getElementById('schedule-wed-countdown');
+            const wedTaxRemMs = getNextWednesdayTaxDeadlineMs();
+            if (wedSchedEl) {
+                wedSchedEl.textContent = formatTaxCountdownText(wedTaxRemMs);
+            }
+
+            if (wedTaxRemMs > 0 && wedTaxRemMs <= 30 * 60 * 1000) {
+                const wedCycleKey = `${getTodayBkkKey()}_wed_tax`;
+                if (settings.lastTaxAlertCycleKey !== wedCycleKey) {
+                    settings.lastTaxAlertCycleKey = wedCycleKey;
+                    saveData();
+                    sendSeatalkNotification(
+                        'ถึงเวลาจ่ายภาษีอสังหาฯ',
+                        `เหลือเวลาอีก ${formatDurationHMS(wedTaxRemMs)} จะถึงรอบชำระภาษีอสังหาริมทรัพย์อัตโนมัติ (วันพุธ 23:40 น.)`
+                    );
+                }
+            }
+
+            processAutoRealtyRentCollection();
+            processAutoRealtyWednesdayTax();
+            checkDailyLoginEventPopup();
+
+            let stateChanged = false;
+            businesses.forEach(biz => {
+                if (biz.category === 'realty') return;
+                const prog = getProdCountdownProgress(biz);
+                const timerEl = document.getElementById(`prod-timer-${biz.id}`);
+                const barEl = document.getElementById(`prod-bar-${biz.id}`);
+                if (timerEl) timerEl.textContent = formatDurationHMS(prog.rem);
+                if (barEl) barEl.style.width = `${prog.pct}%`;
+
+                if (prog.rem === 0 && !biz.alertedProdZero) {
+                    biz.alertedProdZero = true;
+                    stateChanged = true;
+                    playNotificationChime('alert');
+                    sendSeatalkNotification(
+                        'ถึงเวลาเติมของ (สินค้าหมดรอบ)',
+                        `ร้าน "${biz.name}" ครบเวลาเติมสินค้าแล้ว! กรุณาเข้าเติมของเพื่อรักษารายได้ต่อเนื่อง`
+                    );
+                    showToast(`ถึงเวลาเติมสินค้าสำหรับ "${biz.name}" แล้ว!`, 'warning');
+                }
+            });
+            if (stateChanged) saveData();
+        }
+
+        function switchGlendaleHubTab(tabName) {
+            const tabs = ['missions', 'map', 'arcade', 'news'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`hub-tab-${t}`);
+                const panel = document.getElementById(`hub-panel-${t}`);
+                const isActive = t === tabName;
+                if (btn) {
+                    btn.className = isActive
+                        ? 'px-3 py-1.5 rounded-xl bg-amber-500 text-black shadow-sm transition'
+                        : 'px-3 py-1.5 rounded-xl bg-[#1A1F29] hover:bg-[#222834] text-gray-200 border border-[#2D3545] transition';
+                }
+                if (panel) {
+                    panel.classList.toggle('hidden', !isActive);
+                    if (isActive) {
+                        panel.classList.add('grid');
+                    } else {
+                        panel.classList.remove('grid');
+                    }
+                }
+            });
+            renderGlendaleHubPanels();
+        }
+
+        function claimMissionReward(missionKey, rewardCash, rewardXp, label) {
+            const todayKey = getTodayBkkKey();
+            settings.claimedMissions = settings.claimedMissions || {};
+            const fullKey = `${todayKey}_${missionKey}`;
+            if (settings.claimedMissions[fullKey]) return;
+
+            settings.claimedMissions[fullKey] = true;
+            settings.playerMoney = (Number(settings.playerMoney) || 0) + rewardCash;
+            grantPlayerXp(rewardXp, `ภารกิจ: ${label}`);
+            appendEmpireTimeline(`สำเร็จภารกิจ "${label}" (+$${formatCommaNumber(rewardCash)})`);
+            saveData();
+            renderAll();
+            spawnFloatingCashPop(rewardCash);
+            launchCelebrationConfetti();
+            playNotificationChime('collect');
+            showToast(`รับรางวัลภารกิจ "${label}" สำเร็จ (+$${formatCommaNumber(rewardCash)})!`, 'success');
+        }
+
+        function claimDailyCheckinReward(sourceEvent = null) {
+            const todayKey = getTodayBkkKey();
+            if (settings.dailyRewardClaimedDate === todayKey) {
+                showToast('คุณรับโบนัสประจำวันของวันนี้ไปแล้ว กลับมาใหม่พรุ่งนี้!', 'info');
+                return;
+            }
+            const streak = getAndUpdateDailyStreak();
+            const bonusCash = 15000 + Math.min(streak, 10) * 1500;
+            settings.dailyRewardClaimedDate = todayKey;
+            settings.playerMoney = (Number(settings.playerMoney) || 0) + bonusCash;
+            grantPlayerXp(80, 'Daily Check-in');
+            appendEmpireTimeline(`รับโบนัสเช็กอินประจำวัน (วันที่ ${streak}) +$${formatCommaNumber(bonusCash)}`);
+            saveData();
+            renderAll();
+            spawnFloatingCashPop(bonusCash, sourceEvent);
+            launchCelebrationConfetti();
+            playNotificationChime('collect');
+            showToast(`รับโบนัสเช็กอินวันที่ ${streak} สำเร็จ (+$${formatCommaNumber(bonusCash)})!`, 'success');
+        }
+
+        function openDailyMysteryBox(sourceEvent = null) {
+            const todayKey = getTodayBkkKey();
+            if (settings.mysteryBoxClaimedDate === todayKey) {
+                showToast('วันนี้เปิด Mystery Box ไปแล้ว พรุ่งนี้มารับสิทธิ์ใหม่นะ!', 'info');
+                return;
+            }
+            const rewards = [
+                { label: 'เงินสดโบนัส $25,000 + 60 XP', cash: 25000, xp: 60, gold: 0 },
+                { label: 'ทองคำพิเศษ +25 ทอง + 75 XP', cash: 0, xp: 75, gold: 25 },
+                { label: 'แจ็กพอตเจ้าพ่อ $45,000 + 100 XP', cash: 45000, xp: 100, gold: 0 },
+                { label: 'เงินสดสนับสนุน $18,000 + 50 XP', cash: 18000, xp: 50, gold: 0 }
+            ];
+            const win = rewards[Math.floor(Math.random() * rewards.length)];
+            settings.mysteryBoxClaimedDate = todayKey;
+            settings.playerMoney = (Number(settings.playerMoney) || 0) + win.cash;
+            settings.playerGold = (Number(settings.playerGold) || 0) + win.gold;
+            grantPlayerXp(win.xp, 'Mystery Box');
+            appendEmpireTimeline(`เปิด Mystery Box ประจำวัน: ${win.label}`);
+            saveData();
+            renderAll();
+            const resEl = document.getElementById('mystery-box-result');
+            if (resEl) resEl.textContent = `ยินดีด้วย! คุณได้รับ ${win.label}`;
+            if (win.cash > 0) spawnFloatingCashPop(win.cash, sourceEvent);
+            launchCelebrationConfetti();
+            playNotificationChime('collect');
+            showToast(`เปิดกล่องสุ่มได้รับ: ${win.label}`, 'success');
+        }
+
+        function spinDailyLuckyWheel(sourceEvent = null) {
+            const todayKey = getTodayBkkKey();
+            if (settings.luckyWheelClaimedDate === todayKey) {
+                showToast('วันนี้หมุนวงล้อเสี่ยงโชคไปแล้ว กลับมาใหม่พรุ่งนี้นะ!', 'info');
+                return;
+            }
+            const disc = document.getElementById('lucky-wheel-disc');
+            if (disc) {
+                disc.classList.remove('wheel-spinning');
+                void disc.offsetWidth;
+                disc.classList.add('wheel-spinning');
+            }
+            const prizes = [
+                { label: 'โบนัสเงินสด $30,000', cash: 30000, xp: 50 },
+                { label: 'โบนัส XP เจ้าพ่อ +150 XP', cash: 5000, xp: 150 },
+                { label: 'รางวัลใหญ่ $50,000', cash: 50000, xp: 80 },
+                { label: 'เงินทุนหมุนเวียน $20,000', cash: 20000, xp: 40 }
+            ];
+            const pick = prizes[Math.floor(Math.random() * prizes.length)];
+            settings.luckyWheelClaimedDate = todayKey;
+            settings.playerMoney = (Number(settings.playerMoney) || 0) + pick.cash;
+            grantPlayerXp(pick.xp, 'Lucky Wheel');
+            appendEmpireTimeline(`หมุน Lucky Wheel ได้รับ ${pick.label}`);
+            saveData();
+            renderAll();
+            const resEl = document.getElementById('lucky-wheel-result');
+            if (resEl) resEl.textContent = `ผลรางวัลวันนี้: ${pick.label} (+${pick.xp} XP)`;
+            spawnFloatingCashPop(pick.cash, sourceEvent);
+            launchCelebrationConfetti();
+            playNotificationChime('collect');
+            showToast(`วงล้อเสี่ยงโชคออกรางวัล: ${pick.label}!`, 'success');
+        }
+
+        function renderGlendaleHubPanels() {
+            const todayKey = getTodayBkkKey();
+            const prog = settings.missionProgress || { restockCount: 0, collectCount: 0, weeklyProfitCollected: 0, weeklyRestockCount: 0 };
+            const claimed = settings.claimedMissions || {};
+
+            const dailyList = document.getElementById('daily-missions-list');
+            if (dailyList) {
+                const dailyItems = [
+                    { key: 'd_restock', title: 'เติมสินค้าเข้าร้าน 1 ครั้ง', cur: Math.min(1, prog.restockCount || 0), max: 1, cash: 8000, xp: 40 },
+                    { key: 'd_collect', title: 'เก็บกำไรสุทธิ 1 ครั้ง', cur: Math.min(1, prog.collectCount || 0), max: 1, cash: 10000, xp: 50 }
+                ];
+                dailyList.innerHTML = dailyItems.map(m => {
+                    const isDone = m.cur >= m.max;
+                    const isClaimed = Boolean(claimed[`${todayKey}_${m.key}`]);
+                    return `
+                        <div class="p-2 rounded-xl bg-[#1A1F29] border border-[#2D3545] flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="font-bold text-white truncate">${escapeHtml(m.title)} (${m.cur}/${m.max})</div>
+                                <div class="text-[10px] text-amber-300">รางวัล: +$${formatCommaNumber(m.cash)} • +${m.xp} XP</div>
+                            </div>
+                            ${isClaimed
+                                ? '<span class="px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-[10px] font-extrabold shrink-0">รับแล้ว</span>'
+                                : isDone
+                                    ? `<button type="button" onclick="claimMissionReward('${m.key}', ${m.cash}, ${m.xp}, '${escapeHtml(m.title)}')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-black font-extrabold text-[10px] shrink-0">รับรางวัล</button>`
+                                    : '<span class="px-2 py-1 rounded-lg bg-[#0B0E14] text-gray-400 text-[10px] shrink-0">กำลังทำ</span>'
+                            }
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const weeklyList = document.getElementById('weekly-missions-list');
+            if (weeklyList) {
+                const weeklyItems = [
+                    { key: 'w_profit', title: 'สะสมยอดเก็บกำไร $100,000', cur: Math.min(100000, prog.weeklyProfitCollected || 0), max: 100000, cash: 35000, xp: 150 },
+                    { key: 'w_restock', title: 'เติมสินค้ารวม 5 รอบ', cur: Math.min(5, prog.weeklyRestockCount || 0), max: 5, cash: 25000, xp: 120 }
+                ];
+                weeklyList.innerHTML = weeklyItems.map(m => {
+                    const isDone = m.cur >= m.max;
+                    const isClaimed = Boolean(claimed[`${todayKey}_${m.key}`]);
+                    return `
+                        <div class="p-2 rounded-xl bg-[#1A1F29] border border-[#2D3545] flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="font-bold text-white truncate">${escapeHtml(m.title)} (${formatCommaNumber(m.cur)}/${formatCommaNumber(m.max)})</div>
+                                <div class="text-[10px] text-cyan-300">รางวัล: +$${formatCommaNumber(m.cash)} • +${m.xp} XP</div>
+                            </div>
+                            ${isClaimed
+                                ? '<span class="px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-[10px] font-extrabold shrink-0">รับแล้ว</span>'
+                                : isDone
+                                    ? `<button type="button" onclick="claimMissionReward('${m.key}', ${m.cash}, ${m.xp}, '${escapeHtml(m.title)}')" class="px-2.5 py-1 rounded-lg bg-cyan-400 text-black font-extrabold text-[10px] shrink-0">รับรางวัล</button>`
+                                    : '<span class="px-2 py-1 rounded-lg bg-[#0B0E14] text-gray-400 text-[10px] shrink-0">กำลังทำ</span>'
+                            }
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const streak = getAndUpdateDailyStreak();
+            const streakBadge = document.getElementById('daily-reward-streak-badge');
+            const claimBtn = document.getElementById('claim-daily-reward-btn');
+            if (streakBadge) streakBadge.textContent = `ต่อเนื่อง ${streak} วัน`;
+            if (claimBtn) {
+                const alreadyClaimed = settings.dailyRewardClaimedDate === todayKey;
+                claimBtn.disabled = alreadyClaimed;
+                claimBtn.innerHTML = alreadyClaimed
+                    ? '<i class="fa-solid fa-circle-check mr-1"></i>รับโบนัสประจำวันนี้เรียบร้อยแล้ว'
+                    : `<i class="fa-solid fa-gift mr-1"></i>รับโบนัสประจำวัน (+$${formatCommaNumber(15000 + Math.min(streak, 10) * 1500)} & +80 XP)`;
+            }
+
+            const boxStatus = document.getElementById('mystery-box-status');
+            const boxBtn = document.getElementById('open-mystery-box-btn');
+            const boxClaimed = settings.mysteryBoxClaimedDate === todayKey;
+            if (boxStatus) boxStatus.textContent = boxClaimed ? 'เปิดแล้ววันนี้' : 'พร้อมเปิด';
+            if (boxBtn) boxBtn.disabled = boxClaimed;
+
+            const wheelStatus = document.getElementById('lucky-wheel-status');
+            const wheelBtn = document.getElementById('spin-lucky-wheel-btn');
+            const wheelClaimed = settings.luckyWheelClaimedDate === todayKey;
+            if (wheelStatus) wheelStatus.textContent = wheelClaimed ? 'หมุนแล้ววันนี้' : '1 สิทธิ์/วัน';
+            if (wheelBtn) wheelBtn.disabled = wheelClaimed;
+
+            const mapPins = document.getElementById('glendale-city-map-pins');
+            if (mapPins) {
+                mapPins.innerHTML = businesses.map(b => {
+                    const isRealty = b.category === 'realty';
+                    return `
+                        <button type="button" onclick="openEditBusinessModal('${b.id}')"
+                            class="p-2.5 rounded-xl bg-[#131720] hover:bg-[#1A1F29] border border-[#2D3545] hover:border-amber-400/60 flex items-center justify-between gap-2 text-left transition">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-2.5 h-2.5 rounded-full ${isRealty ? 'bg-sky-400' : 'bg-amber-400'} building-light-dot shrink-0"></span>
+                                <span class="font-bold text-white truncate">${escapeHtml(b.name)}</span>
+                            </div>
+                            <span class="text-[11px] font-extrabold text-yellow-300 shrink-0">$${formatCommaNumber(b.profit)}</span>
+                        </button>
+                    `;
+                }).join('') || '<div class="text-gray-400">ยังไม่มีหมุดกิจการบนแผนที่</div>';
+            }
+
+            const officeSum = document.getElementById('tycoon-office-summary');
+            if (officeSum) {
+                const realtyCount = businesses.filter(b => b.category === 'realty').length;
+                officeSum.innerHTML = `
+                    <div class="font-bold text-amber-300"><i class="fa-solid fa-crown mr-1"></i>ยศปัจจุบัน: ${escapeHtml(settings.lastKnownRank || 'Glendale Tycoon')}</div>
+                    <div class="text-gray-300">อสังหาริมทรัพย์ในครอบครอง: <b>${realtyCount} แห่ง</b></div>
+                    <div class="text-gray-300">สถานะสำนักงานใหญ่: <span class="text-emerald-400 font-bold">เปิดไฟต้อนรับ VIP</span></div>
+                `;
+            }
+
+            const newsFeed = document.getElementById('glendale-news-feed');
+            if (newsFeed) {
+                const totalProfit = businesses.reduce((s, b) => s + (Number(b.profit) || 0), 0);
+                const newsList = [
+                    `ตลาดกลางเมือง Glendale คึกคัก! กำไรสุทธิรวมในพอร์ตของคุณอยู่ที่ $${formatCommaNumber(totalProfit)}`,
+                    `ประกาศเทศบาล: รอบเก็บค่าเช่าอัตโนมัติทุกวันจันทร์ 07:00 น. และภาษีอสังหาฯ วันพุธ 23:40 น.`,
+                    `พยากรณ์อากาศ Glendale: สภาพอากาศ "${document.getElementById('glendale-weather-label')?.textContent || 'ปกติ'}" เหมาะแก่การขยายกิจการ`
+                ];
+                newsFeed.innerHTML = newsList.map(n => `
+                    <div class="p-2 rounded-lg bg-[#1A1F29] border border-[#2D3545] text-gray-200 leading-relaxed">• ${escapeHtml(n)}</div>
+                `).join('');
+            }
+
+            const timelineFeed = document.getElementById('empire-timeline-feed');
+            if (timelineFeed) {
+                const items = Array.isArray(settings.empireTimeline) ? settings.empireTimeline : [];
+                timelineFeed.innerHTML = items.length > 0
+                    ? items.map(t => `<div class="p-2 rounded-lg bg-[#1A1F29] border border-[#2D3545]"><span class="text-[10px] text-sky-300 font-bold">[${escapeHtml(t.time)}]</span> <span class="text-gray-200">${escapeHtml(t.text)}</span></div>`).join('')
+                    : '<div class="text-gray-400">ยังไม่มีบันทึกเหตุการณ์ เริ่มเก็บกำไรหรือเปิดกิจการใหม่เพื่อสร้างประวัติศาสตร์!</div>';
+            }
+
+            const trophyList = document.getElementById('trophy-and-secret-list');
+            if (trophyList) {
+                const unlocked = Array.isArray(settings.unlockedSecrets) ? settings.unlockedSecrets : [];
+                const secrets = [
+                    { id: 'big_payout', title: 'ถ้วยทองมือทองคำ', desc: 'เก็บกำไรก้อนโต $50,000+ ในครั้งเดียว' },
+                    { id: 'night_owl', title: 'ถ้วยเจ้าพ่อกะดึก Glendale', desc: 'บริหารกิจการช่วงเวลา 01:00 - 04:59 น.' }
+                ];
+                trophyList.innerHTML = secrets.map(s => {
+                    const ok = unlocked.includes(s.id);
+                    return `
+                        <div class="p-2 rounded-lg border ${ok ? 'bg-yellow-500/15 border-yellow-400/50 text-yellow-200' : 'bg-[#1A1F29] border-[#2D3545] text-gray-400'}">
+                            <div class="font-bold"><i class="fa-solid ${ok ? 'fa-trophy text-yellow-300' : 'fa-lock text-gray-500'} mr-1"></i>${escapeHtml(s.title)}</div>
+                            <div class="text-[10px] opacity-85">${escapeHtml(s.desc)}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function runOptionalLoadingScreen() {
+            const screen = document.getElementById('game-loading-screen');
+            const bar = document.getElementById('game-loading-bar');
+            const pctEl = document.getElementById('game-loading-pct');
+            if (!screen || !bar || !pctEl) return;
+
+            let pct = 0;
+            const timer = setInterval(() => {
+                pct = Math.min(100, pct + Math.floor(20 + Math.random() * 25));
+                bar.style.width = `${pct}%`;
+                pctEl.textContent = `${pct}%`;
+                if (pct >= 100) {
+                    clearInterval(timer);
+                    screen.style.opacity = '0';
+                    setTimeout(() => screen.classList.add('hidden'), 350);
+                }
+            }, 90);
+        }
+
+        function renderAll() {
+            renderHeaderInputs();
+            renderSummaryCards();
+            renderCategoryTabs();
+            renderBusinessesGrid();
+            updateLiveTimers();
         }
 
         function triggerGoldSweepOnElement(el) {
             if (!el || settings.reducedMotion) return;
+            el.classList.add('gold-sweep-target');
             el.classList.remove('gold-sweeping');
             void el.offsetWidth;
             el.classList.add('gold-sweeping');
@@ -3800,9 +4848,6 @@
             if (settings.reducedMotion) return;
             const val = Math.round(Number(amount) || 0);
             if (val <= 0) return;
-            const badge = document.createElement('div');
-            badge.className = 'bouncing-coin-badge text-xs sm:text-sm flex items-center gap-1.5';
-            badge.innerHTML = `<i class="fa-solid fa-coins"></i><span>+$${formatCommaNumber(val)}</span>`;
 
             let x = window.innerWidth / 2;
             let y = window.innerHeight * 0.45;
@@ -3817,1040 +4862,76 @@
                     y = rect.top + rect.height / 2;
                 }
             }
-            badge.style.left = `${x}px`;
-            badge.style.top = `${y}px`;
-            document.body.appendChild(badge);
-            setTimeout(() => badge.remove(), 1600);
+
+            const coinBadge = document.createElement('div');
+            coinBadge.className = 'bouncing-coin-badge text-xs sm:text-sm flex items-center gap-1.5';
+            coinBadge.innerHTML = `<i class="fa-solid fa-coins text-amber-950"></i><span>+$${formatCommaNumber(val)}</span>`;
+            coinBadge.style.left = `${x}px`;
+            coinBadge.style.top = `${y}px`;
+            document.body.appendChild(coinBadge);
+            setTimeout(() => coinBadge.remove(), 1600);
         }
 
-        function restockBusiness(id) {
-            const biz = businesses.find(b => b.id === id);
-            if (!biz || biz.category === 'realty') return;
-            const maxStock = 120;
-            const duration = DEFAULT_PROD_DURATION_MS;
-            biz.maxStock = maxStock;
-            biz.stock = maxStock;
-            biz.prodDurationMs = duration;
-            biz.prodEndsAt = Date.now() + duration;
-            biz.alertedProdZero = false;
-            biz.profit = (Number(biz.profit) || 0) - 6000;
-
-            settings.missionProgress = settings.missionProgress || { restockCount: 0, collectCount: 0, weeklyProfitCollected: 0, weeklyRestockCount: 0 };
-            settings.missionProgress.restockCount = (settings.missionProgress.restockCount || 0) + 1;
-            settings.missionProgress.weeklyRestockCount = (settings.missionProgress.weeklyRestockCount || 0) + 1;
-
-            grantPlayerXp(40, `เติมสินค้า ${biz.name}`);
-            appendEmpireTimeline(`เติมสินค้าเต็มคลังให้ "${biz.name}" (-$6,000 กำไรสุทธิ)`);
-            saveData();
-            renderAll();
-            playNotificationChime('restock');
-            showToast(`เติมสินค้า "${biz.name}" เต็ม 120 ชิ้น (หักกำไรสุทธิ $6,000 และเริ่มนับถอยหลัง 5 ชม.)`, 'success');
+        function spawnWaterDropRipple(clientX, clientY) {
+            if (settings.reducedMotion) return;
+            if (typeof clientX !== 'number' || typeof clientY !== 'number' || (clientX === 0 && clientY === 0)) return;
+            const ripple = document.createElement('div');
+            ripple.className = 'water-drop-ripple';
+            ripple.style.left = `${clientX}px`;
+            ripple.style.top = `${clientY}px`;
+            document.body.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 720);
         }
 
-        function sellBusinessProduct(id) {
-            const biz = businesses.find(b => b.id === id);
-            if (!biz || biz.category === 'realty') return;
-            biz.maxSold = 96;
-            biz.sold = 0;
-            biz.profit = (Number(biz.profit) || 0) + 18900;
+        function initInteractivePopAndWaterRipples() {
+            const interactiveSelector = 'button, a, .glass-card, .empire-nav-item, .empire-add-business, select, input[type="text"], input[type="number"]';
 
-            grantPlayerXp(25, `ขายสินค้า ${biz.name}`);
-            appendEmpireTimeline(`ขายสินค้า "${biz.name}" (+$18,900 กำไรสุทธิ)`);
-            saveData();
-            renderAll();
-            triggerGoldSweepOnElement(document.getElementById('summary-total-profit'));
-            playNotificationChime('default');
-            showToast(`ขายสินค้า "${biz.name}" สำเร็จ! กำไรสุทธิ +$18,900 (ยอดขายรีเซ็ตเป็น 0/96)`, 'success');
-        }
-
-        function restockAndSellBusiness(id) {
-            const biz = businesses.find(b => b.id === id);
-            if (!biz || biz.category === 'realty') return;
-            const duration = DEFAULT_PROD_DURATION_MS;
-
-            // 1) กดปุ่ม เติมของ 1 ครั้ง
-            biz.maxStock = 120;
-            biz.stock = 120;
-            biz.prodDurationMs = duration;
-            biz.prodEndsAt = Date.now() + duration;
-            biz.alertedProdZero = false;
-            biz.profit = (Number(biz.profit) || 0) - 6000;
-
-            // 2) กดปุ่ม ขายของ 1 ครั้ง
-            biz.prodDurationMs = duration;
-            biz.prodEndsAt = Date.now() + duration;
-            biz.maxSold = 96;
-            biz.sold = 0;
-            biz.profit = (Number(biz.profit) || 0) + 18900;
-
-            settings.missionProgress = settings.missionProgress || { restockCount: 0, collectCount: 0, weeklyProfitCollected: 0, weeklyRestockCount: 0 };
-            settings.missionProgress.restockCount = (settings.missionProgress.restockCount || 0) + 1;
-            settings.missionProgress.weeklyRestockCount = (settings.missionProgress.weeklyRestockCount || 0) + 1;
-
-            grantPlayerXp(65, `เติม+ขาย ${biz.name}`);
-            appendEmpireTimeline(`เติม+ขาย "${biz.name}" (กำไรสุทธิสุทธิ +$12,900)`);
-            saveData();
-            renderAll();
-            triggerGoldSweepOnElement(document.getElementById('summary-total-profit'));
-            playNotificationChime('collect');
-            showToast(`เติม+ขาย "${biz.name}" สำเร็จ! กำไรสุทธิสุทธิ +$12,900 (เวลาเติมสินค้า 05:00:00)`, 'success');
-        }
-
-        function renderBusinessesGrid() {
-            const grid = document.getElementById('businesses-grid');
-            if (!grid) return;
-
-            const searchTerm = (document.getElementById('biz-search-input')?.value || '').trim().toLowerCase();
-            const statusFilter = document.getElementById('quick-status-filter')?.value || 'all';
-
-            const filtered = businesses.filter(biz => {
-                if (activeCategory === 'shop' && biz.category === 'realty') return false;
-                if (activeCategory === 'realty' && biz.category !== 'realty') return false;
-                if (searchTerm && !String(biz.name || '').toLowerCase().includes(searchTerm)) return false;
-
-                if (statusFilter === 'urgent_restock') {
-                    if (biz.category === 'realty') return false;
-                    const prog = getProdCountdownProgress(biz);
-                    return prog.pct <= 25 || prog.rem <= 15 * 60 * 1000;
-                }
-                if (statusFilter === 'has_profit') {
-                    return (Number(biz.profit) || 0) > 0;
-                }
-                return true;
-            });
-
-            if (filtered.length === 0) {
-                grid.innerHTML = `
-                    <div class="col-span-full glass-card rounded-2xl p-8 text-center space-y-2">
-                        <div class="text-amber-300 text-lg font-extrabold">ไม่พบรายการกิจการตามเงื่อนไขที่เลือก</div>
-                        <p class="text-xs text-gray-400">ลองเปลี่ยนตัวกรอง คำค้นหา หรือกดปุ่ม "เพิ่มร้าน/กิจการ" เพื่อสร้างรายการใหม่</p>
-                    </div>
-                `;
-                return;
-            }
-
-            grid.innerHTML = filtered.map(biz => {
-                const isRealty = biz.category === 'realty';
-                const imgSrc = escapeHtml(biz.image || PRESET_IMAGES[0].url);
-                const safeName = escapeHtml(biz.name || 'กิจการ');
-                const balance = Number(biz.balance) || 0;
-                const profit = Number(biz.profit) || 0;
-                const taxAmount = Number(biz.taxAmount) || 0;
-
-                if (isRealty) {
-                    const rent = Number(biz.rent) || 0;
-                    const tenant = escapeHtml(biz.tenant || 'ยังไม่มีผู้เช่า');
-                    return `
-                        <div class="glass-card spotlight-card rounded-2xl overflow-hidden flex flex-col justify-between border border-sky-500/30">
-                            <div>
-                                <div class="relative h-32 w-full bg-[#131720] overflow-hidden">
-                                    <img src="${imgSrc}" alt="${safeName}"
-                                        onerror="this.onerror=null; this.src='${PRESET_IMAGES[4].url}';"
-                                        class="w-full h-full object-cover">
-                                    <div class="absolute inset-0 bg-gradient-to-t from-[#0B0E14] via-transparent to-transparent"></div>
-                                    <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-lg bg-sky-500/25 border border-sky-400/50 text-sky-200 text-[10px] font-extrabold">
-                                        อสังหาริมทรัพย์
-                                    </span>
-                                    <div class="absolute top-2.5 right-2.5 flex items-center gap-1">
-                                        <button type="button" onclick="openEditBusinessModal('${biz.id}')" title="แก้ไข"
-                                            class="w-7 h-7 rounded-lg bg-[#0B0E14]/85 hover:bg-[#1A1F29] text-amber-300 border border-[#2D3545] flex items-center justify-center text-xs">
-                                            <i class="fa-solid fa-pen"></i>
-                                        </button>
-                                        <button type="button" onclick="requestActionConfirmation('delete', () => deleteBusiness('${biz.id}'))" title="ลบ"
-                                            class="w-7 h-7 rounded-lg bg-[#0B0E14]/85 hover:bg-rose-500/30 text-rose-300 border border-[#2D3545] flex items-center justify-center text-xs">
-                                            <i class="fa-solid fa-trash"></i>
-                                        </button>
-                                    </div>
-                                    <h3 class="absolute bottom-2 left-3 right-3 text-sm sm:text-base font-extrabold text-white truncate">${safeName}</h3>
-                                </div>
-
-                                <div class="p-3.5 space-y-2.5 text-xs">
-                                    <div class="p-2.5 rounded-xl bg-[#1A1F29] border border-[#2D3545] space-y-1">
-                                        <div class="flex justify-between">
-                                            <span class="text-gray-400">ผู้เช่า:</span>
-                                            <span class="font-bold text-sky-200 truncate max-w-[160px]">${tenant}</span>
-                                        </div>
-                                        <div class="flex justify-between">
-                                            <span class="text-gray-400">ค่าเช่าต่อรอบ:</span>
-                                            <span class="font-extrabold text-emerald-400 tabular-nums">$${formatCommaNumber(rent)}</span>
-                                        </div>
-                                    </div>
-
-                                    <div class="grid grid-cols-3 gap-1.5 text-center">
-                                        <div class="p-2 rounded-xl bg-[#131720] border border-[#22283A]">
-                                            <div class="text-[10px] text-gray-400">ยอดกิจการ</div>
-                                            <div class="font-extrabold text-emerald-400 tabular-nums text-xs mt-0.5">$${formatCommaNumber(balance)}</div>
-                                        </div>
-                                        <div class="p-2 rounded-xl bg-[#131720] border border-[#22283A]">
-                                            <div class="text-[10px] text-gray-400">กำไรสุทธิ</div>
-                                            <div class="font-extrabold text-yellow-300 tabular-nums text-xs mt-0.5">$${formatCommaNumber(profit)}</div>
-                                        </div>
-                                        <div class="p-2 rounded-xl bg-[#131720] border border-[#22283A]">
-                                            <div class="text-[10px] text-gray-400">ภาษี</div>
-                                            <div class="font-extrabold text-sky-400 tabular-nums text-xs mt-0.5">$${formatCommaNumber(taxAmount)}</div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="px-3.5 pb-3.5">
-                                <button type="button" onclick="requestActionConfirmation('collect-one', (ev) => collectProfit('${biz.id}', ev), event)"
-                                    class="tactile-btn w-full py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-black font-extrabold text-xs shadow-md transition flex items-center justify-center gap-1.5">
-                                    <i class="fa-solid fa-sack-dollar"></i>
-                                    <span>เก็บกำไร ($${formatCommaNumber(profit)})</span>
-                                </button>
-                            </div>
-                        </div>
-                    `;
-                }
-
-                const prog = getProdCountdownProgress(biz);
-                const live = getShopLiveMetrics(biz);
-
-                return `
-                    <div class="glass-card spotlight-card rounded-2xl overflow-hidden flex flex-col justify-between border border-amber-500/30">
-                        <div>
-                            <div class="relative h-32 w-full bg-[#131720] overflow-hidden">
-                                <img src="${imgSrc}" alt="${safeName}"
-                                    onerror="this.onerror=null; this.src='${PRESET_IMAGES[0].url}';"
-                                    class="w-full h-full object-cover">
-                                <div class="absolute inset-0 bg-gradient-to-t from-[#0B0E14] via-transparent to-transparent"></div>
-                                <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-lg bg-amber-500/25 border border-amber-400/50 text-amber-200 text-[10px] font-extrabold">
-                                    ร้านค้า/กิจการ
-                                </span>
-                                <div class="absolute top-2.5 right-2.5 flex items-center gap-1">
-                                    <button type="button" onclick="openEditBusinessModal('${biz.id}')" title="แก้ไข"
-                                        class="w-7 h-7 rounded-lg bg-[#0B0E14]/85 hover:bg-[#1A1F29] text-amber-300 border border-[#2D3545] flex items-center justify-center text-xs">
-                                        <i class="fa-solid fa-pen"></i>
-                                    </button>
-                                    <button type="button" onclick="requestActionConfirmation('delete', () => deleteBusiness('${biz.id}'))" title="ลบ"
-                                        class="w-7 h-7 rounded-lg bg-[#0B0E14]/85 hover:bg-rose-500/30 text-rose-300 border border-[#2D3545] flex items-center justify-center text-xs">
-                                        <i class="fa-solid fa-trash"></i>
-                                    </button>
-                                </div>
-                                <h3 class="absolute bottom-2 left-3 right-3 text-sm sm:text-base font-extrabold text-white truncate">${safeName}</h3>
-                            </div>
-
-                            <div class="p-3.5 space-y-2.5 text-xs">
-                                <div class="${prog.boxClass}">
-                                    <div class="flex items-center justify-between text-[11px]">
-                                        <span class="text-gray-300 font-bold"><i class="fa-solid fa-clock mr-1"></i>เวลาเติมสินค้า</span>
-                                        <span data-prod-timer="${biz.id}" class="font-extrabold tabular-nums ${prog.textClass}">${formatDurationHMS(prog.rem)}</span>
-                                    </div>
-                                    <div class="w-full h-2 rounded-full bg-[#0B0E14] overflow-hidden border border-[#2D3545]">
-                                        <div data-prod-bar="${biz.id}" class="h-full ${prog.barClass} progress-striped transition-all duration-500" style="width: ${prog.pct}%"></div>
-                                    </div>
-                                </div>
-
-                                <div class="grid grid-cols-2 gap-2 text-[11px]">
-                                    <div class="p-2 rounded-xl bg-[#1A1F29] border border-[#2D3545] space-y-1">
-                                        <div class="flex justify-between">
-                                            <span class="text-gray-400">สินค้าคงเหลือ</span>
-                                            <span data-stock-text="${biz.id}" class="font-extrabold text-cyan-300 tabular-nums">${live.stock}/${live.maxStock}</span>
-                                        </div>
-                                        <div class="w-full h-1.5 rounded-full bg-[#0B0E14] overflow-hidden">
-                                            <div data-stock-bar="${biz.id}" class="h-full bg-cyan-400 transition-all duration-500" style="width: ${live.stockPct}%"></div>
-                                        </div>
-                                    </div>
-
-                                    <div class="p-2 rounded-xl bg-[#1A1F29] border border-[#2D3545] space-y-1">
-                                        <div class="flex justify-between">
-                                            <span class="text-gray-400">ยอดขายรอบนี้</span>
-                                            <span data-sold-text="${biz.id}" class="font-extrabold text-amber-300 tabular-nums">${live.sold}/${live.maxSold}</span>
-                                        </div>
-                                        <div class="w-full h-1.5 rounded-full bg-[#0B0E14] overflow-hidden">
-                                            <div data-sold-bar="${biz.id}" class="h-full bg-amber-400 transition-all duration-500" style="width: ${live.soldPct}%"></div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="grid grid-cols-3 gap-1.5 text-center">
-                                    <div class="p-2 rounded-xl bg-[#131720] border border-[#22283A]">
-                                        <div class="text-[10px] text-gray-400">ยอดกิจการ</div>
-                                        <div class="font-extrabold text-emerald-400 tabular-nums text-xs mt-0.5">$${formatCommaNumber(balance)}</div>
-                                    </div>
-                                    <div class="p-2 rounded-xl bg-[#131720] border border-[#22283A]">
-                                        <div class="text-[10px] text-gray-400">กำไรสุทธิ</div>
-                                        <div class="font-extrabold text-yellow-300 tabular-nums text-xs mt-0.5">$${formatCommaNumber(profit)}</div>
-                                    </div>
-                                    <div class="p-2 rounded-xl bg-[#131720] border border-[#22283A]">
-                                        <div class="text-[10px] text-gray-400">ภาษี</div>
-                                        <div class="font-extrabold text-sky-400 tabular-nums text-xs mt-0.5">$${formatCommaNumber(taxAmount)}</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="px-3.5 pb-3.5 grid grid-cols-2 gap-1.5 text-xs font-extrabold">
-                            <button type="button" onclick="requestActionConfirmation('restock', () => restockBusiness('${biz.id}'))"
-                                class="tactile-btn py-2 px-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black shadow-sm transition flex items-center justify-center gap-1">
-                                <i class="fa-solid fa-boxes-stacked"></i>
-                                <span>เติมของ</span>
-                            </button>
-                            <button type="button" onclick="requestActionConfirmation('sell', () => sellBusinessProduct('${biz.id}'))"
-                                class="tactile-btn py-2 px-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-black shadow-sm transition flex items-center justify-center gap-1">
-                                <i class="fa-solid fa-cash-register"></i>
-                                <span>ขายของ</span>
-                            </button>
-                            <button type="button" onclick="requestActionConfirmation('restock-sell', () => restockAndSellBusiness('${biz.id}'))"
-                                class="tactile-btn py-2 px-2 rounded-xl bg-purple-500/25 hover:bg-purple-500/35 text-purple-200 border border-purple-400/50 transition flex items-center justify-center gap-1">
-                                <i class="fa-solid fa-bolt"></i>
-                                <span>เติม+ขาย</span>
-                            </button>
-                            <button type="button" onclick="requestActionConfirmation('collect-one', (ev) => collectProfit('${biz.id}', ev), event)"
-                                class="tactile-btn py-2 px-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-black shadow-sm transition flex items-center justify-center gap-1">
-                                <i class="fa-solid fa-sack-dollar"></i>
-                                <span>เก็บกำไร</span>
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            bindSpotlightCards();
-        }
-
-        function collectProfit(id, sourceEvent = null) {
-            const biz = businesses.find(b => b.id === id);
-            if (!biz) return;
-            const amount = Number(biz.profit) || 0;
-            if (amount <= 0) {
-                showToast(`กิจการ "${biz.name}" ยังไม่มีกำไรสุทธิสะสมให้เก็บ`, 'warning');
-                return;
-            }
-            biz.profit = 0;
-            settings.playerMoney = (Number(settings.playerMoney) || 0) + amount;
-
-            settings.missionProgress = settings.missionProgress || { restockCount: 0, collectCount: 0, weeklyProfitCollected: 0, weeklyRestockCount: 0 };
-            settings.missionProgress.collectCount = (settings.missionProgress.collectCount || 0) + 1;
-            settings.missionProgress.weeklyProfitCollected = (settings.missionProgress.weeklyProfitCollected || 0) + amount;
-
-            checkSecretAchievements(amount);
-            grantPlayerXp(50, `เก็บกำไร ${biz.name}`);
-            appendEmpireTimeline(`เก็บกำไรจาก "${biz.name}" +$${formatCommaNumber(amount)}`);
-            saveData();
-            renderAll();
-            triggerGoldSweepOnElement(document.getElementById('summary-total-profit'));
-            spawnBouncingCoinEffect(amount, sourceEvent);
-            launchCelebrationConfetti();
-            playNotificationChime('collect');
-            showToast(`เก็บกำไรจาก "${biz.name}" จำนวน $${formatCommaNumber(amount)} เข้ากระเป๋าแล้ว!`, 'success');
-        }
-
-        function deleteBusiness(id) {
-            const idx = businesses.findIndex(b => b.id === id);
-            if (idx === -1) return;
-            const removed = businesses[idx];
-            businesses.splice(idx, 1);
-            window.businesses = businesses;
-            appendEmpireTimeline(`ลบรายการกิจการ "${removed.name || 'กิจการ'}"`);
-            saveData();
-            renderAll();
-            showToast(`ลบ "${removed.name || 'กิจการ'}" เรียบร้อยแล้ว`, 'info');
-        }
-
-        function renderPresetGallery(selectedUrl = '') {
-            const gallery = document.getElementById('preset-gallery');
-            const labelEl = document.getElementById('selected-preset-label');
-            if (!gallery) return;
-
-            let matchedLabel = 'กำหนดเอง';
-            gallery.innerHTML = PRESET_IMAGES.map((item, index) => {
-                const isSelected = selectedUrl && selectedUrl === item.url;
-                if (isSelected) matchedLabel = item.label;
-                return `
-                    <button type="button" onclick="selectPresetImage(${index})"
-                        class="biz-3d-card group relative rounded-xl overflow-hidden border text-left ${isSelected
-                            ? 'border-amber-300 ring-2 ring-amber-400/70'
-                            : 'border-[#2D3545] hover:border-amber-400/70'}">
-                        <img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.label)}"
-                            class="w-full h-16 object-cover group-hover:scale-105 transition duration-300">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent"></div>
-                        <span class="biz-3d-badge absolute top-1 left-1 px-1.5 py-0.5 rounded bg-amber-400/90 text-black text-[9px] font-black shadow">
-                            3D #${index + 1}
-                        </span>
-                        <div class="biz-3d-badge px-1.5 py-1 text-[10px] font-bold text-amber-200 truncate bg-[#0B0E14]/90">
-                            ${escapeHtml(item.label)}
-                        </div>
-                    </button>
-                `;
-            }).join('');
-
-            if (labelEl) labelEl.textContent = matchedLabel;
-        }
-
-        function selectPresetImage(index) {
-            const item = PRESET_IMAGES[index];
-            if (!item) return;
-            const input = document.getElementById('biz-image');
-            const nameInput = document.getElementById('biz-name');
-            const catSelect = document.getElementById('biz-category');
-            if (input) input.value = item.url;
-            if (nameInput && !nameInput.value.trim()) {
-                nameInput.value = item.label.replace(/^3D\s*•\s*/i, '');
-            }
-            const lowerLabel = item.label.toLowerCase();
-            if (catSelect && (lowerLabel.includes('condo') || lowerLabel.includes('villa') || lowerLabel.includes('resort') || lowerLabel.includes('lodge') || lowerLabel.includes('motel') || lowerLabel.includes('beachfront'))) {
-                catSelect.value = 'realty';
-                toggleCategoryFields();
-            }
-            updateImagePreview();
-            renderPresetGallery(item.url);
-        }
-
-        function updateImagePreview() {
-            const input = document.getElementById('biz-image');
-            const preview = document.getElementById('biz-image-preview');
-            const labelEl = document.getElementById('selected-preset-label');
-            if (!input || !preview) return;
-            const url = input.value.trim() || PRESET_IMAGES[0].url;
-            preview.src = url;
-            const found = PRESET_IMAGES.find(p => p.url === url);
-            if (labelEl) labelEl.textContent = found ? found.label : 'ลิงก์รูปภาพกำหนดเอง';
-        }
-
-        function toggleCategoryFields() {
-            const cat = document.getElementById('biz-category')?.value || 'shop';
-            const shopFields = document.getElementById('shop-fields');
-            const realtyFields = document.getElementById('realty-fields');
-            if (shopFields) shopFields.classList.toggle('hidden', cat === 'realty');
-            if (realtyFields) realtyFields.classList.toggle('hidden', cat !== 'realty');
-        }
-
-        function openAddBusinessModal() {
-            const modal = document.getElementById('business-modal');
-            const title = document.getElementById('modal-title');
-            const form = document.getElementById('business-form');
-            if (!modal || !form) return;
-
-            form.reset();
-            document.getElementById('biz-id').value = '';
-            document.getElementById('biz-category').value = activeCategory === 'realty' ? 'realty' : 'shop';
-            document.getElementById('biz-image').value = PRESET_IMAGES[0].url;
-            document.getElementById('biz-stock').value = 120;
-            document.getElementById('biz-max-stock').value = 120;
-            document.getElementById('biz-sold').value = 0;
-            document.getElementById('biz-max-sold').value = 96;
-            document.getElementById('biz-prod-hours').value = 5;
-            document.getElementById('biz-prod-minutes').value = 0;
-            document.getElementById('biz-prod-seconds').value = 0;
-            document.getElementById('biz-rent').value = 0;
-            document.getElementById('biz-tenant').value = 'ยังไม่มีผู้เช่า';
-            document.getElementById('biz-balance').value = 0;
-            document.getElementById('biz-profit').value = 0;
-            document.getElementById('biz-tax-amount').value = 0;
-
-            if (title) title.textContent = 'เพิ่มร้าน / กิจการใหม่';
-            toggleCategoryFields();
-            updateImagePreview();
-            renderPresetGallery(PRESET_IMAGES[0].url);
-            modal.classList.remove('hidden');
-        }
-
-        function openEditBusinessModal(id) {
-            const biz = businesses.find(b => b.id === id);
-            if (!biz) return;
-            const modal = document.getElementById('business-modal');
-            const title = document.getElementById('modal-title');
-            if (!modal) return;
-
-            document.getElementById('biz-id').value = biz.id;
-            document.getElementById('biz-name').value = biz.name || '';
-            document.getElementById('biz-category').value = biz.category || 'shop';
-            document.getElementById('biz-image').value = biz.image || PRESET_IMAGES[0].url;
-            document.getElementById('biz-stock').value = Number(biz.stock) || 0;
-            document.getElementById('biz-max-stock').value = Number(biz.maxStock) || 120;
-            document.getElementById('biz-sold').value = Number(biz.sold) || 0;
-            document.getElementById('biz-max-sold').value = Number(biz.maxSold) || 96;
-
-            const remSec = Math.max(0, Math.floor(((Number(biz.prodEndsAt) || Date.now()) - Date.now()) / 1000));
-            document.getElementById('biz-prod-hours').value = Math.floor(remSec / 3600);
-            document.getElementById('biz-prod-minutes').value = Math.floor((remSec % 3600) / 60);
-            document.getElementById('biz-prod-seconds').value = remSec % 60;
-
-            document.getElementById('biz-rent').value = Number(biz.rent) || 0;
-            document.getElementById('biz-tenant').value = biz.tenant || '';
-            document.getElementById('biz-balance').value = Number(biz.balance) || 0;
-            document.getElementById('biz-profit').value = Number(biz.profit) || 0;
-            document.getElementById('biz-tax-amount').value = Number(biz.taxAmount) || 0;
-
-            if (title) title.textContent = 'แก้ไขข้อมูลกิจการ';
-            toggleCategoryFields();
-            updateImagePreview();
-            renderPresetGallery(biz.image || PRESET_IMAGES[0].url);
-            modal.classList.remove('hidden');
-        }
-
-        function closeBusinessModal() {
-            const modal = document.getElementById('business-modal');
-            if (modal) modal.classList.add('hidden');
-        }
-
-        function handleBusinessFormSubmit(event) {
-            event.preventDefault();
-            const idVal = document.getElementById('biz-id').value.trim();
-            const nameVal = document.getElementById('biz-name').value.trim() || 'กิจการใหม่';
-            const categoryVal = document.getElementById('biz-category').value || 'shop';
-            const imageVal = document.getElementById('biz-image').value.trim() || PRESET_IMAGES[0].url;
-            const balanceVal = Math.max(0, Number(document.getElementById('biz-balance').value) || 0);
-            const profitVal = Number(document.getElementById('biz-profit').value) || 0;
-            const taxVal = Math.max(0, Number(document.getElementById('biz-tax-amount').value) || 0);
-
-            if (categoryVal === 'realty') {
-                const rentVal = Math.max(0, Number(document.getElementById('biz-rent').value) || 0);
-                const tenantVal = document.getElementById('biz-tenant').value.trim() || 'ยังไม่มีผู้เช่า';
-
-                if (idVal) {
-                    const existing = businesses.find(b => b.id === idVal);
-                    if (existing) {
-                        Object.assign(existing, {
-                            name: nameVal,
-                            category: 'realty',
-                            image: imageVal,
-                            rent: rentVal,
-                            tenant: tenantVal,
-                            balance: balanceVal,
-                            profit: profitVal,
-                            taxAmount: taxVal
-                        });
-                    }
-                } else {
-                    businesses.push({
-                        id: `biz-${Date.now()}`,
-                        name: nameVal,
-                        category: 'realty',
-                        image: imageVal,
-                        rent: rentVal,
-                        tenant: tenantVal,
-                        lastAutoRentCycleUtcMs: getLatestMondaySevenAmBangkokUtcMs(),
-                        lastAutoWedTaxCycleUtcMs: getLatestWednesdayTaxCycleUtcMs(),
-                        balance: balanceVal,
-                        profit: profitVal,
-                        taxAmount: taxVal
-                    });
-                }
-            } else {
-                const stockVal = Math.max(0, Number(document.getElementById('biz-stock').value) || 0);
-                const maxStockVal = Math.max(1, Number(document.getElementById('biz-max-stock').value) || 120);
-                const soldVal = Number(document.getElementById('biz-sold').value) || 0;
-                const maxSoldVal = Math.max(1, Number(document.getElementById('biz-max-sold').value) || 96);
-                const h = Math.max(0, Number(document.getElementById('biz-prod-hours').value) || 0);
-                const m = Math.max(0, Math.min(59, Number(document.getElementById('biz-prod-minutes').value) || 0));
-                const s = Math.max(0, Math.min(59, Number(document.getElementById('biz-prod-seconds').value) || 0));
-                const durMs = Math.max(1000, (h * 3600 + m * 60 + s) * 1000);
-
-                if (idVal) {
-                    const existing = businesses.find(b => b.id === idVal);
-                    if (existing) {
-                        Object.assign(existing, {
-                            name: nameVal,
-                            category: 'shop',
-                            image: imageVal,
-                            stock: stockVal,
-                            maxStock: maxStockVal,
-                            sold: soldVal,
-                            maxSold: maxSoldVal,
-                            prodDurationMs: durMs,
-                            prodEndsAt: Date.now() + durMs,
-                            alertedProdZero: false,
-                            balance: balanceVal,
-                            profit: profitVal,
-                            taxAmount: taxVal
-                        });
-                    }
-                } else {
-                    businesses.push({
-                        id: `biz-${Date.now()}`,
-                        name: nameVal,
-                        category: 'shop',
-                        image: imageVal,
-                        stock: stockVal,
-                        maxStock: maxStockVal,
-                        sold: soldVal,
-                        maxSold: maxSoldVal,
-                        prodDurationMs: durMs,
-                        prodEndsAt: Date.now() + durMs,
-                        alertedProdZero: false,
-                        balance: balanceVal,
-                        profit: profitVal,
-                        taxAmount: taxVal
-                    });
-                }
-            }
-
-            window.businesses = businesses;
-            grantPlayerXp(60, idVal ? `แก้ไข ${nameVal}` : `เปิดกิจการ ${nameVal}`);
-            appendEmpireTimeline(`${idVal ? 'อัปเดตกิจการ' : 'เปิดกิจการใหม่'} "${nameVal}"`);
-            saveData();
-            closeBusinessModal();
-            renderAll();
-            showToast(idVal ? 'บันทึกการแก้ไขกิจการเรียบร้อยแล้ว' : 'เพิ่มร้าน/กิจการใหม่เรียบร้อยแล้ว!', 'success');
-        }
-
-        function switchGlendaleHubTab(tabName) {
-            const panels = {
-                missions: document.getElementById('hub-panel-missions'),
-                map: document.getElementById('hub-panel-map'),
-                arcade: document.getElementById('hub-panel-arcade'),
-                news: document.getElementById('hub-panel-news')
-            };
-            const btns = {
-                missions: document.getElementById('hub-tab-missions'),
-                map: document.getElementById('hub-tab-map'),
-                arcade: document.getElementById('hub-tab-arcade'),
-                news: document.getElementById('hub-tab-news')
-            };
-
-            Object.entries(panels).forEach(([key, el]) => {
-                if (!el) return;
-                if (key === tabName) {
-                    el.classList.remove('hidden');
-                    el.classList.add('grid');
-                } else {
-                    el.classList.add('hidden');
-                    el.classList.remove('grid');
-                }
-            });
-
-            Object.entries(btns).forEach(([key, btn]) => {
-                if (!btn) return;
-                btn.className = key === tabName
-                    ? 'px-3 py-1.5 rounded-xl bg-amber-500 text-black shadow-sm transition'
-                    : 'px-3 py-1.5 rounded-xl bg-[#1A1F29] hover:bg-[#222834] text-gray-200 border border-[#2D3545] transition';
-            });
-        }
-
-        function renderGlendaleHubPanels() {
-            const todayKey = getTodayBkkKey();
-            const prog = settings.missionProgress || { restockCount: 0, collectCount: 0, weeklyProfitCollected: 0, weeklyRestockCount: 0 };
-            settings.claimedMissions = settings.claimedMissions || {};
-
-            const dailyMissions = [
-                { id: `d-restock-${todayKey}`, title: 'เติมของให้ร้านค้า 2 ครั้ง', cur: prog.restockCount || 0, target: 2, rewardMoney: 12000, rewardXp: 60 },
-                { id: `d-collect-${todayKey}`, title: 'เก็บกำไรสุทธิ 1 ครั้ง', cur: prog.collectCount || 0, target: 1, rewardMoney: 10000, rewardXp: 50 }
-            ];
-
-            const dailyListEl = document.getElementById('daily-missions-list');
-            if (dailyListEl) {
-                dailyListEl.innerHTML = dailyMissions.map(m => {
-                    const done = m.cur >= m.target;
-                    const claimed = Boolean(settings.claimedMissions[m.id]);
-                    return `
-                        <div class="p-2.5 rounded-xl bg-[#1A1F29] border border-[#2D3545] space-y-1.5">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="font-bold text-white">${escapeHtml(m.title)}</span>
-                                <span class="text-[11px] font-extrabold text-amber-300 tabular-nums">${Math.min(m.cur, m.target)}/${m.target}</span>
-                            </div>
-                            <div class="flex items-center justify-between text-[10px] text-gray-400">
-                                <span>รางวัล: +$${formatCommaNumber(m.rewardMoney)} & +${m.rewardXp} XP</span>
-                                ${claimed
-                                    ? `<span class="text-emerald-400 font-extrabold">รับแล้ว</span>`
-                                    : `<button type="button" ${done ? '' : 'disabled'} onclick="claimMissionReward('${m.id}', ${m.rewardMoney}, ${m.rewardXp}, event)"
-                                        class="px-2 py-0.5 rounded-md font-extrabold ${done ? 'bg-emerald-500 text-black hover:bg-emerald-400' : 'bg-[#0B0E14] text-gray-500 cursor-not-allowed'}">
-                                        รับรางวัล
-                                    </button>`}
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            }
-
-            const weeklyMissions = [
-                { id: 'w-profit', title: 'สะสมการเก็บกำไรรวม $100,000', cur: prog.weeklyProfitCollected || 0, target: 100000, rewardMoney: 45000, rewardXp: 180 },
-                { id: 'w-restock', title: 'เติมของรวม 6 ครั้ง', cur: prog.weeklyRestockCount || 0, target: 6, rewardMoney: 35000, rewardXp: 150 }
-            ];
-
-            const weeklyListEl = document.getElementById('weekly-missions-list');
-            if (weeklyListEl) {
-                weeklyListEl.innerHTML = weeklyMissions.map(m => {
-                    const done = m.cur >= m.target;
-                    const claimed = Boolean(settings.claimedMissions[m.id]);
-                    return `
-                        <div class="p-2.5 rounded-xl bg-[#1A1F29] border border-[#2D3545] space-y-1.5">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="font-bold text-white">${escapeHtml(m.title)}</span>
-                                <span class="text-[11px] font-extrabold text-cyan-300 tabular-nums">${formatCommaNumber(Math.min(m.cur, m.target))}/${formatCommaNumber(m.target)}</span>
-                            </div>
-                            <div class="flex items-center justify-between text-[10px] text-gray-400">
-                                <span>รางวัล: +$${formatCommaNumber(m.rewardMoney)} & +${m.rewardXp} XP</span>
-                                ${claimed
-                                    ? `<span class="text-emerald-400 font-extrabold">รับแล้ว</span>`
-                                    : `<button type="button" ${done ? '' : 'disabled'} onclick="claimMissionReward('${m.id}', ${m.rewardMoney}, ${m.rewardXp}, event)"
-                                        class="px-2 py-0.5 rounded-md font-extrabold ${done ? 'bg-cyan-400 text-black hover:bg-cyan-300' : 'bg-[#0B0E14] text-gray-500 cursor-not-allowed'}">
-                                        รับรางวัล
-                                    </button>`}
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            }
-
-            const streak = getAndUpdateDailyStreak();
-            const streakBadge = document.getElementById('daily-reward-streak-badge');
-            const claimBtn = document.getElementById('claim-daily-reward-btn');
-            const claimedToday = settings.dailyRewardClaimedDate === todayKey;
-            if (streakBadge) streakBadge.textContent = `ต่อเนื่อง ${streak} วัน`;
-            if (claimBtn) {
-                claimBtn.disabled = claimedToday;
-                claimBtn.className = claimedToday
-                    ? 'w-full py-2 px-3 rounded-xl bg-[#1A1F29] text-emerald-400 border border-emerald-500/30 font-extrabold text-xs cursor-default'
-                    : 'tactile-btn w-full py-2 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-black font-extrabold text-xs shadow-md transition';
-                claimBtn.innerHTML = claimedToday
-                    ? `<i class="fa-solid fa-check mr-1"></i>รับโบนัสประจำวันนี้แล้ว`
-                    : `<i class="fa-solid fa-gift mr-1"></i>รับโบนัสประจำวัน (+$15,000 & +80 XP)`;
-            }
-
-            const mapPinsEl = document.getElementById('glendale-city-map-pins');
-            if (mapPinsEl) {
-                if (businesses.length === 0) {
-                    mapPinsEl.innerHTML = `<div class="col-span-2 p-4 rounded-xl bg-[#131720] border border-[#22283A] text-gray-400 text-center">ยังไม่มีหมุดกิจการบนแผนที่เมือง Glendale</div>`;
-                } else {
-                    mapPinsEl.innerHTML = businesses.slice(0, 6).map(b => {
-                        const isRealty = b.category === 'realty';
-                        return `
-                            <div onclick="openEditBusinessModal('${b.id}')"
-                                class="cursor-pointer p-2.5 rounded-xl bg-[#131720] hover:bg-[#1A1F29] border border-[#22283A] hover:border-cyan-400/50 transition flex items-center justify-between gap-2">
-                                <div class="flex items-center gap-2 min-w-0">
-                                    <span class="building-light-dot w-2.5 h-2.5 rounded-full ${isRealty ? 'bg-sky-400 shadow-[0_0_8px_#38bdf8]' : 'bg-amber-400 shadow-[0_0_8px_#facc15]'} shrink-0"></span>
-                                    <div class="min-w-0">
-                                        <div class="font-bold text-white truncate">${escapeHtml(b.name)}</div>
-                                        <div class="text-[10px] text-gray-400">${isRealty ? 'อสังหาริมทรัพย์' : 'ร้านค้า/กิจการ'} • กำไร $${formatCommaNumber(b.profit)}</div>
-                                    </div>
-                                </div>
-                                <i class="fa-solid fa-chevron-right text-gray-500 text-[10px] shrink-0"></i>
-                            </div>
-                        `;
-                    }).join('');
-                }
-            }
-
-            const officeEl = document.getElementById('tycoon-office-summary');
-            if (officeEl) {
-                const displayName = escapeHtml(settings.characterName || 'Mr Boonperm');
-                const rankTitle = escapeHtml(settings.lastKnownRank || 'Glendale Tycoon');
-                officeEl.innerHTML = `
-                    <div class="font-bold text-white">CEO: ${displayName}</div>
-                    <div class="text-amber-300 font-semibold">ตำแหน่ง: ${rankTitle}</div>
-                    <div class="text-gray-400">กิจการในสังกัด: ${businesses.length} แห่ง</div>
-                `;
-            }
-
-            const boxStatus = document.getElementById('mystery-box-status');
-            const boxBtn = document.getElementById('open-mystery-box-btn');
-            const boxOpened = settings.mysteryBoxClaimedDate === todayKey;
-            if (boxStatus) boxStatus.textContent = boxOpened ? 'เปิดแล้ววันนี้' : 'พร้อมเปิด';
-            if (boxBtn) {
-                boxBtn.disabled = boxOpened;
-                boxBtn.className = boxOpened
-                    ? 'w-full py-2.5 rounded-xl bg-[#1A1F29] text-gray-400 border border-[#2D3545] font-extrabold text-xs cursor-default'
-                    : 'tactile-btn w-full py-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-amber-500 hover:from-pink-400 hover:to-amber-400 text-black font-extrabold text-xs shadow-md transition';
-            }
-
-            const wheelStatus = document.getElementById('lucky-wheel-status');
-            const wheelBtn = document.getElementById('spin-lucky-wheel-btn');
-            const wheelSpun = settings.luckyWheelClaimedDate === todayKey;
-            if (wheelStatus) wheelStatus.textContent = wheelSpun ? 'หมุนแล้ววันนี้' : '1 สิทธิ์/วัน';
-            if (wheelBtn) {
-                wheelBtn.disabled = wheelSpun;
-                wheelBtn.className = wheelSpun
-                    ? 'w-full py-2.5 rounded-xl bg-[#1A1F29] text-gray-400 border border-[#2D3545] font-extrabold text-xs cursor-default'
-                    : 'tactile-btn w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-black font-extrabold text-xs shadow-md transition';
-            }
-
-            const newsEl = document.getElementById('glendale-news-feed');
-            if (newsEl) {
-                const headlines = [
-                    'ตลาด Glendale คึกคัก! กลุ่มผู้บริโภคกำลังจับจ่ายในโซนร้านค้าและชายหาด',
-                    'ประกาศรอบประจำสัปดาห์: เก็บค่าเช่าอสังหาฯ ทุกวันจันทร์ 07:00 น. และชำระภาษีวันพุธ 23:40 น.',
-                    'เคล็ดลับเจ้าพ่อ: หมั่นเติมสินค้าให้ทันรอบและเก็บกำไรสะสมเพื่อเลื่อนยศอาณาจักร'
-                ];
-                newsEl.innerHTML = headlines.map(h => `
-                    <div class="p-2 rounded-lg bg-[#1A1F29] border border-[#2D3545] text-[11px] text-gray-200 leading-snug">
-                        • ${escapeHtml(h)}
-                    </div>
-                `).join('');
-            }
-
-            const timelineEl = document.getElementById('empire-timeline-feed');
-            if (timelineEl) {
-                const logs = Array.isArray(settings.empireTimeline) ? settings.empireTimeline : [];
-                if (logs.length === 0) {
-                    timelineEl.innerHTML = `<div class="p-2 rounded-lg bg-[#1A1F29] border border-[#2D3545] text-[11px] text-gray-400">ยังไม่มีบันทึกเหตุการณ์ล่าสุด</div>`;
-                } else {
-                    timelineEl.innerHTML = logs.slice(0, 8).map(item => `
-                        <div class="p-2 rounded-lg bg-[#1A1F29] border border-[#2D3545] text-[11px]">
-                            <div class="text-[10px] text-sky-300 font-bold">${escapeHtml(item.time)}</div>
-                            <div class="text-gray-200">${escapeHtml(item.text)}</div>
-                        </div>
-                    `).join('');
-                }
-            }
-
-            const trophyEl = document.getElementById('trophy-and-secret-list');
-            if (trophyEl) {
-                const secrets = Array.isArray(settings.unlockedSecrets) ? settings.unlockedSecrets : [];
-                const secretLabels = {
-                    big_payout: 'มือทองกวาดกำไรก้อนโต ($50,000+)',
-                    night_owl: 'เจ้าพ่อกะดึก Glendale (01:00 - 04:00 น.)'
-                };
-                const allBadges = ['big_payout', 'night_owl'].map(code => {
-                    const unlocked = secrets.includes(code);
-                    return `
-                        <div class="p-2 rounded-lg border text-[11px] ${unlocked ? 'bg-yellow-500/15 border-yellow-400/50 text-yellow-200 font-bold' : 'bg-[#1A1F29] border-[#2D3545] text-gray-500'}">
-                            <i class="fa-solid ${unlocked ? 'fa-trophy text-yellow-300 mr-1' : 'fa-lock mr-1'}"></i>
-                            ${unlocked ? escapeHtml(secretLabels[code]) : 'ความสำเร็จลับ (ยังไม่ปลดล็อก)'}
-                        </div>
-                    `;
-                });
-                trophyEl.innerHTML = allBadges.join('');
-            }
-        }
-
-        function claimMissionReward(missionId, moneyReward, xpReward, sourceEvent = null) {
-            settings.claimedMissions = settings.claimedMissions || {};
-            if (settings.claimedMissions[missionId]) return;
-            settings.claimedMissions[missionId] = true;
-            settings.playerMoney = (Number(settings.playerMoney) || 0) + (Number(moneyReward) || 0);
-            grantPlayerXp(xpReward || 0, 'รางวัลภารกิจ');
-            appendEmpireTimeline(`รับรางวัลภารกิจ +$${formatCommaNumber(moneyReward)} & +${xpReward} XP`);
-            saveData();
-            renderAll();
-            spawnBouncingCoinEffect(moneyReward, sourceEvent);
-            playNotificationChime('collect');
-            showToast(`รับรางวัลภารกิจ +$${formatCommaNumber(moneyReward)} และ +${xpReward} XP สำเร็จ!`, 'success');
-        }
-
-        function claimDailyCheckinReward(sourceEvent = null) {
-            const todayKey = getTodayBkkKey();
-            if (settings.dailyRewardClaimedDate === todayKey) {
-                showToast('คุณรับโบนัสเช็กอินประจำวันนี้ไปแล้ว', 'info');
-                return;
-            }
-            settings.dailyRewardClaimedDate = todayKey;
-            const bonusMoney = 15000;
-            const bonusXp = 80;
-            settings.playerMoney = (Number(settings.playerMoney) || 0) + bonusMoney;
-            grantPlayerXp(bonusXp, 'เช็กอินประจำวัน');
-            appendEmpireTimeline(`เช็กอินประจำวันรับ +$${formatCommaNumber(bonusMoney)} & +${bonusXp} XP`);
-            saveData();
-            renderAll();
-            spawnBouncingCoinEffect(bonusMoney, sourceEvent);
-            launchCelebrationConfetti();
-            playNotificationChime('collect');
-            showToast(`รับโบนัสเช็กอินประจำวัน +$${formatCommaNumber(bonusMoney)} และ +${bonusXp} XP แล้ว!`, 'success');
-        }
-
-        function openDailyMysteryBox(sourceEvent = null) {
-            const todayKey = getTodayBkkKey();
-            if (settings.mysteryBoxClaimedDate === todayKey) {
-                showToast('เปิดกล่องสุ่มประจำวันนี้ครบสิทธิ์แล้ว', 'info');
-                return;
-            }
-            settings.mysteryBoxClaimedDate = todayKey;
-            const prizes = [
-                { label: 'เงินสดโบนัส +$25,000 & +100 XP', money: 25000, gold: 0, xp: 100 },
-                { label: 'ทองพิเศษ +15 ทอง & +90 XP', money: 5000, gold: 15, xp: 90 },
-                { label: 'แจ็กพอตกล่องสุ่ม +$40,000 & +120 XP', money: 40000, gold: 5, xp: 120 }
-            ];
-            const pick = prizes[Math.floor(Math.random() * prizes.length)];
-            settings.playerMoney = (Number(settings.playerMoney) || 0) + pick.money;
-            settings.playerGold = (Number(settings.playerGold) || 0) + pick.gold;
-            grantPlayerXp(pick.xp, 'กล่องสุ่มประจำวัน');
-
-            const resEl = document.getElementById('mystery-box-result');
-            if (resEl) resEl.textContent = `ยินดีด้วย! คุณได้รับ ${pick.label}`;
-            appendEmpireTimeline(`เปิดกล่องสุ่มประจำวัน: ${pick.label}`);
-            saveData();
-            renderAll();
-            if (pick.money > 0) spawnBouncingCoinEffect(pick.money, sourceEvent);
-            launchCelebrationConfetti();
-            playNotificationChime('collect');
-            showToast(`เปิดกล่องสุ่มได้รับ ${pick.label}!`, 'success');
-        }
-
-        function spinDailyLuckyWheel(sourceEvent = null) {
-            const todayKey = getTodayBkkKey();
-            if (settings.luckyWheelClaimedDate === todayKey) {
-                showToast('หมุนวงล้อเสี่ยงโชคประจำวันนี้ครบสิทธิ์แล้ว', 'info');
-                return;
-            }
-            settings.luckyWheelClaimedDate = todayKey;
-            const disc = document.getElementById('lucky-wheel-disc');
-            if (disc && !settings.reducedMotion) {
-                disc.classList.remove('wheel-spinning');
-                void disc.offsetWidth;
-                disc.classList.add('wheel-spinning');
-            }
-
-            const outcomes = [
-                { label: 'วงล้อนำโชค +$20,000 & +75 XP', money: 20000, xp: 75 },
-                { label: 'โบนัสทองคำ +10 ทอง & +70 XP', money: 0, gold: 10, xp: 70 },
-                { label: 'รางวัลใหญ่ +$35,000 & +110 XP', money: 35000, xp: 110 }
-            ];
-            const pick = outcomes[Math.floor(Math.random() * outcomes.length)];
-            settings.playerMoney = (Number(settings.playerMoney) || 0) + (pick.money || 0);
-            settings.playerGold = (Number(settings.playerGold) || 0) + (pick.gold || 0);
-            grantPlayerXp(pick.xp, 'วงล้อเสี่ยงโชค');
-
-            const resEl = document.getElementById('lucky-wheel-result');
-            if (resEl) resEl.textContent = `ผลลัพธ์: ${pick.label}`;
-            appendEmpireTimeline(`หมุนวงล้อเสี่ยงโชค: ${pick.label}`);
-            saveData();
-            renderAll();
-            if (pick.money > 0) spawnBouncingCoinEffect(pick.money, sourceEvent);
-            playNotificationChime('collect');
-            showToast(`หมุนวงล้อได้รับ ${pick.label}!`, 'success');
-        }
-
-        function updateLiveCountdowns() {
-            const taxMs = getNextTaxDeadlineMs();
-            const navTaxEl = document.getElementById('navbar-tax-countdown');
-            if (navTaxEl) {
-                navTaxEl.textContent = formatTaxCountdownText(taxMs);
-            }
-
-            const monEl = document.getElementById('schedule-mon-countdown');
-            const wedEl = document.getElementById('schedule-wed-countdown');
-            if (monEl) monEl.textContent = formatTaxCountdownText(taxMs);
-            if (wedEl) wedEl.textContent = formatTaxCountdownText(getNextWednesdayTaxDeadlineMs());
-
-            let anyShopExpired = false;
-            businesses.forEach(biz => {
-                if (biz.category === 'realty') return;
-                const prog = getProdCountdownProgress(biz);
-                const live = getShopLiveMetrics(biz);
-
-                const timerEl = document.querySelector(`[data-prod-timer="${biz.id}"]`);
-                const barEl = document.querySelector(`[data-prod-bar="${biz.id}"]`);
-                if (timerEl) {
-                    timerEl.textContent = formatDurationHMS(prog.rem);
-                    timerEl.className = `font-extrabold tabular-nums ${prog.textClass}`;
-                }
-                if (barEl) {
-                    barEl.style.width = `${prog.pct}%`;
-                    barEl.className = `h-full ${prog.barClass} progress-striped transition-all duration-500`;
-                }
-
-                const stockTextEl = document.querySelector(`[data-stock-text="${biz.id}"]`);
-                const stockBarEl = document.querySelector(`[data-stock-bar="${biz.id}"]`);
-                const soldTextEl = document.querySelector(`[data-sold-text="${biz.id}"]`);
-                const soldBarEl = document.querySelector(`[data-sold-bar="${biz.id}"]`);
-                if (stockTextEl) stockTextEl.textContent = `${live.stock}/${live.maxStock}`;
-                if (stockBarEl) stockBarEl.style.width = `${live.stockPct}%`;
-                if (soldTextEl) soldTextEl.textContent = `${live.sold}/${live.maxSold}`;
-                if (soldBarEl) soldBarEl.style.width = `${live.soldPct}%`;
-
-                if (prog.rem <= 0 && !biz.alertedProdZero) {
-                    biz.alertedProdZero = true;
-                    anyShopExpired = true;
-                    saveData();
-                    showToast(`ครบเวลาเติมสินค้าของ "${biz.name}" แล้ว!`, 'warning');
-                }
-            });
-
-            if (anyShopExpired) {
-                playNotificationChime('alert');
-            }
-        }
-
-        function renderAll() {
-            updateTycoonRankUI();
-            renderHeaderInputs();
-            renderSummaryCards();
-            renderCategoryTabs();
-            renderBusinessesGrid();
-            updateDashboardEnhancements();
-            updateLiveCountdowns();
-        }
-
-        function runGameLoadingScreen() {
-            const screen = document.getElementById('game-loading-screen');
-            const bar = document.getElementById('game-loading-bar');
-            const pct = document.getElementById('game-loading-pct');
-            if (!screen || !bar || !pct) return;
-
-            let value = 0;
-            const timer = setInterval(() => {
-                value += Math.floor(18 + Math.random() * 24);
-                if (value >= 100) {
-                    value = 100;
-                    clearInterval(timer);
-                    bar.style.width = '100%';
-                    pct.textContent = '100%';
-                    setTimeout(() => {
-                        screen.style.opacity = '0';
-                        setTimeout(() => screen.remove(), 450);
-                    }, 180);
-                } else {
-                    bar.style.width = `${value}%`;
-                    pct.textContent = `${value}%`;
-                }
-            }, 90);
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            runGameLoadingScreen();
-            loadData();
-            initAmbientParticles();
-            processAutoRealtyRentCollection();
-            processAutoRealtyWednesdayTax();
-            updateGlendaleBannerTimeVibe();
-            updateBangkokClockDisplay();
-            renderAll();
-            checkWelcomeBackDigest();
-            checkDailyLoginEventPopup();
-            checkHomeEntryDailyEventPopup();
-            setupCoolismDraggable();
-
-            const popSelector = 'button, a, input, select, textarea, .glass-card, .biz-3d-card, .empire-nav-item, .stat-3d-box';
             document.addEventListener('pointerover', (e) => {
-                if (settings.reducedMotion) return;
-                const target = e.target.closest(popSelector);
-                if (!target || target.id === 'game-loading-screen') return;
-                const related = e.relatedTarget ? e.relatedTarget.closest(popSelector) : null;
-                if (related === target) return;
-                if (!target.classList.contains('hover-pop-active')) {
-                    target.classList.add('hover-pop-active');
-                }
+                const target = e.target.closest(interactiveSelector);
+                if (!target || target.dataset.popHoverBound === '1') return;
+                target.dataset.popHoverBound = '1';
+                target.classList.remove('hover-pop-active');
+                void target.offsetWidth;
+                target.classList.add('hover-pop-active');
             });
 
             document.addEventListener('pointerout', (e) => {
-                const target = e.target.closest(popSelector);
+                const target = e.target.closest(interactiveSelector);
                 if (!target) return;
-                const related = e.relatedTarget ? e.relatedTarget.closest(popSelector) : null;
-                if (related === target) return;
+                if (e.relatedTarget && target.contains(e.relatedTarget)) return;
+                delete target.dataset.popHoverBound;
                 target.classList.remove('hover-pop-active');
             });
 
             document.addEventListener('pointerdown', (e) => {
-                if (settings.reducedMotion) return;
-                if (typeof e.clientX === 'number' && typeof e.clientY === 'number') {
-                    const ripple = document.createElement('span');
-                    ripple.className = 'water-drop-ripple';
-                    ripple.style.left = `${e.clientX}px`;
-                    ripple.style.top = `${e.clientY}px`;
-                    document.body.appendChild(ripple);
-                    setTimeout(() => ripple.remove(), 700);
-                }
-                const target = e.target.closest(popSelector);
-                if (!target || target.id === 'game-loading-screen') return;
-                target.classList.remove('click-pop-active');
+                spawnWaterDropRipple(e.clientX, e.clientY);
+
+                const target = e.target.closest(interactiveSelector);
+                if (!target) return;
+                target.classList.remove('hover-pop-active', 'click-pop-active');
                 void target.offsetWidth;
                 target.classList.add('click-pop-active');
-                clearTimeout(target._clickPopTimer);
-                target._clickPopTimer = setTimeout(() => {
-                    target.classList.remove('click-pop-active');
-                }, 310);
-            });
+                setTimeout(() => target.classList.remove('click-pop-active'), 320);
+            }, { passive: true });
+        }
 
-            setInterval(() => {
-                updateBangkokClockDisplay();
-                updateLiveCountdowns();
-                processAutoRealtyRentCollection();
-                processAutoRealtyWednesdayTax();
-                updateGlendaleBannerTimeVibe();
-                checkDailyLoginEventPopup();
-            }, 1000);
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            processAutoRealtyRentCollection();
+            processAutoRealtyWednesdayTax();
+            renderAll();
+            checkWelcomeBackDigest();
+            updateGlendaleBannerTimeVibe();
+            updateBangkokClockDisplay();
+            initAmbientParticles();
+            initInteractivePopAndWaterRipples();
+            setupCoolismDraggable();
+            calculateBizProjection();
+            runOptionalLoadingScreen();
+            checkHomeEntryDailyEventPopup();
+            setInterval(updateLiveTimers, 1000);
+            setInterval(updateBangkokClockDisplay, 1000);
+            setInterval(updateGlendaleBannerTimeVibe, 60000);
         });
     </script>
 </body>
