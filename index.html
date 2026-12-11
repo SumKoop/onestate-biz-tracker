@@ -4781,13 +4781,9 @@
                 if (!target || target.id === 'game-loading-screen') return;
                 const related = e.relatedTarget ? e.relatedTarget.closest(popSelector) : null;
                 if (related === target) return;
-                target.classList.remove('hover-pop-active');
-                void target.offsetWidth;
-                target.classList.add('hover-pop-active');
-                clearTimeout(target._hoverPopTimer);
-                target._hoverPopTimer = setTimeout(() => {
-                    target.classList.remove('hover-pop-active');
-                }, 250);
+                if (!target.classList.contains('hover-pop-active')) {
+                    target.classList.add('hover-pop-active');
+                }
             });
 
             document.addEventListener('pointerout', (e) => {
@@ -4795,7 +4791,6 @@
                 if (!target) return;
                 const related = e.relatedTarget ? e.relatedTarget.closest(popSelector) : null;
                 if (related === target) return;
-                clearTimeout(target._hoverPopTimer);
                 target.classList.remove('hover-pop-active');
             });
 
@@ -4818,35 +4813,6 @@
                 target._clickPopTimer = setTimeout(() => {
                     target.classList.remove('click-pop-active');
                 }, 310);
-            });
-
-            document.addEventListener('pointerout', (e) => {
-                const target = e.target.closest(popSelector);
-                if (!target) return;
-                const related = e.relatedTarget ? e.relatedTarget.closest(popSelector) : null;
-                if (related === target) return;
-                target.classList.remove('hover-pop-active');
-            });
-
-            document.addEventListener('pointerdown', (e) => {
-                if (settings.reducedMotion) return;
-                if (typeof e.clientX === 'number' && typeof e.clientY === 'number') {
-                    const ripple = document.createElement('span');
-                    ripple.className = 'water-drop-ripple';
-                    ripple.style.left = `${e.clientX}px`;
-                    ripple.style.top = `${e.clientY}px`;
-                    document.body.appendChild(ripple);
-                    setTimeout(() => ripple.remove(), 700);
-                }
-                const target = e.target.closest(popSelector);
-                if (!target || target.id === 'game-loading-screen') return;
-                target.classList.remove('click-pop-active');
-                void target.offsetWidth;
-                target.classList.add('click-pop-active');
-                clearTimeout(target._clickPopTimer);
-                target._clickPopTimer = setTimeout(() => {
-                    target.classList.remove('click-pop-active');
-                }, 320);
             });
 
             setInterval(() => {
