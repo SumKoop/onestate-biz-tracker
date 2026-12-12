@@ -5019,6 +5019,13 @@ function handleLocalImageUpload(event) {
 }
         function openAddBusinessModal() {
             document.getElementById('modal-title').textContent = 'เพิ่มร้าน / กิจการใหม่';
+            const fileInput = document.getElementById('biz-image-file');
+const infoEl = document.getElementById('biz-image-file-info');
+if (fileInput) fileInput.value = '';
+if (infoEl) {
+    infoEl.textContent = 'รองรับ PNG, JPG, WEBP, GIF ไม่เกิน 2 MB';
+    infoEl.className = 'text-[11px] text-gray-400';
+}
             document.getElementById('biz-id').value = '';
             document.getElementById('biz-name').value = '';
             document.getElementById('biz-category').value = 'shop';
