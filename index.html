@@ -1676,6 +1676,18 @@
                         class="w-full px-3 py-2 rounded-xl bg-[#131720] border border-[#2D3545] text-white text-xs focus:outline-none focus:border-amber-400">
 
                     <div id="preset-gallery" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2 pt-1 max-h-60 overflow-y-auto custom-scrollbar pr-1"></div>
+                    <div class="pt-1.5 flex flex-wrap items-center gap-2">
+    <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/40 text-xs font-bold transition flex items-center gap-1.5">
+        <i class="fa-solid fa-upload"></i>
+        <span>เลือกรูปจากเครื่อง</span>
+        <input id="biz-image-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" onchange="handleLocalImageUpload(event)" class="hidden">
+    </label>
+    <button type="button" onclick="clearLocalUploadedImage()"
+        class="px-2.5 py-1.5 rounded-xl bg-[#131720] hover:bg-[#222834] text-gray-300 border border-[#2D3545] text-xs font-semibold transition">
+        ล้างไฟล์ที่เลือก
+    </button>
+    <span id="biz-image-file-info" class="text-[11px] text-gray-400">รองรับ PNG, JPG, WEBP, GIF ไม่เกิน 2 MB</span>
+</div>
 
                     <div class="pt-1 flex items-center gap-3">
                         <img id="biz-image-preview" src="" alt="ตัวอย่างรูปภาพ 3D"
