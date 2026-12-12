@@ -5084,13 +5084,76 @@ if (infoEl) {
             document.getElementById('biz-tax-amount').value = biz.taxAmount ?? 0;
 
             toggleCategoryFields();
-            updateImagePreview();
-            document.getElementById('business-modal').classList.remove('hidden');
+            const MAX_LOCAL_IMAGE_BYTES = 2 * 1024 * 1024;
+        const ALLOWED_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+
+        function toggleCategoryFields() {
+            const cat = document.getElementById('biz-category')?.value || 'shop';
+            const shopFields = document.getElementById('shop-fields');
+            const realtyFields = document.getElementById('realty-fields');
+            if (shopFields) shopFields.classList.toggle('hidden', cat === 'realty');
+            if (realtyFields) realtyFields.classList.toggle('hidden', cat !== 'realty');
         }
 
-        function closeBusinessModal() {
-            document.getElementById('business-modal').classList.add('hidden');
+        function clearLocalUploadedImage() {
+            const fileInput = document.getElementById('biz-image-file');
+            const infoEl = document.getElementById('biz-image-file-info');
+            if (fileInput) fileInput.value = '';
+            if (infoEl) {
+                infoEl.textContent = 'รองรับ PNG, JPG, WEBP, GIF ไม่เกิน 2 MB';
+                infoEl.className = 'text-[11px] text-gray-400';
+            }
+            const urlInput = document.getElementById('biz-image');
+            if (urlInput && urlInput.value.startsWith('data:image/')) {
+                urlInput.value = PRESET_IMAGES[0].url;
+                updateImagePreview();
+            }
         }
+
+        function handleLocalImageUpload(event) {
+            const file = event?.target?.files?.[0];
+            const infoEl = document.getElementById('biz-image-file-info');
+            const urlInput = document.getElementById('biz-image');
+            if (!file) return;
+
+            if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+                if (infoEl) {
+                    infoEl.textContent = 'ไฟล์ไม่ถูกต้อง! ใช้ได้เฉพาะ PNG, JPG, WEBP หรือ GIF';
+                    infoEl.className = 'text-[11px] text-rose-400 font-bold';
+                }
+                if (typeof showToast === 'function') showToast('กรุณาเลือกไฟล์รูปภาพ PNG, JPG, WEBP หรือ GIF', 'error');
+                event.target.value = '';
+                return;
+            }
+
+            if (file.size > MAX_LOCAL_IMAGE_BYTES) {
+                const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+                if (infoEl) {
+                    infoEl.textContent = `ไฟล์ใหญ่เกินไป (${sizeMb} MB) จำกัดไม่เกิน 2.00 MB`;
+                    infoEl.className = 'text-[11px] text-rose-400 font-bold';
+                }
+                if (typeof showToast === 'function') showToast(`ขนาดไฟล์ ${sizeMb} MB เกินกำหนด (สูงสุด 2 MB)`, 'warning');
+                event.target.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = () => {
+                const base64Url = String(reader.result || '');
+                if (!base64Url.startsWith('data:image/')) return;
+                if (urlInput) urlInput.value = base64Url;
+                if (infoEl) {
+                    const kb = Math.max(1, Math.round(file.size / 1024));
+                    infoEl.textContent = `เลือกแล้ว: ${file.name} (${kb} KB)`;
+                    infoEl.className = 'text-[11px] text-emerald-400 font-bold';
+                }
+                updateImagePreview();
+                if (typeof showToast === 'function') showToast(`โหลดรูปภาพ "${file.name}" พร้อมแสดงตัวอย่างแล้ว`, 'success');
+            };
+            reader.onerror = () => {
+                if (typeof showToast === 'function') showToast('ไม่สามารถอ่านไฟล์รูปภาพจากเครื่องได้', 'error');
+            };
+            reader.readAsDataURL(file);
 
         function handleBusinessFormSubmit(event) {
             event.preventDefault();
