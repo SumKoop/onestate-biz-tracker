@@ -4963,15 +4963,21 @@
             if (shopFields) shopFields.classList.toggle('hidden', cat === 'realty');
             if (realtyFields) realtyFields.classList.toggle('hidden', cat !== 'realty');
         }
-text-gray-400';
-    }
-    const urlInput = document.getElementById('biz-image');
-    if (urlInput && urlInput.value.startsWith('data:image/')) {
-        urlInput.value = PRESET_IMAGES[0].url;
-        updateImagePreview();
-    }
-}
-
+        
+   function clearLocalUploadedImage() {
+            const fileInput = document.getElementById('biz-image-file');
+            const infoEl = document.getElementById('biz-image-file-info');
+            if (fileInput) fileInput.value = '';
+            if (infoEl) {
+                infoEl.textContent = 'รองรับ PNG, JPG, WEBP, GIF ไม่เกิน 2 MB';
+                infoEl.className = 'text-[11px] text-gray-400';
+            }
+            const urlInput = document.getElementById('biz-image');
+            if (urlInput && urlInput.value.startsWith('data:image/')) {
+                urlInput.value = PRESET_IMAGES[0].url;
+                updateImagePreview();
+            }
+        }
 function handleLocalImageUpload(event) {
     const file = event?.target?.files?.[0];
     const infoEl = document.getElementById('biz-image-file-info');
