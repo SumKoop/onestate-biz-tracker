@@ -4433,64 +4433,70 @@ function clearUploadedImage() {
             if (realtyFields) realtyFields.classList.toggle('hidden', cat !== 'realty');
         }
 
-        function openAddBusinessModal() {
-            document.getElementById('modal-title').textContent = 'เพิ่มร้าน / กิจการใหม่';
-            document.getElementById('biz-id').value = '';
-            document.getElementById('biz-name').value = '';
-            document.getElementById('biz-category').value = 'shop';
-            document.getElementById('biz-image').value = PRESET_IMAGES[0].url;
-            document.getElementById('biz-stock').value = 120;
-            document.getElementById('biz-max-stock').value = 120;
-            document.getElementById('biz-sold').value = 0;
-            document.getElementById('biz-max-sold').value = 96;
-            document.getElementById('biz-prod-hours').value = 5;
-            document.getElementById('biz-prod-minutes').value = 0;
-            document.getElementById('biz-prod-seconds').value = 0;
-            document.getElementById('biz-rent').value = 0;
-            document.getElementById('biz-tenant').value = '';
-            document.getElementById('biz-balance').value = 0;
-            document.getElementById('biz-profit').value = 0;
-            document.getElementById('biz-tax-amount').value = 0;
+function openAddBusinessModal() {
+    document.getElementById('modal-title').textContent = 'เพิ่มร้าน / กิจการใหม่';
+    document.getElementById('business-form').reset();
+    document.getElementById('biz-id').value = '';
+    document.getElementById('biz-category').value = activeCategory === 'realty' ? 'realty' : 'shop';
+    document.getElementById('biz-stock').value = 120;
+    document.getElementById('biz-max-stock').value = 120;
+    document.getElementById('biz-sold').value = 0;
+    document.getElementById('biz-max-sold').value = 96;
+    document.getElementById('biz-prod-hours').value = 5;
+    document.getElementById('biz-prod-minutes').value = 0;
+    document.getElementById('biz-prod-seconds').value = 0;
+    document.getElementById('biz-rent').value = 0;
+    document.getElementById('biz-tenant').value = '';
+    document.getElementById('biz-balance').value = 0;
+    document.getElementById('biz-profit').value = 0;
+    document.getElementById('biz-tax-amount').value = 0;
+    document.getElementById('biz-image').value = PRESET_IMAGES[0].url;
+    const fileInput = document.getElementById('biz-image-file');
+    const infoEl = document.getElementById('uploaded-image-info');
+    if (fileInput) fileInput.value = '';
+    if (infoEl) infoEl.textContent = '';
+    toggleCategoryFields();
+    updateImagePreview();
+    document.getElementById('business-modal').classList.remove('hidden');
+}
 
-            toggleCategoryFields();
-            renderPresetGallery(PRESET_IMAGES[0].url);
-            updateImagePreview();
-            document.getElementById('business-modal').classList.remove('hidden');
-        }
+function openEditBusinessModal(id) {
+    const biz = businesses.find(b => b.id === id);
+    if (!biz) return;
+    document.getElementById('modal-title').textContent = 'แก้ไขข้อมูลกิจการ';
+    document.getElementById('biz-id').value = biz.id;
+    document.getElementById('biz-name').value = biz.name || '';
+    document.getElementById('biz-category').value = biz.category || 'shop';
+    const imgVal = biz.image || PRESET_IMAGES[0].url;
+    document.getElementById('biz-image').value = imgVal;
 
-        function openEditBusinessModal(id) {
-            const biz = businesses.find(b => b.id === id);
-            if (!biz) return;
+    const fileInput = document.getElementById('biz-image-file');
+    const infoEl = document.getElementById('uploaded-image-info');
+    if (fileInput) fileInput.value = '';
+    if (infoEl) {
+        infoEl.textContent = String(imgVal).startsWith('data:image/') ? 'กำลังใช้รูปที่อัปโหลดจากเครื่อง' : '';
+    }
 
-            document.getElementById('modal-title').textContent = 'แก้ไขข้อมูลกิจการ';
-            document.getElementById('biz-id').value = biz.id;
-            document.getElementById('biz-name').value = biz.name || '';
-            document.getElementById('biz-category').value = biz.category || 'shop';
-            document.getElementById('biz-image').value = biz.image || PRESET_IMAGES[0].url;
+    const totalSec = Math.max(0, Math.floor((Number(biz.prodDurationMs) || DEFAULT_PROD_DURATION_MS) / 1000));
+    document.getElementById('biz-prod-hours').value = Math.floor(totalSec / 3600);
+    document.getElementById('biz-prod-minutes').value = Math.floor((totalSec % 3600) / 60);
+    document.getElementById('biz-prod-seconds').value = totalSec % 60;
 
-            const remSec = Math.max(0, Math.floor(((Number(biz.prodEndsAt) || Date.now()) - Date.now()) / 1000));
-            const h = Math.floor(remSec / 3600);
-            const m = Math.floor((remSec % 3600) / 60);
-            const s = remSec % 60;
+    document.getElementById('biz-stock').value = biz.stock ?? 0;
+    document.getElementById('biz-max-stock').value = biz.maxStock ?? 120;
+    document.getElementById('biz-sold').value = biz.sold ?? 0;
+    document.getElementById('biz-max-sold').value = biz.maxSold ?? 96;
+    document.getElementById('biz-rent').value = biz.rent ?? 0;
+    document.getElementById('biz-tenant').value = biz.tenant || '';
+    document.getElementById('biz-balance').value = biz.balance ?? 0;
+    document.getElementById('biz-profit').value = biz.profit ?? 0;
+    document.getElementById('biz-tax-amount').value = biz.taxAmount ?? 0;
 
-            document.getElementById('biz-stock').value = biz.stock ?? 120;
-            document.getElementById('biz-max-stock').value = biz.maxStock ?? 120;
-            document.getElementById('biz-sold').value = biz.sold ?? 0;
-            document.getElementById('biz-max-sold').value = biz.maxSold ?? 96;
-            document.getElementById('biz-prod-hours').value = h;
-            document.getElementById('biz-prod-minutes').value = m;
-            document.getElementById('biz-prod-seconds').value = s;
-            document.getElementById('biz-rent').value = biz.rent ?? 0;
-            document.getElementById('biz-tenant').value = biz.tenant ?? '';
-            document.getElementById('biz-balance').value = biz.balance ?? 0;
-            document.getElementById('biz-profit').value = biz.profit ?? 0;
-            document.getElementById('biz-tax-amount').value = biz.taxAmount ?? 0;
+    toggleCategoryFields();
+    updateImagePreview();
+    document.getElementById('business-modal').classList.remove('hidden');
+}
 
-            toggleCategoryFields();
-            renderPresetGallery(biz.image || PRESET_IMAGES[0].url);
-            updateImagePreview();
-            document.getElementById('business-modal').classList.remove('hidden');
-        }
 
         function closeBusinessModal() {
             document.getElementById('business-modal').classList.add('hidden');
