@@ -1048,60 +1048,42 @@
                     </div>
                 </div>
 
-                <!-- กรอบด้านบน: แสดงอนิเมชั่น One State RP + สภาพอากาศ + บรรยากาศตามช่วงเวลา -->
-                <div id="glendale-hero-banner" class="focus-hideable relative overflow-hidden rounded-2xl border border-red-500/70 bg-[#111622] h-24 sm:h-32 w-full lg:flex-1 flex items-center justify-between px-3.5 sm:px-4 py-2.5 shadow-lg transition-all duration-700">
-                    <img src="กลางคืนขับรถสปอร์ตฝ่านีออนเมือง Dahlia (0.25x).gif" alt="One State RP Animation"
-                        onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80';"
-                        class="absolute inset-0 w-full h-full object-cover opacity-55 pointer-events-none">
-                    <div id="glendale-banner-overlay" class="absolute inset-0 bg-gradient-to-r from-[#0B0E14]/85 via-[#0B0E14]/55 to-[#0B0E14]/85 pointer-events-none transition-all duration-700"></div>
-                    <div id="glendale-weather-rain" class="hidden weather-rain-layer absolute inset-0 pointer-events-none z-10"></div>
-                    <div id="glendale-weather-fog" class="hidden weather-fog-layer absolute inset-0 pointer-events-none z-10"></div>
-                    <div id="glendale-weather-neon" class="hidden weather-neon-layer absolute inset-0 pointer-events-none z-10"></div>
-                    <div id="glendale-weather-lightning" class="hidden weather-lightning-layer absolute inset-0 pointer-events-none z-10"></div>
-                    <div class="onestate-scanline absolute inset-y-0 left-0 w-1/3 pointer-events-none bg-gradient-to-r from-transparent via-amber-400/20 to-transparent"></div>
+               <!-- กรอบด้านบน: แสดงวิดีโอ One State RP + สภาพอากาศ + บรรยากาศตามช่วงเวลา -->
+<div id="glendale-hero-banner" class="focus-hideable relative overflow-hidden rounded-2xl border border-red-500/70 bg-[#111622] h-24 sm:h-32 w-full lg:flex-1 flex items-center justify-between px-3.5 sm:px-4 py-2.5 shadow-lg transition-all duration-700">
+    <video src="video_1.mp4" autoplay loop muted playsinline preload="auto"
+        class="absolute inset-0 w-full h-full object-cover opacity-75 pointer-events-none"></video>
+    <div id="glendale-banner-overlay" class="absolute inset-0 bg-gradient-to-r from-[#0B0E14]/85 via-[#0B0E14]/45 to-[#0B0E14]/80 pointer-events-none transition-all duration-700"></div>
+    <div id="glendale-weather-rain" class="hidden weather-rain-layer absolute inset-0 pointer-events-none z-10"></div>
+    <div id="glendale-weather-fog" class="hidden weather-fog-layer absolute inset-0 pointer-events-none z-10"></div>
+    <div id="glendale-weather-neon" class="hidden weather-neon-layer absolute inset-0 pointer-events-none z-10"></div>
+    <div id="glendale-weather-lightning" class="hidden weather-lightning-layer absolute inset-0 pointer-events-none z-10"></div>
 
-                    <div class="absolute inset-x-0 bottom-0.5 h-7 sm:h-8 pointer-events-none overflow-hidden z-10 opacity-85">
-                        <div class="onestate-car-ltr absolute bottom-0 left-0 flex items-center">
-                            <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=240&q=70"
-                                alt="รถสปอร์ตขับไปทางขวา"
-                                class="w-11 h-5 sm:w-12 sm:h-6 object-cover rounded-md border border-white/30 shadow-[0_0_12px_rgba(251,191,36,0.55)]">
-                        </div>
-                        <div class="onestate-car-rtl absolute bottom-0.5 left-0 flex items-center">
-                            <img src="https://images.unsplash.com/photo-1593950315186-76a92975b60c?auto=format&fit=crop&w=240&q=70"
-                                alt="รถสายตรวจขับไปทางซ้าย"
-                                class="w-10 h-5 sm:w-11 sm:h-6 object-cover rounded-md border border-sky-300/30 shadow-[0_0_10px_rgba(56,189,248,0.45)]">
-                        </div>
-                    </div>
+    <div class="relative z-20 flex flex-col justify-start gap-1 h-full pt-0.5 pb-2 min-w-0 pr-2">
+        <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-amber-400/20 border border-amber-400/50 text-amber-300 text-[10px] sm:text-[11px] font-extrabold tracking-wide uppercase whitespace-nowrap">ONE STATE RP</span>
+            <span id="onestate-banner-character" class="text-white/85 text-xs sm:text-sm font-bold tracking-wide truncate">Mr Boonperm</span>
+            <span id="glendale-time-vibe-badge" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-400/40 text-sky-200 text-[10px] font-bold">
+                <i class="fa-solid fa-sun text-amber-300"></i><span>Sunny Glendale</span>
+            </span>
+        </div>
+        <p id="onestate-banner-subtitle" class="text-[11px] sm:text-xs font-semibold text-white/75 truncate">ระบบบริหารอาณาจักรธุรกิจ ร้านค้า และอสังหาริมทรัพย์แห่งเมือง Glendale • Mr Boonperm</p>
+    </div>
 
-                    <div class="relative z-20 flex flex-col justify-start gap-1 h-full pt-0.5 pb-6 min-w-0 pr-2">
-                        <div class="flex items-center gap-2">
-                            <span class="px-2 py-0.5 rounded-md bg-amber-400/20 border border-amber-400/50 text-amber-300 text-[10px] sm:text-[11px] font-extrabold tracking-wide uppercase whitespace-nowrap">ONE STATE RP</span>
-                            <span id="onestate-banner-character" class="text-white/85 text-xs sm:text-sm font-bold tracking-wide truncate">Mr Boonperm</span>
-                            <span id="glendale-time-vibe-badge" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-400/40 text-sky-200 text-[10px] font-bold">
-                                <i class="fa-solid fa-moon"></i><span>Neon Night</span>
-                            </span>
-                        </div>
-                        <p id="onestate-banner-subtitle" class="text-[11px] sm:text-xs font-semibold text-white/75 truncate">ระบบบริหารอาณาจักรธุรกิจ ร้านค้า และอสังหาริมทรัพย์แห่งเมือง Glendale • Mr Boonperm</p>
-                    </div>
+    <div class="relative z-20 flex flex-col items-end justify-start h-full py-0.5 shrink-0">
+        <div class="flex items-center gap-1.5">
+            <button type="button" onclick="cycleGlendaleWeather()" title="สลับสภาพอากาศ (อัตโนมัติ / ฝนตก / ฟ้าผ่า / หมอก / นีออน)"
+                class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#0B0E14]/80 hover:bg-[#1A1F29] text-cyan-200 border border-cyan-400/40 transition flex items-center gap-1 whitespace-nowrap">
+                <i id="glendale-weather-icon" class="fa-solid fa-cloud-sun"></i>
+                <span id="glendale-weather-label">สภาพอากาศ</span>
+            </button>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 whitespace-nowrap">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                LIVE
+            </span>
+        </div>
+    </div>
+</div>
 
-                    <div class="relative z-20 flex flex-col items-end justify-between h-full py-0.5 shrink-0">
-                        <div class="flex items-center gap-1.5">
-                            <button type="button" onclick="cycleGlendaleWeather()" title="สลับสภาพอากาศ (อัตโนมัติ / ฝนตก / ฟ้าผ่า / หมอก / นีออน)"
-                                class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#0B0E14]/80 hover:bg-[#1A1F29] text-cyan-200 border border-cyan-400/40 transition flex items-center gap-1 whitespace-nowrap">
-                                <i id="glendale-weather-icon" class="fa-solid fa-cloud-sun"></i>
-                                <span id="glendale-weather-label">สภาพอากาศ</span>
-                            </button>
-                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 whitespace-nowrap">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
-                                LIVE
-                            </span>
-                        </div>
-                        <span class="onestate-float w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-amber-500/25 border border-amber-400/40 text-amber-300 flex items-center justify-center">
-                            <i class="fa-solid fa-car text-xs sm:text-sm"></i>
-                        </span>
-                    </div>
-                </div>
-            </div>
 
             <!-- แถวล่าง: เงิน ทอง เลเวล XP + ปุ่มโหมด/เสียง + SeaTalk + คลาวด์ + เพิ่มร้าน -->
             <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 sm:gap-3 w-full">
