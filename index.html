@@ -2412,6 +2412,8 @@
                 maxStock: 120,
                 sold: 96,
                 maxSold: 96,
+                isSoldCycleActive: false,
+                soldCycleStartedAt: null,
                 hasSoldOnce: false,
                 prodDurationMs: DEFAULT_PROD_DURATION_MS,
                 prodEndsAt: Date.now() + DEFAULT_PROD_DURATION_MS,
@@ -4435,6 +4437,18 @@
             return Math.min(maxStock, Math.floor(ratio * maxStock));
         }
 
+        function getDynamicShopSold(biz) {
+            const maxStock = Math.max(1, Number(biz.maxStock) || 120);
+            const maxSold = Math.max(1, Number(biz.maxSold) || 96);
+
+            if (!biz.isSoldCycleActive) {
+                return Math.min(maxSold, Math.max(0, Number(biz.sold) ?? maxSold));
+            }
+
+            const currentStock = Math.min(maxStock, Math.max(0, getDynamicShopStock(biz)));
+            return Math.min(maxSold, Math.max(0, Math.round((currentStock / maxStock) * maxSold)));
+        }
+
         function updateNavbarAndTopInputs() {
             const charInput = document.getElementById('character-name-input');
             const noteInput = document.getElementById('character-quick-note-input');
@@ -4617,8 +4631,8 @@
                     const stock = getDynamicShopStock(biz);
                     const stockPct = Math.min(100, Math.round((stock / maxStock) * 100));
 
-                    const sold = Math.max(0, Number(biz.sold) || 0);
                     const maxSold = Math.max(1, Number(biz.maxSold) || 96);
+                    const sold = getDynamicShopSold(biz);
                     const soldPct = Math.min(100, Math.round((sold / maxSold) * 100));
 
                     const prog = getProdCountdownProgress(biz);
@@ -4643,10 +4657,10 @@
                             <div>
                                 <div class="flex justify-between mb-1">
                                     <span class="text-gray-400">ยอดขายรอบนี้</span>
-                                    <span class="font-bold text-amber-300 tabular-nums">${sold} / ${maxSold} (${soldPct}%)</span>
+                                    <span data-sold-text="${biz.id}" class="font-bold text-amber-300 tabular-nums">${sold} / ${maxSold} (${soldPct}%)</span>
                                 </div>
                                 <div class="w-full h-2 rounded-full bg-[#1A1F29] overflow-hidden">
-                                    <div class="h-full bg-amber-400 transition-all duration-300" style="width: ${soldPct}%"></div>
+                                    <div data-sold-bar="${biz.id}" class="h-full bg-amber-400 transition-all duration-300" style="width: ${soldPct}%"></div>
                                 </div>
                             </div>
 
@@ -4678,16 +4692,6 @@
                     `
                     : `
                         <div class="grid grid-cols-2 gap-1.5 pt-1">
-                            <button type="button" onclick="requestActionConfirmation('restock', () => restockBusiness('${biz.id}'))"
-                                class="tactile-btn py-2 px-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-bold text-xs transition flex items-center justify-center gap-1">
-                                <i class="fa-solid fa-boxes-stacked"></i>
-                                <span>เติมของ</span>
-                            </button>
-                            <button type="button" onclick="requestActionConfirmation('sell', () => sellBusinessProducts('${biz.id}'))"
-                                class="tactile-btn py-2 px-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 font-bold text-xs transition flex items-center justify-center gap-1">
-                                <i class="fa-solid fa-cart-shopping"></i>
-                                <span>ขายของ</span>
-                            </button>
                             <button type="button" onclick="requestActionConfirmation('restock-sell', () => restockAndSellBusiness('${biz.id}'))"
                                 class="tactile-btn py-2 px-1.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 border border-purple-500/40 font-bold text-xs transition flex items-center justify-center gap-1">
                                 <i class="fa-solid fa-arrows-rotate"></i>
@@ -4796,39 +4800,48 @@
             const biz = businesses.find(b => b.id === id);
             if (!biz || biz.category === 'realty') return;
 
+            const maxStock = Math.max(1, Number(biz.maxStock) || 120);
             const maxSold = Math.max(1, Number(biz.maxSold) || 96);
-            biz.sold = 0;
+            const currentStock = Math.min(maxStock, Math.max(0, getDynamicShopStock(biz)));
+
+            biz.maxStock = maxStock;
             biz.maxSold = maxSold;
+            biz.isSoldCycleActive = true;
+            biz.soldCycleStartedAt = Date.now();
+            biz.sold = Math.min(maxSold, Math.max(0, Math.round((currentStock / maxStock) * maxSold)));
             biz.hasSoldOnce = true;
             biz.profit = (Number(biz.profit) || 0) + 18900;
 
             grantPlayerXp(30, 'ขายสินค้ารอบนี้');
-            appendEmpireTimeline(`ขายสินค้า "${biz.name}" รีเซ็ตยอดขายเป็น 0/${maxSold} และเพิ่มกำไรสุทธิ +$18,900`);
+            appendEmpireTimeline(`ขายสินค้า "${biz.name}" ยอดขายรอบนี้ ${biz.sold}/${maxSold} และเพิ่มกำไรสุทธิ +$18,900`);
 
             saveData();
             renderSummaryCards();
             renderBusinessesGrid();
             playNotificationChime('collect');
-            showToast(`ขายสินค้า "${biz.name}" รีเซ็ตยอดขาย 0/${maxSold} และเพิ่มกำไรสุทธิ +$18,900!`, 'success');
+            showToast(`ขายสินค้า "${biz.name}" (${biz.sold}/${maxSold}) และเพิ่มกำไรสุทธิ +$18,900!`, 'success');
         }
 
         function restockAndSellBusiness(id) {
             const biz = businesses.find(b => b.id === id);
             if (!biz || biz.category === 'realty') return;
 
-            const maxStock = Math.max(1, Number(biz.maxStock) || 120);
-            const maxSold = Math.max(1, Number(biz.maxSold) || 96);
+            const maxStock = 120;
+            const maxSold = 96;
             const duration = DEFAULT_PROD_DURATION_MS;
+            const now = Date.now();
 
             biz.stock = 0;
             biz.maxStock = maxStock;
             biz.prodDurationMs = duration;
-            biz.prodEndsAt = Date.now() + duration;
+            biz.prodEndsAt = now + duration;
             biz.alertedProdZero = false;
             biz.balance = Math.max(0, (Number(biz.balance) || 0) - 6000);
 
             biz.sold = 0;
             biz.maxSold = maxSold;
+            biz.isSoldCycleActive = true;
+            biz.soldCycleStartedAt = now;
             biz.hasSoldOnce = true;
             biz.profit = (Number(biz.profit) || 0) + 18900;
 
@@ -4836,14 +4849,14 @@
             settings.missionProgress.restockCount = (settings.missionProgress.restockCount || 0) + 1;
             settings.missionProgress.weeklyRestockCount = (settings.missionProgress.weeklyRestockCount || 0) + 1;
             grantPlayerXp(55, 'เติมและขายสินค้า');
-            appendEmpireTimeline(`เติมและขาย "${biz.name}" (นับ 05:00:00, ยอดกิจการ -$6,000, กำไรสุทธิ +$18,900)`);
+            appendEmpireTimeline(`เติมและขาย "${biz.name}" (คลัง 0/${maxStock}, ยอดขาย 0/${maxSold}, ยอดกิจการ -$6,000, กำไรสุทธิ +$18,900)`);
 
             saveData();
             renderSummaryCards();
             renderBusinessesGrid();
             checkBusinessLowBalanceAlerts();
             playNotificationChime('collect');
-            showToast(`เติมและขาย "${biz.name}" เรียบร้อย! (ยอดกิจการ -$6,000, กำไรสุทธิ +$18,900)`, 'success');
+            showToast(`เติมและขาย "${biz.name}" เรียบร้อย! (คลัง 0/120, ยอดขาย 0/96, ยอดกิจการ -$6,000, กำไรสุทธิ +$18,900)`, 'success');
         }
 
         function collectBusinessProfit(id, sourceEvent = null) {
@@ -4947,7 +4960,7 @@
             document.getElementById('biz-image').value = PRESET_IMAGES[0].url;
             document.getElementById('biz-stock').value = 120;
             document.getElementById('biz-max-stock').value = 120;
-            document.getElementById('biz-sold').value = 0;
+            document.getElementById('biz-sold').value = 96;
             document.getElementById('biz-max-sold').value = 96;
             document.getElementById('biz-prod-hours').value = 5;
             document.getElementById('biz-prod-minutes').value = 0;
@@ -5133,6 +5146,22 @@
                     }
                     if (stockBarEl) {
                         stockBarEl.style.width = `${stockPct}%`;
+                    }
+
+                    const maxSold = Math.max(1, Number(biz.maxSold) || 96);
+                    const liveSold = getDynamicShopSold(biz);
+                    if (biz.sold !== liveSold) {
+                        biz.sold = liveSold;
+                        needSave = true;
+                    }
+                    const soldPct = Math.min(100, Math.round((liveSold / maxSold) * 100));
+                    const soldTextEl = document.querySelector(`[data-sold-text="${biz.id}"]`);
+                    const soldBarEl = document.querySelector(`[data-sold-bar="${biz.id}"]`);
+                    if (soldTextEl) {
+                        soldTextEl.textContent = `${liveSold} / ${maxSold} (${soldPct}%)`;
+                    }
+                    if (soldBarEl) {
+                        soldBarEl.style.width = `${soldPct}%`;
                     }
 
                     if (prog.rem === 0 && !biz.alertedProdZero) {
