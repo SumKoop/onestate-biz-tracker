@@ -5053,6 +5053,13 @@ if (infoEl) {
             if (!biz) return;
 
             document.getElementById('modal-title').textContent = 'แก้ไขข้อมูลกิจการ';
+            const fileInput = document.getElementById('biz-image-file');
+const infoEl = document.getElementById('biz-image-file-info');
+if (fileInput) fileInput.value = '';
+if (infoEl) {
+    infoEl.textContent = 'รองรับ PNG, JPG, WEBP, GIF ไม่เกิน 2 MB';
+    infoEl.className = 'text-[11px] text-gray-400';
+}
             document.getElementById('biz-id').value = biz.id;
             document.getElementById('biz-name').value = biz.name || '';
             document.getElementById('biz-category').value = biz.category === 'realty' ? 'realty' : 'shop';
